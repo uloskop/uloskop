@@ -1,0 +1,50 @@
+# Úlová váha
+
+Váha pod úl, kterou si postavíte sami: každých 15 minut změří hmotnost úlu a pošle ji
+přes Wi-Fi na server, kde uvidíte graf a data si stáhnete jako CSV.
+
+![Úl na váze se solárním panelem](web/public/img/hero.webp)
+
+## Co je v repozitáři
+
+| Složka | Obsah |
+|---|---|
+| `web/public/navod/` | montážní návod (HTML a PDF) |
+| `firmware/` | firmware pro desku LaskaKit Meteo Mini (ESP32-C3) |
+| `web/public/flash/` | instalátor firmwaru a nastavení váhy z prohlížeče |
+| `backend/` | server v Go: účty, příjem měření, grafy, export CSV, sdílení |
+| `web/` | web v Nuxtu a shadcn-vue: úvodní stránka a aplikace |
+
+## Spuštění na vlastním serveru
+
+Potřebujete Docker a reverzní proxy s HTTPS před kontejnerem (instalátor firmwaru
+funguje jen přes HTTPS, váha důvěřuje certifikátům Let's Encrypt).
+
+```sh
+PUBLIC_URL=https://vaha.example.cz RESEND_API_KEY=re_... docker compose up -d --build
+```
+
+| Proměnná | Výchozí | Význam |
+|---|---|---|
+| `PUBLIC_URL` | povinná | adresa webu bez lomítka na konci |
+| `SITE_NAME` | `Úlová váha` | název v e-mailech a na webu |
+| `RESEND_API_KEY` | prázdné | klíč služby [Resend](https://resend.com) pro ověřovací e-maily; bez něj se e-maily jen vypisují do logu |
+| `MAIL_FROM` | `Úlová váha <vaha@jan-kadlec.cz>` | odesílatel, doména musí být v Resendu ověřená |
+| `MAX_SCALES_PER_USER` | `10` | limit vah na účet |
+| `TRUST_PROXY` | `1` v Dockeru | IP adresa klienta se bere z posledního záznamu `X-Forwarded-For` |
+
+Data jsou v jednom souboru SQLite ve svazku `vaha-data` (`/data/vaha.db`). Zálohujte ho.
+
+## Vývoj
+
+```sh
+cd backend && go test ./... && go run .        # API na :8000, e-maily do logu
+cd web && pnpm install && pnpm dev             # web na :3000, /api jde na :8000
+cd web && pnpm generate                        # statický web, který server podává
+scripts/build-manual-pdf.sh                    # po úpravě návodu znovu vytvoří PDF
+firmware/build.sh                              # přeloží firmware (arduino-cli)
+```
+
+## Licence
+
+MIT.

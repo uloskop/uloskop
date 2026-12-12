@@ -1,0 +1,77 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+	"time"
+)
+
+type Config struct {
+	Addr             string
+	DBPath           string
+	PublicURL        string
+	SiteName         string
+	ResendAPIKey     string
+	ResendBaseURL    string
+	MailFrom         string
+	WebDir           string
+	MaxScalesPerUser int
+	TrustProxy       bool
+	StaleAfterS      int64
+	TZName           string
+	Location         *time.Location
+}
+
+func envOr(key, def string) string {
+	if v, ok := os.LookupEnv(key); ok && v != "" {
+		return v
+	}
+	return def
+}
+
+func loadConfig() (Config, error) {
+	cfg := Config{
+		Addr:             envOr("ADDR", ":8000"),
+		DBPath:           envOr("DB_PATH", "data/vaha.db"),
+		PublicURL:        strings.TrimRight(envOr("PUBLIC_URL", "http://localhost:8000"), "/"),
+		SiteName:         envOr("SITE_NAME", "Úlová váha"),
+		ResendAPIKey:     os.Getenv("RESEND_API_KEY"),
+		ResendBaseURL:    "https://api.resend.com",
+		MailFrom:         envOr("MAIL_FROM", "Úlová váha <vaha@jan-kadlec.cz>"),
+		WebDir:           envOr("WEB_DIR", "../web/.output/public"),
+		MaxScalesPerUser: 10,
+		TrustProxy:       os.Getenv("TRUST_PROXY") == "1",
+		StaleAfterS:      10800,
+		TZName:           envOr("TZ_NAME", "Europe/Prague"),
+	}
+
+	if v := os.Getenv("MAX_SCALES_PER_USER"); v != "" {
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 1 {
+			return Config{}, fmt.Errorf("invalid MAX_SCALES_PER_USER: %q", v)
+		}
+		cfg.MaxScalesPerUser = n
+	}
+
+	if v := os.Getenv("STALE_AFTER_S"); v != "" {
+		n, err := strconv.ParseInt(v, 10, 64)
+		if err != nil || n < 1 {
+			return Config{}, fmt.Errorf("invalid STALE_AFTER_S: %q", v)
+		}
+		cfg.StaleAfterS = n
+	}
+
+	loc, err := time.LoadLocation(cfg.TZName)
+	if err != nil {
+		return Config{}, fmt.Errorf("invalid TZ_NAME %q: %w", cfg.TZName, err)
+	}
+	cfg.Location = loc
+
+	return cfg, nil
+}
+
+func (c Config) isHTTPS() bool {
+	return strings.HasPrefix(c.PublicURL, "https://")
+}

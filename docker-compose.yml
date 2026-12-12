@@ -1,0 +1,27 @@
+# For Coolify (Docker Compose build pack) or any host with a reverse proxy in front.
+services:
+  vaha:
+    build:
+      context: .
+      args:
+        NUXT_PUBLIC_SITE_NAME: ${SITE_NAME:-Úlová váha}
+        NUXT_PUBLIC_REPO_URL: ${REPO_URL:-}
+    restart: unless-stopped
+    expose:
+      - "8000"
+    environment:
+      PUBLIC_URL: ${PUBLIC_URL:?adresa webu, např. https://vaha.example.cz}
+      SITE_NAME: ${SITE_NAME:-Úlová váha}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-Úlová váha <vaha@jan-kadlec.cz>}
+      TZ_NAME: ${TZ_NAME:-Europe/Prague}
+    volumes:
+      - vaha-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  vaha-data:

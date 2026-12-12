@@ -1,0 +1,233 @@
+<script setup lang="ts">
+import uPlot from 'uplot'
+import type { ScaleEvent } from '~/types/api'
+import {
+  formatChartAxisTick,
+  formatDeltaKg,
+  formatNumber,
+  formatShortDateTime,
+} from '~/utils/format'
+
+export interface ChartSeriesSpec {
+  label: string
+  values: (number | null)[]
+  color: string
+  width?: number
+  dash?: number[]
+  unit: string
+  decimals?: 1 | 2
+}
+
+const props = withDefaults(defineProps<{
+  timestamps: number[]
+  series: ChartSeriesSpec[]
+  events?: ScaleEvent[]
+  height?: number
+  compact?: boolean
+  ariaLabel?: string
+}>(), {
+  events: () => [],
+  height: 280,
+  compact: false,
+  ariaLabel: 'Časový graf měření',
+})
+
+const containerRef = ref<HTMLElement | null>(null)
+let plot: uPlot | null = null
+let resizeObserver: ResizeObserver | null = null
+
+const hasData = computed(() => {
+  if (props.timestamps.length === 0) return false
+  return props.series.some(s => s.values.some(v => v !== null && v !== undefined && Number.isFinite(v)))
+})
+
+function destroyPlot() {
+  if (plot) {
+    plot.destroy()
+    plot = null
+  }
+}
+
+function buildPlot() {
+  destroyPlot()
+  const el = containerRef.value
+  if (!el || !hasData.value) return
+
+  const width = Math.max(240, Math.floor(el.clientWidth || 320))
+  const firstTs = props.timestamps[0] ?? 0
+  const lastTs = props.timestamps[props.timestamps.length - 1] ?? firstTs
+  const spanSec = Math.max(0, lastTs - firstTs)
+
+  const unit = props.series[0]?.unit ?? ''
+
+  const uSeries: uPlot.Series[] = [
+    {
+      label: 'Čas',
+      value: (_u, v) => (v == null ? '–' : formatShortDateTime(v)),
+    },
+    ...props.series.map((s): uPlot.Series => ({
+      label: s.label,
+      stroke: s.color,
+      width: s.width ?? 2,
+      dash: s.dash,
+      spanGaps: false,
+      points: { show: false },
+      value: (_u, v) => (v == null ? '–' : `${formatNumber(v, s.decimals ?? 2)} ${s.unit}`),
+    })),
+  ]
+
+  const events = props.events ?? []
+
+  const drawEventsPlugin: uPlot.Plugin = {
+    hooks: {
+      draw: [
+        (u: uPlot) => {
+          if (events.length === 0) return
+          const ctx = u.ctx
+          const { top, height } = u.bbox
+          const dpr = window.devicePixelRatio || 1
+
+          ctx.save()
+          for (const ev of events) {
+            const x = Math.round(u.valToPos(ev.ts, 'x', true))
+            if (x < u.bbox.left || x > u.bbox.left + u.bbox.width) continue
+
+            const isSwarm = ev.kind === 'roj?'
+            ctx.strokeStyle = isSwarm ? '#a33a1f' : '#7d4c00'
+            ctx.lineWidth = 1.5 * dpr
+            ctx.setLineDash([4 * dpr, 4 * dpr])
+            ctx.beginPath()
+            ctx.moveTo(x, top)
+            ctx.lineTo(x, top + height)
+            ctx.stroke()
+            ctx.setLineDash([])
+
+            if (!props.compact) {
+              const tag = ev.label || formatDeltaKg(ev.delta, 1)
+              ctx.font = `700 ${Math.round(12 * dpr)}px "Atkinson Hyperlegible", sans-serif`
+              const textW = ctx.measureText(tag).width
+              const padX = 5 * dpr
+              const boxW = textW + padX * 2
+              const boxH = 18 * dpr
+              let bx = x + 4 * dpr
+              if (bx + boxW > u.bbox.left + u.bbox.width) {
+                bx = x - boxW - 4 * dpr
+              }
+              const by = top + 4 * dpr
+              ctx.fillStyle = '#fbf1d3'
+              ctx.strokeStyle = isSwarm ? '#a33a1f' : '#7d4c00'
+              ctx.lineWidth = 1 * dpr
+              ctx.fillRect(bx, by, boxW, boxH)
+              ctx.strokeRect(bx, by, boxW, boxH)
+              ctx.fillStyle = '#2b2008'
+              ctx.textBaseline = 'middle'
+              ctx.textAlign = 'left'
+              ctx.fillText(tag, bx + padX, by + boxH / 2)
+            }
+          }
+          ctx.restore()
+        },
+      ],
+    },
+  }
+
+  const opts: uPlot.Options = {
+    width,
+    height: props.height,
+    padding: props.compact ? [8, 8, 0, 0] : [12, 12, 0, 0],
+    cursor: {
+      drag: { x: false, y: false },
+    },
+    legend: {
+      show: !props.compact,
+    },
+    series: uSeries,
+    axes: [
+      {
+        stroke: '#6b5a2e',
+        font: '13px "Atkinson Hyperlegible", sans-serif',
+        grid: { stroke: '#efd9a0', width: 1 },
+        ticks: { stroke: '#efd9a0', width: 1 },
+        values: (_u, splits) => splits.map(v => formatChartAxisTick(v, spanSec)),
+      },
+      {
+        stroke: '#6b5a2e',
+        font: '13px "Atkinson Hyperlegible", sans-serif',
+        size: props.compact ? 62 : 72,
+        grid: { stroke: '#efd9a0', width: 1 },
+        ticks: { stroke: '#efd9a0', width: 1 },
+        values: (_u, splits) =>
+          splits.map(v => (v == null ? '' : `${formatNumber(v, 1)}${unit ? ` ${unit}` : ''}`)),
+      },
+    ],
+    plugins: [drawEventsPlugin],
+  }
+
+  const alignedData: uPlot.AlignedData = [
+    props.timestamps,
+    ...props.series.map(s => s.values),
+  ]
+
+  plot = new uPlot(opts, alignedData, el)
+}
+
+// Keyed on the element, not onMounted: the container only exists while there is data, and
+// on the prerendered landing page it is not there yet when the component mounts.
+watch(containerRef, (el) => {
+  resizeObserver?.disconnect()
+  resizeObserver = null
+  if (!el) return
+  buildPlot()
+  if (typeof ResizeObserver === 'undefined') return
+  resizeObserver = new ResizeObserver((entries) => {
+    const entry = entries[0]
+    if (!entry) return
+    if (!plot || !el.contains(plot.root)) {
+      buildPlot()
+      return
+    }
+    const nextWidth = Math.max(240, Math.floor(entry.contentRect.width))
+    if (nextWidth !== plot.width) {
+      plot.setSize({ width: nextWidth, height: props.height })
+    }
+  })
+  resizeObserver.observe(el)
+}, { flush: 'post', immediate: true })
+
+watch(
+  () => [props.timestamps, props.series, props.events, props.height, props.compact],
+  () => {
+    nextTick(() => {
+      buildPlot()
+    })
+  },
+  { deep: true },
+)
+
+onBeforeUnmount(() => {
+  if (resizeObserver) {
+    resizeObserver.disconnect()
+    resizeObserver = null
+  }
+  destroyPlot()
+})
+</script>
+
+<template>
+  <div class="w-full min-w-0">
+    <div
+      v-if="hasData"
+      ref="containerRef"
+      role="img"
+      :aria-label="ariaLabel"
+      class="w-full overflow-hidden"
+    />
+    <div
+      v-else
+      class="flex items-center justify-center rounded-md border border-border bg-secondary/50 px-4 py-10 text-center text-muted-foreground"
+      :style="{ minHeight: `${Math.min(height, 180)}px` }"
+    >
+      Zatím nejsou k dispozici žádná měření pro zvolené období.
+    </div>
+  </div>
+</template>

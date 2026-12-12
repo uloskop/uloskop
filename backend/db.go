@@ -1,0 +1,117 @@
+package main
+
+import (
+	"context"
+	"database/sql"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+
+	_ "modernc.org/sqlite"
+)
+
+const schemaSQL = `
+CREATE TABLE IF NOT EXISTS users(
+	id INTEGER PRIMARY KEY,
+	email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+	pw_hash TEXT NOT NULL,
+	verified_at INTEGER,
+	created_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS email_tokens(
+	token_hash TEXT PRIMARY KEY,
+	user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+	kind TEXT NOT NULL CHECK(kind IN ('verify','reset')),
+	expires_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessions(
+	token_hash TEXT PRIMARY KEY,
+	user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+	created_at INTEGER NOT NULL,
+	expires_at INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS scales(
+	id TEXT PRIMARY KEY,
+	user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+	name TEXT NOT NULL,
+	location TEXT NOT NULL DEFAULT '',
+	token_hash TEXT NOT NULL UNIQUE,
+	share_id TEXT UNIQUE,
+	created_at INTEGER NOT NULL,
+	last_seen INTEGER,
+	fw TEXT,
+	mac TEXT,
+	rssi INTEGER,
+	fails INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS readings(
+	scale_id TEXT NOT NULL REFERENCES scales(id) ON DELETE CASCADE,
+	ts INTEGER NOT NULL,
+	raw INTEGER,
+	kg REAL,
+	t_cell REAL,
+	t_box REAL,
+	vbat REAL,
+	PRIMARY KEY(scale_id, ts)
+) WITHOUT ROWID;
+
+CREATE INDEX IF NOT EXISTS idx_scales_user_id ON scales(user_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
+CREATE INDEX IF NOT EXISTS idx_email_tokens_user_id ON email_tokens(user_id);
+CREATE INDEX IF NOT EXISTS idx_email_tokens_expires_at ON email_tokens(expires_at);
+`
+
+func openDB(dbPath string) (*sql.DB, error) {
+	if dbPath != ":memory:" && !strings.HasPrefix(dbPath, "file:") {
+		dir := filepath.Dir(dbPath)
+		if dir != "" && dir != "." {
+			if err := os.MkdirAll(dir, 0o755); err != nil {
+				return nil, fmt.Errorf("create db directory: %w", err)
+			}
+		}
+	}
+
+	db, err := sql.Open("sqlite", dbPath)
+	if err != nil {
+		return nil, fmt.Errorf("open sqlite: %w", err)
+	}
+
+	db.SetMaxOpenConns(1)
+	db.SetMaxIdleConns(1)
+	db.SetConnMaxLifetime(0)
+
+	pragmas := []string{
+		"PRAGMA journal_mode = WAL",
+		"PRAGMA foreign_keys = ON",
+		"PRAGMA busy_timeout = 5000",
+	}
+	for _, p := range pragmas {
+		if _, err := db.Exec(p); err != nil {
+			_ = db.Close()
+			return nil, fmt.Errorf("exec %s: %w", p, err)
+		}
+	}
+
+	if _, err := db.Exec(schemaSQL); err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("init schema: %w", err)
+	}
+
+	return db, nil
+}
+
+func cleanupExpiredTokensAndSessions(ctx context.Context, db *sql.DB, nowUnix int64) error {
+	if _, err := db.ExecContext(ctx, `DELETE FROM sessions WHERE expires_at <= ?`, nowUnix); err != nil {
+		return fmt.Errorf("cleanup sessions: %w", err)
+	}
+	if _, err := db.ExecContext(ctx, `DELETE FROM email_tokens WHERE expires_at <= ?`, nowUnix); err != nil {
+		return fmt.Errorf("cleanup email_tokens: %w", err)
+	}
+	return nil
+}

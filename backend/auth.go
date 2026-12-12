@@ -1,0 +1,625 @@
+package main
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/sha256"
+	"crypto/subtle"
+	"database/sql"
+	"encoding/base64"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"math/big"
+	"net/http"
+	"strconv"
+	"strings"
+	"time"
+	"unicode"
+	"unicode/utf8"
+
+	"golang.org/x/crypto/argon2"
+)
+
+const (
+	sessionCookieName = "uv_session"
+	sessionTTL        = 30 * 24 * time.Hour
+	verifyTokenTTL    = 48 * time.Hour
+	resetTokenTTL     = time.Hour
+
+	argonTime    = 2
+	argonMemory  = 64 * 1024
+	argonThreads = 2
+	argonSaltLen = 16
+	argonKeyLen  = 32
+
+	// Pre-formatted dummy argon2id hash with identical parameters (m=65536,t=2,p=2,
+	// 16-byte salt, 32-byte key) for timing equalization on unknown login email.
+	dummyArgonHash = "$argon2id$v=19$m=65536,t=2,p=2$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+
+	loginErrMsg = "Nesprávný e-mail nebo heslo, nebo účet ještě není ověřený."
+
+	scaleIDAlphabet = "abcdefghjkmnpqrstuvwxyz23456789"
+)
+
+func randomToken(nBytes int) (string, error) {
+	b := make([]byte, nBytes)
+	if _, err := rand.Read(b); err != nil {
+		return "", err
+	}
+	return base64.RawURLEncoding.EncodeToString(b), nil
+}
+
+func sha256Hex(s string) string {
+	sum := sha256.Sum256([]byte(s))
+	return hex.EncodeToString(sum[:])
+}
+
+func generateScaleID() (string, error) {
+	maxIdx := big.NewInt(int64(len(scaleIDAlphabet)))
+	var sb strings.Builder
+	sb.Grow(5 + 8)
+	sb.WriteString("vaha-")
+	for i := 0; i < 8; i++ {
+		n, err := rand.Int(rand.Reader, maxIdx)
+		if err != nil {
+			return "", err
+		}
+		sb.WriteByte(scaleIDAlphabet[n.Int64()])
+	}
+	return sb.String(), nil
+}
+
+func (a *App) hashPassword(ctx context.Context, password string) (string, error) {
+	select {
+	case a.argonSem <- struct{}{}:
+		defer func() { <-a.argonSem }()
+	case <-ctx.Done():
+		return "", ctx.Err()
+	}
+
+	salt := make([]byte, argonSaltLen)
+	if _, err := rand.Read(salt); err != nil {
+		return "", err
+	}
+
+	hash := argon2.IDKey([]byte(password), salt, argonTime, argonMemory, argonThreads, argonKeyLen)
+	return fmt.Sprintf(
+		"$argon2id$v=%d$m=%d,t=%d,p=%d$%s$%s",
+		argon2.Version,
+		argonMemory,
+		argonTime,
+		argonThreads,
+		base64.RawStdEncoding.EncodeToString(salt),
+		base64.RawStdEncoding.EncodeToString(hash),
+	), nil
+}
+
+func (a *App) verifyPassword(ctx context.Context, password, encoded string) (bool, error) {
+	parts := strings.Split(encoded, "$")
+	if len(parts) != 6 || parts[0] != "" || parts[1] != "argon2id" {
+		return false, errors.New("invalid hash format")
+	}
+	var version int
+	if _, err := fmt.Sscanf(parts[2], "v=%d", &version); err != nil || version != argon2.Version {
+		return false, errors.New("unsupported argon2 version")
+	}
+	var memory, iterations uint32
+	var threads uint8
+	for _, kv := range strings.Split(parts[3], ",") {
+		pair := strings.SplitN(kv, "=", 2)
+		if len(pair) != 2 {
+			return false, errors.New("invalid argon2 params")
+		}
+		v, err := strconv.ParseUint(pair[1], 10, 32)
+		if err != nil {
+			return false, errors.New("invalid argon2 param value")
+		}
+		switch pair[0] {
+		case "m":
+			memory = uint32(v)
+		case "t":
+			iterations = uint32(v)
+		case "p":
+			threads = uint8(v)
+		default:
+			return false, errors.New("unknown argon2 param")
+		}
+	}
+	if memory == 0 || iterations == 0 || threads == 0 {
+		return false, errors.New("missing argon2 params")
+	}
+
+	salt, err := base64.RawStdEncoding.DecodeString(parts[4])
+	if err != nil {
+		return false, err
+	}
+	expected, err := base64.RawStdEncoding.DecodeString(parts[5])
+	if err != nil || len(expected) == 0 {
+		return false, errors.New("invalid hash bytes")
+	}
+
+	select {
+	case a.argonSem <- struct{}{}:
+		defer func() { <-a.argonSem }()
+	case <-ctx.Done():
+		return false, ctx.Err()
+	}
+
+	computed := argon2.IDKey([]byte(password), salt, iterations, memory, threads, uint32(len(expected)))
+	return subtle.ConstantTimeCompare(computed, expected) == 1, nil
+}
+
+func validEmail(email string) bool {
+	if len(email) == 0 || len(email) > 254 {
+		return false
+	}
+	if strings.Count(email, "@") != 1 {
+		return false
+	}
+	at := strings.IndexByte(email, '@')
+	if at == 0 || at == len(email)-1 {
+		return false
+	}
+	for _, r := range email {
+		if r <= 0x20 || r == 0x7f || unicode.IsSpace(r) || unicode.IsControl(r) {
+			return false
+		}
+	}
+	return true
+}
+
+func validPassword(pw string) bool {
+	if len(pw) > 800 {
+		return false
+	}
+	n := utf8.RuneCountInString(pw)
+	return n >= 10 && n <= 200
+}
+
+func (a *App) setSessionCookie(w http.ResponseWriter, token string) {
+	http.SetCookie(w, &http.Cookie{
+		Name:     sessionCookieName,
+		Value:    token,
+		Path:     "/",
+		HttpOnly: true,
+		Secure:   a.cfg.isHTTPS(),
+		SameSite: http.SameSiteLaxMode,
+		MaxAge:   int(sessionTTL.Seconds()),
+		Expires:  a.now().Add(sessionTTL),
+	})
+}
+
+func (a *App) clearSessionCookie(w http.ResponseWriter) {
+	http.SetCookie(w, &http.Cookie{
+		Name:     sessionCookieName,
+		Value:    "",
+		Path:     "/",
+		HttpOnly: true,
+		Secure:   a.cfg.isHTTPS(),
+		SameSite: http.SameSiteLaxMode,
+		MaxAge:   -1,
+		Expires:  time.Unix(0, 0),
+	})
+}
+
+func (a *App) authenticate(r *http.Request) (int64, string, bool, error) {
+	c, err := r.Cookie(sessionCookieName)
+	if err != nil || c.Value == "" {
+		return 0, "", false, nil
+	}
+	var (
+		userID int64
+		email  string
+	)
+	err = a.db.QueryRowContext(
+		r.Context(),
+		`SELECT u.id, u.email
+		 FROM sessions s
+		 JOIN users u ON u.id = s.user_id
+		 WHERE s.token_hash = ? AND s.expires_at > ?`,
+		sha256Hex(c.Value),
+		a.now().Unix(),
+	).Scan(&userID, &email)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, "", false, nil
+	}
+	if err != nil {
+		return 0, "", false, err
+	}
+	return userID, email, true, nil
+}
+
+func (a *App) requireAuth(w http.ResponseWriter, r *http.Request) (int64, string, bool) {
+	userID, email, ok, err := a.authenticate(r)
+	if err != nil {
+		writeServerError(w, "authenticate failed", err)
+		return 0, "", false
+	}
+	if !ok {
+		writeError(w, http.StatusUnauthorized, "Nejste přihlášeni.")
+		return 0, "", false
+	}
+	return userID, email, true
+}
+
+// Registration only proves control of the mailbox; the password is chosen on the
+// verification page. Accepting a password here would let anyone who knows the address
+// plant their own password on an account the owner then confirms.
+func (a *App) handleRegister(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Email string `json:"email"`
+	}
+	if herr := decodeJSON(w, r, defaultBodyLimit, &req); herr != nil {
+		writeError(w, herr.status, herr.msg)
+		return
+	}
+	if !validEmail(req.Email) {
+		writeError(w, http.StatusBadRequest, "Neplatná e-mailová adresa.")
+		return
+	}
+	email := strings.ToLower(req.Email)
+	ctx := r.Context()
+	okBody := map[string]bool{"ok": true}
+
+	// One mailbox gets at most 3 of our mails per hour, whoever asks.
+	if !a.limiter.allow("mail:"+email, 3, time.Hour) {
+		writeJSON(w, http.StatusOK, okBody)
+		return
+	}
+
+	rawToken, err := randomToken(32)
+	if err != nil {
+		writeServerError(w, "register generate token failed", err)
+		return
+	}
+	now := a.now().Unix()
+
+	tx, err := a.db.BeginTx(ctx, nil)
+	if err != nil {
+		writeServerError(w, "register begin tx failed", err)
+		return
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	var userID int64
+	var verifiedAt sql.NullInt64
+	err = tx.QueryRowContext(ctx, `SELECT id, verified_at FROM users WHERE email = ?`, email).Scan(&userID, &verifiedAt)
+	switch {
+	case errors.Is(err, sql.ErrNoRows):
+		res, err := tx.ExecContext(ctx, `INSERT INTO users(email, pw_hash, verified_at, created_at) VALUES (?, '', NULL, ?)`, email, now)
+		if err != nil {
+			writeServerError(w, "register insert user failed", err)
+			return
+		}
+		if userID, err = res.LastInsertId(); err != nil {
+			writeServerError(w, "register last insert id failed", err)
+			return
+		}
+	case err != nil:
+		writeServerError(w, "register lookup user failed", err)
+		return
+	case verifiedAt.Valid:
+		// Existing account: send nothing, reveal nothing.
+		writeJSON(w, http.StatusOK, okBody)
+		return
+	}
+
+	if _, err := tx.ExecContext(ctx,
+		`INSERT INTO email_tokens(token_hash, user_id, kind, expires_at) VALUES (?, ?, 'verify', ?)`,
+		sha256Hex(rawToken), userID, now+int64(verifyTokenTTL.Seconds()),
+	); err != nil {
+		writeServerError(w, "register insert verify token failed", err)
+		return
+	}
+	if err := tx.Commit(); err != nil {
+		writeServerError(w, "register commit failed", err)
+		return
+	}
+
+	a.mailer.SendVerification(email, rawToken)
+	writeJSON(w, http.StatusOK, okBody)
+}
+
+// setPasswordWithToken consumes a single-use e-mail token of the given kind, stores the
+// new password, marks the user verified and drops all their sessions. It writes the
+// error response itself and reports whether it succeeded.
+func (a *App) setPasswordWithToken(w http.ResponseWriter, r *http.Request, kind, badTokenMsg string) (int64, bool) {
+	var req struct {
+		Token    string `json:"token"`
+		Password string `json:"password"`
+	}
+	if herr := decodeJSON(w, r, defaultBodyLimit, &req); herr != nil {
+		writeError(w, herr.status, herr.msg)
+		return 0, false
+	}
+	if req.Token == "" {
+		writeError(w, http.StatusBadRequest, badTokenMsg)
+		return 0, false
+	}
+	if !validPassword(req.Password) {
+		writeError(w, http.StatusBadRequest, "Heslo musí mít 10 až 200 znaků.")
+		return 0, false
+	}
+
+	ctx := r.Context()
+	now := a.now().Unix()
+	tokenHash := sha256Hex(req.Token)
+
+	var userID int64
+	err := a.db.QueryRowContext(ctx,
+		`SELECT user_id FROM email_tokens WHERE token_hash = ? AND kind = ? AND expires_at > ?`,
+		tokenHash, kind, now,
+	).Scan(&userID)
+	if errors.Is(err, sql.ErrNoRows) {
+		writeError(w, http.StatusBadRequest, badTokenMsg)
+		return 0, false
+	}
+	if err != nil {
+		writeServerError(w, "token lookup failed", err)
+		return 0, false
+	}
+
+	pwHash, err := a.hashPassword(ctx, req.Password)
+	if err != nil {
+		writeServerError(w, "hash password failed", err)
+		return 0, false
+	}
+
+	tx, err := a.db.BeginTx(ctx, nil)
+	if err != nil {
+		writeServerError(w, "set password begin tx failed", err)
+		return 0, false
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	// The delete is the single-use check: two requests with one token cannot both pass.
+	res, err := tx.ExecContext(ctx, `DELETE FROM email_tokens WHERE token_hash = ? AND kind = ? AND expires_at > ?`, tokenHash, kind, now)
+	if err != nil {
+		writeServerError(w, "token delete failed", err)
+		return 0, false
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		writeError(w, http.StatusBadRequest, badTokenMsg)
+		return 0, false
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM email_tokens WHERE user_id = ?`, userID); err != nil {
+		writeServerError(w, "token cleanup failed", err)
+		return 0, false
+	}
+	if _, err := tx.ExecContext(ctx,
+		`UPDATE users SET pw_hash = ?, verified_at = COALESCE(verified_at, ?) WHERE id = ?`, pwHash, now, userID,
+	); err != nil {
+		writeServerError(w, "set password update failed", err)
+		return 0, false
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ?`, userID); err != nil {
+		writeServerError(w, "set password delete sessions failed", err)
+		return 0, false
+	}
+	if err := tx.Commit(); err != nil {
+		writeServerError(w, "set password commit failed", err)
+		return 0, false
+	}
+	return userID, true
+}
+
+func (a *App) startSession(w http.ResponseWriter, r *http.Request, userID int64) bool {
+	sessionToken, err := randomToken(32)
+	if err != nil {
+		writeServerError(w, "generate session token failed", err)
+		return false
+	}
+	now := a.now().Unix()
+	if _, err := a.db.ExecContext(r.Context(),
+		`INSERT INTO sessions(token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)`,
+		sha256Hex(sessionToken), userID, now, now+int64(sessionTTL.Seconds()),
+	); err != nil {
+		writeServerError(w, "insert session failed", err)
+		return false
+	}
+	a.setSessionCookie(w, sessionToken)
+	return true
+}
+
+func (a *App) handleVerify(w http.ResponseWriter, r *http.Request) {
+	userID, ok := a.setPasswordWithToken(w, r, "verify", "Neplatný nebo vypršelý ověřovací odkaz.")
+	if !ok || !a.startSession(w, r, userID) {
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+func (a *App) handleLogin(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Email    string `json:"email"`
+		Password string `json:"password"`
+	}
+	if herr := decodeJSON(w, r, defaultBodyLimit, &req); herr != nil {
+		writeError(w, herr.status, herr.msg)
+		return
+	}
+
+	ctx := r.Context()
+	email := strings.ToLower(req.Email)
+
+	var (
+		userID     int64
+		pwHash     string
+		verifiedAt sql.NullInt64
+	)
+	err := a.db.QueryRowContext(
+		ctx,
+		`SELECT id, pw_hash, verified_at FROM users WHERE email = ?`,
+		email,
+	).Scan(&userID, &pwHash, &verifiedAt)
+	if errors.Is(err, sql.ErrNoRows) {
+		_, _ = a.verifyPassword(ctx, req.Password, dummyArgonHash)
+		writeError(w, http.StatusUnauthorized, loginErrMsg)
+		return
+	}
+	if err != nil {
+		writeServerError(w, "login lookup user failed", err)
+		return
+	}
+
+	if !verifiedAt.Valid {
+		pwHash = dummyArgonHash // no password yet; still spend the same time
+	}
+	match, err := a.verifyPassword(ctx, req.Password, pwHash)
+	if err != nil {
+		writeServerError(w, "login verify password failed", err)
+		return
+	}
+	if !match || !verifiedAt.Valid {
+		writeError(w, http.StatusUnauthorized, loginErrMsg)
+		return
+	}
+
+	if !a.startSession(w, r, userID) {
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+func (a *App) handleLogout(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, defaultBodyLimit)
+	if c, err := r.Cookie(sessionCookieName); err == nil && c.Value != "" {
+		if _, err := a.db.ExecContext(r.Context(), `DELETE FROM sessions WHERE token_hash = ?`, sha256Hex(c.Value)); err != nil {
+			writeServerError(w, "logout delete session failed", err)
+			return
+		}
+	}
+	a.clearSessionCookie(w)
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+func (a *App) handleForgot(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Email string `json:"email"`
+	}
+	if herr := decodeJSON(w, r, defaultBodyLimit, &req); herr != nil {
+		writeError(w, herr.status, herr.msg)
+		return
+	}
+
+	ctx := r.Context()
+	email := strings.ToLower(req.Email)
+	var (
+		userID    int64
+		userEmail string
+	)
+	err := a.db.QueryRowContext(
+		ctx,
+		`SELECT id, email FROM users WHERE email = ? AND verified_at IS NOT NULL`,
+		email,
+	).Scan(&userID, &userEmail)
+	if errors.Is(err, sql.ErrNoRows) {
+		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+		return
+	}
+	if err != nil {
+		writeServerError(w, "forgot lookup user failed", err)
+		return
+	}
+
+	if !a.limiter.allow("mail:"+email, 3, time.Hour) {
+		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+		return
+	}
+
+	rawToken, err := randomToken(32)
+	if err != nil {
+		writeServerError(w, "forgot generate token failed", err)
+		return
+	}
+	now := a.now().Unix()
+	expiresAt := now + int64(resetTokenTTL.Seconds())
+
+	tx, err := a.db.BeginTx(ctx, nil)
+	if err != nil {
+		writeServerError(w, "forgot begin tx failed", err)
+		return
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	if _, err := tx.ExecContext(ctx, `DELETE FROM email_tokens WHERE user_id = ? AND kind = 'reset'`, userID); err != nil {
+		writeServerError(w, "forgot delete old tokens failed", err)
+		return
+	}
+	if _, err := tx.ExecContext(
+		ctx,
+		`INSERT INTO email_tokens(token_hash, user_id, kind, expires_at) VALUES (?, ?, 'reset', ?)`,
+		sha256Hex(rawToken), userID, expiresAt,
+	); err != nil {
+		writeServerError(w, "forgot insert token failed", err)
+		return
+	}
+	if err := tx.Commit(); err != nil {
+		writeServerError(w, "forgot commit failed", err)
+		return
+	}
+
+	a.mailer.SendPasswordReset(userEmail, rawToken)
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+func (a *App) handleReset(w http.ResponseWriter, r *http.Request) {
+	if _, ok := a.setPasswordWithToken(w, r, "reset", "Neplatný nebo vypršelý odkaz pro obnovu hesla."); !ok {
+		return
+	}
+	a.clearSessionCookie(w)
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+func (a *App) handleMe(w http.ResponseWriter, r *http.Request) {
+	_, email, ok := a.requireAuth(w, r)
+	if !ok {
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"email": email})
+}
+
+func (a *App) handleMeDelete(w http.ResponseWriter, r *http.Request) {
+	userID, _, ok := a.requireAuth(w, r)
+	if !ok {
+		return
+	}
+
+	var req struct {
+		Password string `json:"password"`
+	}
+	if herr := decodeJSON(w, r, defaultBodyLimit, &req); herr != nil {
+		writeError(w, herr.status, herr.msg)
+		return
+	}
+
+	ctx := r.Context()
+	var pwHash string
+	if err := a.db.QueryRowContext(ctx, `SELECT pw_hash FROM users WHERE id = ?`, userID).Scan(&pwHash); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			writeError(w, http.StatusUnauthorized, "Nejste přihlášeni.")
+			return
+		}
+		writeServerError(w, "me delete lookup failed", err)
+		return
+	}
+
+	match, err := a.verifyPassword(ctx, req.Password, pwHash)
+	if err != nil {
+		writeServerError(w, "me delete verify password failed", err)
+		return
+	}
+	if !match {
+		writeError(w, http.StatusForbidden, "Nesprávné heslo.")
+		return
+	}
+
+	if _, err := a.db.ExecContext(ctx, `DELETE FROM users WHERE id = ?`, userID); err != nil {
+		writeServerError(w, "me delete user failed", err)
+		return
+	}
+
+	a.clearSessionCookie(w)
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}

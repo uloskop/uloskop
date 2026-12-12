@@ -1,0 +1,192 @@
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0100-02AF, U+1E00-1EFF, U+20A0-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-latin-ext-700-normal.woff2") format("woff2");
+  unicode-range: U+0100-02AF, U+1E00-1EFF, U+20A0-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@import "tailwindcss";
+@import "shadcn-vue/tailwind.css";
+@import "uplot/dist/uPlot.min.css";
+
+@theme inline {
+  --font-sans: "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
+  --font-heading: "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.65);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.25);
+}
+
+:root {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #2b2008;
+  --card: #ffffff;
+  --card-foreground: #2b2008;
+  --popover: #ffffff;
+  --popover-foreground: #2b2008;
+  --primary: #f7c948;
+  --primary-foreground: #2b2008;
+  --secondary: #fbf1d3;
+  --secondary-foreground: #2b2008;
+  --muted: #fbf1d3;
+  --muted-foreground: #6b5a2e;
+  --accent: #fbf1d3;
+  --accent-foreground: #2b2008;
+  --border: #efd9a0;
+  --input: #d9bf7a;
+  --ring: #7d4c00;
+  --destructive: #a33a1f;
+  --destructive-foreground: #ffffff;
+  --radius: 0.375rem;
+
+  --link: #7d4c00;
+  --chart-weight: #7d4c00;
+  --chart-net: #2b2008;
+  --chart-temp: #a33a1f;
+  --chart-battery: #2f7a45;
+  --chart-grid: #efd9a0;
+  --chart-axis: #6b5a2e;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    font-size: 17px;
+    line-height: 1.55;
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+
+  @media (min-width: 768px) {
+    html {
+      font-size: 18px;
+    }
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    color: var(--foreground);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: #f7c948;
+    color: #2b2008;
+  }
+
+  :focus-visible {
+    outline: 2px solid #7d4c00;
+    outline-offset: 2px;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    color: var(--foreground);
+  }
+}
+
+.text-link {
+  color: #7d4c00;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+
+.text-link:hover {
+  color: #2b2008;
+}
+
+.hex-step {
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  background-color: #f7c948;
+  color: #2b2008;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* uPlot visual alignment with "Honey on paper" */
+.uplot {
+  font-family: var(--font-sans) !important;
+  color: var(--foreground);
+}
+
+.uplot .u-legend {
+  font-size: 0.85rem;
+  text-align: left;
+  padding-top: 0.35rem;
+  color: var(--foreground);
+}
+
+.uplot .u-legend .u-series th {
+  font-weight: 700;
+  padding: 0.15rem 0.5rem 0.15rem 0;
+}
+
+.uplot .u-legend .u-series td {
+  font-variant-numeric: tabular-nums;
+  padding: 0.15rem 0.75rem 0.15rem 0;
+}
