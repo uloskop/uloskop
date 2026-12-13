@@ -13,7 +13,7 @@ import (
 
 const schemaSQL = `
 CREATE TABLE IF NOT EXISTS users(
-	id INTEGER PRIMARY KEY,
+	id INTEGER PRIMARY KEY AUTOINCREMENT, -- an id is never handed to a later account
 	email TEXT NOT NULL UNIQUE COLLATE NOCASE,
 	pw_hash TEXT NOT NULL,
 	verified_at INTEGER,
@@ -77,26 +77,28 @@ func openDB(dbPath string) (*sql.DB, error) {
 		}
 	}
 
-	db, err := sql.Open("sqlite", dbPath)
+	// Pragmas go in the DSN so that EVERY pooled connection gets them. Set with db.Exec
+	// they reached one connection only, and foreign keys (the cascade that deletes an
+	// account's data) were silently off on the next one.
+	dsn := dbPath
+	if !strings.HasPrefix(dsn, "file:") {
+		dsn = "file:" + dsn
+	}
+	sep := "?"
+	if strings.Contains(dsn, "?") {
+		sep = "&"
+	}
+	// _txlock=immediate: transactions take the write lock up front and wait (busy_timeout)
+	// instead of failing when two of them try to upgrade from a read lock.
+	dsn += sep + "_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_txlock=immediate"
+
+	db, err := sql.Open("sqlite", dsn)
 	if err != nil {
 		return nil, fmt.Errorf("open sqlite: %w", err)
 	}
-
-	db.SetMaxOpenConns(1)
-	db.SetMaxIdleConns(1)
-	db.SetConnMaxLifetime(0)
-
-	pragmas := []string{
-		"PRAGMA journal_mode = WAL",
-		"PRAGMA foreign_keys = ON",
-		"PRAGMA busy_timeout = 5000",
-	}
-	for _, p := range pragmas {
-		if _, err := db.Exec(p); err != nil {
-			_ = db.Close()
-			return nil, fmt.Errorf("exec %s: %w", p, err)
-		}
-	}
+	// WAL lets readers run beside the single writer, so one long chart or CSV query
+	// does not make every other request wait.
+	db.SetMaxOpenConns(8)
 
 	if _, err := db.Exec(schemaSQL); err != nil {
 		_ = db.Close()

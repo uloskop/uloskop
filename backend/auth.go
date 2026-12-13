@@ -262,12 +262,6 @@ func (a *App) handleRegister(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	okBody := map[string]bool{"ok": true}
 
-	// One mailbox gets at most 3 of our mails per hour, whoever asks.
-	if !a.limiter.allow("mail:"+email, 3, time.Hour) {
-		writeJSON(w, http.StatusOK, okBody)
-		return
-	}
-
 	rawToken, err := randomToken(32)
 	if err != nil {
 		writeServerError(w, "register generate token failed", err)
@@ -302,6 +296,14 @@ func (a *App) handleRegister(w http.ResponseWriter, r *http.Request) {
 	case verifiedAt.Valid:
 		// Existing account: send nothing, reveal nothing.
 		writeJSON(w, http.StatusOK, okBody)
+		return
+	}
+
+	// One mailbox gets at most 3 of our mails per hour, whoever asks. Checked only here,
+	// where a mail would really go out, so that requests for an existing account cannot
+	// use up the budget its owner needs for a password reset.
+	if !a.limiter.allow("mail:"+email, 3, time.Hour) {
+		writeJSON(w, http.StatusOK, okBody) // the deferred rollback drops a just-inserted user
 		return
 	}
 
@@ -591,6 +593,12 @@ func (a *App) handleMeDelete(w http.ResponseWriter, r *http.Request) {
 	}
 	if herr := decodeJSON(w, r, defaultBodyLimit, &req); herr != nil {
 		writeError(w, herr.status, herr.msg)
+		return
+	}
+
+	// a stolen session must not be a way to guess the password without limit
+	if !a.limiter.allow(fmt.Sprintf("pwcheck:%d", userID), 10, 15*time.Minute) {
+		writeError(w, http.StatusTooManyRequests, "Příliš mnoho požadavků, zkuste to později.")
 		return
 	}
 

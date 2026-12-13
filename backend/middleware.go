@@ -187,6 +187,9 @@ func (a *App) withAPIMiddleware(next http.Handler) http.Handler {
 				allowed = a.limiter.allow("login:"+ip, 10, 5*time.Minute)
 			case r.Method == http.MethodPost && (cleanPath == "/api/v1/auth/verify" || cleanPath == "/api/v1/auth/reset"):
 				allowed = a.limiter.allow("verres:"+ip, 20, 5*time.Minute)
+			case strings.HasSuffix(cleanPath, "/series") || strings.HasSuffix(cleanPath, "/csv"):
+				// these read a whole time range; the public share variant needs no login
+				allowed = a.limiter.allow("range:"+ip, 60, time.Minute)
 			default:
 				allowed = a.limiter.allow("api:"+ip, 300, time.Minute)
 			}

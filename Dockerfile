@@ -2,9 +2,9 @@
 FROM node:22-alpine AS web
 WORKDIR /src/web
 RUN corepack enable
-COPY web/package.json web/pnpm-lock.yaml web/pnpm-workspace.yaml* ./
-RUN pnpm install --frozen-lockfile
+# postinstall runs "nuxt prepare", which needs the sources, so copy before installing
 COPY web/ ./
+RUN pnpm install --frozen-lockfile
 ARG NUXT_PUBLIC_SITE_NAME="Úlová váha"
 ARG NUXT_PUBLIC_REPO_URL=""
 ENV NUXT_PUBLIC_SITE_NAME=$NUXT_PUBLIC_SITE_NAME NUXT_PUBLIC_REPO_URL=$NUXT_PUBLIC_REPO_URL

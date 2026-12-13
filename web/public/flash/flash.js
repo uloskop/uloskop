@@ -27,6 +27,8 @@
   if (handoff.get("token")) {
     $("scale_id").value = handoff.get("id") || "";
     $("token").value = handoff.get("token");
+    // say so, in case the link came from someone else and would attach this device to their account
+    window.addEventListener("load", () => log("[ID a token váhy byly předvyplněny z odkazu, kterým jste stránku otevřeli. Pokud odkaz není z vašeho účtu, smažte je.]"));
     history.replaceState(null, "", location.pathname);  // keep the token out of history
   }
   // Wi-Fi settings remembered in this browser only, so the next scale needs just ID and token
@@ -50,6 +52,9 @@
 
   function onLine(line) {
     log(line);
+    // Network names are chosen by strangers: while a scan is printing them, only its own
+    // "@scan" end marker is a command, so a crafted SSID cannot pose as "@config".
+    if (waiters.some((w) => w.match.test("@scan ")) && !line.startsWith("@scan ")) return;
     if (line.startsWith("@hello ")) {
       const h = parseAt(line, "hello");
       if (h) $("devinfo").textContent = `firmware ${h.fw} · MAC ${h.mac}`;

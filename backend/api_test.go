@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"context"
+	"database/sql"
 	"encoding/csv"
 	"encoding/json"
 	"io"
@@ -995,5 +997,42 @@ func TestRegisterCannotPlantPassword(t *testing.T) {
 	env.doJSON(http.MethodPost, "/api/v1/auth/forgot", map[string]string{"email": "obet@example.cz"}, nil, nil)
 	if got := env.mailCount(); got != before+1 {
 		t.Fatalf("mails after two more requests: %d, want %d", got, before+1)
+	}
+}
+
+// Foreign keys must be on for every pooled connection, not just the first one:
+// the cascade is what removes a deleted account's scales, readings and sessions.
+func TestForeignKeysOnEveryConnection(t *testing.T) {
+	env := newTestEnv(t)
+	ctx := context.Background()
+	var conns []*sql.Conn
+	for i := 0; i < 4; i++ {
+		c, err := env.app.db.Conn(ctx)
+		if err != nil {
+			t.Fatalf("conn %d: %v", i, err)
+		}
+		conns = append(conns, c)
+		var on int
+		if err := c.QueryRowContext(ctx, `PRAGMA foreign_keys`).Scan(&on); err != nil || on != 1 {
+			t.Fatalf("conn %d: foreign_keys=%d err=%v, want 1", i, on, err)
+		}
+	}
+	for _, c := range conns {
+		_ = c.Close()
+	}
+}
+
+// Asking to register an address that already has an account must not eat the
+// mail budget its owner needs for a password reset.
+func TestRegisterDoesNotBlockPasswordReset(t *testing.T) {
+	env := newTestEnv(t)
+	env.registerAndLogin("majitel@example.cz", "heslo-majitele-1")
+	for i := 0; i < 4; i++ {
+		env.doJSON(http.MethodPost, "/api/v1/auth/register", map[string]string{"email": "majitel@example.cz"}, nil, nil)
+	}
+	before := env.mailCount()
+	env.doJSON(http.MethodPost, "/api/v1/auth/forgot", map[string]string{"email": "majitel@example.cz"}, nil, nil)
+	if got := env.mailCount(); got != before+1 {
+		t.Fatalf("reset mail not sent: %d mails, want %d", got, before+1)
 	}
 }
