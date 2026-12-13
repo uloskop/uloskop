@@ -18,7 +18,7 @@ type Config struct {
 	MailFrom         string
 	WebDir           string
 	MaxScalesPerUser int
-	TrustProxy       bool
+	TrustProxy       int // number of our own reverse proxies in front (0 = none)
 	StaleAfterS      int64
 	TZName           string
 	Location         *time.Location
@@ -42,7 +42,6 @@ func loadConfig() (Config, error) {
 		MailFrom:         envOr("MAIL_FROM", "Úlová váha <vaha@jan-kadlec.cz>"),
 		WebDir:           envOr("WEB_DIR", "../web/.output/public"),
 		MaxScalesPerUser: 10,
-		TrustProxy:       os.Getenv("TRUST_PROXY") == "1",
 		StaleAfterS:      10800,
 		TZName:           envOr("TZ_NAME", "Europe/Prague"),
 	}
@@ -53,6 +52,14 @@ func loadConfig() (Config, error) {
 			return Config{}, fmt.Errorf("invalid MAX_SCALES_PER_USER: %q", v)
 		}
 		cfg.MaxScalesPerUser = n
+	}
+
+	if v := os.Getenv("TRUST_PROXY"); v != "" {
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 0 || n > 5 {
+			return Config{}, fmt.Errorf("invalid TRUST_PROXY: %q (number of trusted proxies, 0-5)", v)
+		}
+		cfg.TrustProxy = n
 	}
 
 	if v := os.Getenv("STALE_AFTER_S"); v != "" {

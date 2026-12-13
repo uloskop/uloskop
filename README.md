@@ -31,7 +31,7 @@ PUBLIC_URL=https://vaha.example.cz RESEND_API_KEY=re_... docker compose up -d --
 | `RESEND_API_KEY` | prázdné | klíč služby [Resend](https://resend.com) pro ověřovací e-maily; bez něj se e-maily jen vypisují do logu |
 | `MAIL_FROM` | `Úlová váha <vaha@jan-kadlec.cz>` | odesílatel, doména musí být v Resendu ověřená |
 | `MAX_SCALES_PER_USER` | `10` | limit vah na účet |
-| `TRUST_PROXY` | `1` v Dockeru | IP adresa klienta se bere z posledního záznamu `X-Forwarded-For` |
+| `TRUST_PROXY` | `1` v Dockeru | počet vlastních proxy před serverem; IP adresa klienta je tolikátý záznam `X-Forwarded-For` zprava (s Cloudflare před Traefikem nastavte `2`) |
 
 Data jsou v jednom souboru SQLite ve svazku `vaha-data` (`/data/vaha.db`). Zálohujte ho.
 

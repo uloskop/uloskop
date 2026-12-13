@@ -10,6 +10,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"log/slog"
 	"math/big"
 	"net/http"
 	"strconv"
@@ -302,7 +303,7 @@ func (a *App) handleRegister(w http.ResponseWriter, r *http.Request) {
 	// One mailbox gets at most 3 of our mails per hour, whoever asks. Checked only here,
 	// where a mail would really go out, so that requests for an existing account cannot
 	// use up the budget its owner needs for a password reset.
-	if !a.limiter.allow("mail:"+email, 3, time.Hour) {
+	if !a.mailAllowed(email) {
 		writeJSON(w, http.StatusOK, okBody) // the deferred rollback drops a just-inserted user
 		return
 	}
@@ -406,6 +407,19 @@ func (a *App) setPasswordWithToken(w http.ResponseWriter, r *http.Request, kind,
 	return userID, true
 }
 
+// mailAllowed spends the mail budget: 3 per mailbox per hour and 300 per day in total, so
+// that sign-up cannot be used to flood strangers or burn the provider quota.
+func (a *App) mailAllowed(email string) bool {
+	if !a.limiter.allow("mail:"+email, 3, time.Hour) {
+		return false
+	}
+	if !a.limiter.allow("mail-global", 300, 24*time.Hour) {
+		slog.Warn("global mail budget exhausted")
+		return false
+	}
+	return true
+}
+
 func (a *App) startSession(w http.ResponseWriter, r *http.Request, userID int64) bool {
 	sessionToken, err := randomToken(32)
 	if err != nil {
@@ -425,10 +439,12 @@ func (a *App) startSession(w http.ResponseWriter, r *http.Request, userID int64)
 }
 
 func (a *App) handleVerify(w http.ResponseWriter, r *http.Request) {
-	userID, ok := a.setPasswordWithToken(w, r, "verify", "Neplatný nebo vypršelý ověřovací odkaz.")
-	if !ok || !a.startSession(w, r, userID) {
+	// No session here, like after a password reset: a link is something another person
+	// can hand you, and it must not silently sign you in to an account that is theirs.
+	if _, ok := a.setPasswordWithToken(w, r, "verify", "Neplatný nebo vypršelý ověřovací odkaz."); !ok {
 		return
 	}
+	a.clearSessionCookie(w)
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
@@ -444,6 +460,13 @@ func (a *App) handleLogin(w http.ResponseWriter, r *http.Request) {
 
 	ctx := r.Context()
 	email := strings.ToLower(req.Email)
+
+	// Per account as well as per address (middleware): guessing one account's password
+	// from many addresses is otherwise unlimited. Unknown accounts are counted the same way.
+	if len(email) > 254 || !a.limiter.allow("login-acct:"+email, 20, 15*time.Minute) {
+		writeError(w, http.StatusTooManyRequests, "Příliš mnoho požadavků, zkuste to později.")
+		return
+	}
 
 	var (
 		userID     int64
@@ -525,7 +548,7 @@ func (a *App) handleForgot(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if !a.limiter.allow("mail:"+email, 3, time.Hour) {
+	if !a.mailAllowed(email) {
 		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 		return
 	}

@@ -40,15 +40,13 @@ export function useAuth() {
   }
 
   async function logout(): Promise<void> {
-    try {
-      await request<{ ok: boolean }>('/auth/logout', {
-        method: 'POST',
-      })
-    }
-    finally {
-      user.value = null
-      initialized.value = true
-    }
+    // Clear the local state only after the server confirmed: otherwise the page would
+    // look logged out while the session cookie still works.
+    await request<{ ok: boolean }>('/auth/logout', {
+      method: 'POST',
+    })
+    user.value = null
+    initialized.value = true
   }
 
   function clearUser(): void {

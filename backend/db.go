@@ -115,5 +115,9 @@ func cleanupExpiredTokensAndSessions(ctx context.Context, db *sql.DB, nowUnix in
 	if _, err := db.ExecContext(ctx, `DELETE FROM email_tokens WHERE expires_at <= ?`, nowUnix); err != nil {
 		return fmt.Errorf("cleanup email_tokens: %w", err)
 	}
+	// sign-ups that were never confirmed (the link is valid 48 h)
+	if _, err := db.ExecContext(ctx, `DELETE FROM users WHERE verified_at IS NULL AND created_at <= ?`, nowUnix-7*86400); err != nil {
+		return fmt.Errorf("cleanup unverified users: %w", err)
+	}
 	return nil
 }

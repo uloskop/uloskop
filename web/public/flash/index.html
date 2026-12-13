@@ -60,6 +60,7 @@ fieldset{border:0;padding:0;margin:0;display:contents}
     <section class="sec">
       <h2><span class="hexn">3</span>Wi-Fi a server</h2>
       <p>Pro novou váhu nechte ID a token prázdné: když jste <a href="/prihlaseni">přihlášení</a>, <b>Uložit do váhy</b> ji ve vašem účtu založí sama (název změníte později v Moje váhy). Token je tajné heslo, kterým se váha prokazuje serveru; nikam ho nepište veřejně.</p>
+      <p class="err" id="handoffnote" hidden>ID a token váhy jsou předvyplněné z odkazu, kterým jste tuto stránku otevřeli. Pokud jste na něj neklikli ve svém účtu na stránce Moje váhy, obě pole smažte: váha by jinak posílala data do cizího účtu.</p>
       <form class="form cols" id="cfg" autocomplete="off">
         <label>ID váhy<input id="scale_id" placeholder="prázdné = vytvořit novou" autocomplete="off"></label>
         <label>Token<input id="token" type="password" placeholder="prázdné = vytvořit nový" autocomplete="new-password"></label>
@@ -74,7 +75,7 @@ fieldset{border:0;padding:0;margin:0;display:contents}
         <label data-psk>Heslo Wi-Fi<input id="pass" type="password" autocomplete="new-password"></label>
         <label data-eap hidden>Uživatel<input id="eap_user"></label>
         <label data-eap hidden>Heslo<input id="eap_pass" type="password" autocomplete="new-password"></label>
-        <label data-eap hidden class="wide">CA certifikát serveru RADIUS (PEM, nepovinné)<textarea id="eap_ca" placeholder="-----BEGIN CERTIFICATE-----"></textarea></label>
+        <label data-eap hidden class="wide">CA certifikát serveru RADIUS (PEM). Bez něj váha neověří, že se hlásí do pravé sítě, a heslo může získat falešný přístupový bod.<textarea id="eap_ca" placeholder="-----BEGIN CERTIFICATE-----"></textarea></label>
         <label>Ověřování HTTPS
           <select id="tls"><option value="verify">ověřovat (Let's Encrypt)</option><option value="insecure">neověřovat (jen pro test)</option></select>
         </label>
@@ -132,6 +133,6 @@ fieldset{border:0;padding:0;margin:0;display:contents}
 </main>
 <footer class="foot"><p>Zdrojový kód je na GitHubu pod licencí MIT. Instalátor používá <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>.</p></footer>
 <script type="module" src="vendor/esp-web-tools/install-button.js"></script>
-<script src="flash.js?v=11"></script>
+<script src="flash.js?v=12"></script>
 </body>
 </html>

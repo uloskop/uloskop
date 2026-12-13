@@ -28,7 +28,7 @@
     $("scale_id").value = handoff.get("id") || "";
     $("token").value = handoff.get("token");
     // say so, in case the link came from someone else and would attach this device to their account
-    window.addEventListener("load", () => log("[ID a token váhy byly předvyplněny z odkazu, kterým jste stránku otevřeli. Pokud odkaz není z vašeho účtu, smažte je.]"));
+    $("handoffnote").hidden = false;
     history.replaceState(null, "", location.pathname);  // keep the token out of history
   }
   // Wi-Fi settings remembered in this browser only, so the next scale needs just ID and token
@@ -52,9 +52,6 @@
 
   function onLine(line) {
     log(line);
-    // Network names are chosen by strangers: while a scan is printing them, only its own
-    // "@scan" end marker is a command, so a crafted SSID cannot pose as "@config".
-    if (waiters.some((w) => w.match.test("@scan ")) && !line.startsWith("@scan ")) return;
     if (line.startsWith("@hello ")) {
       const h = parseAt(line, "hello");
       if (h) $("devinfo").textContent = `firmware ${h.fw} · MAC ${h.mac}`;
@@ -69,7 +66,10 @@
         log("[Váha se restartovala, konzole zůstává otevřená.]");
       }
     } else if (line.startsWith("@config ")) {
-      const c = parseAt(line, "config");
+      // Only as the answer to our own "show". Text the scale merely relays (names of nearby
+      // networks, a server's reply) can contain a line that looks like "@config" and would
+      // otherwise rewrite the server address in the form.
+      const c = waiters.some((w) => w.match.source === "^@config ") && parseAt(line, "config");
       if (c) fillForm(c);
     } else if (line.startsWith("@reading ")) {
       const r = parseAt(line, "reading");

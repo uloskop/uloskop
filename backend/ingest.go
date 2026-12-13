@@ -54,11 +54,13 @@ func (a *App) handleIngest(w http.ResponseWriter, r *http.Request) {
 
 	ctx := r.Context()
 	var scaleID string
+	var createdAt int64
+	var lastSeen sql.NullInt64
 	err := a.db.QueryRowContext(
 		ctx,
-		`SELECT id FROM scales WHERE token_hash = ?`,
+		`SELECT id, created_at, last_seen FROM scales WHERE token_hash = ?`,
 		sha256Hex(token),
-	).Scan(&scaleID)
+	).Scan(&scaleID, &createdAt, &lastSeen)
 	if errors.Is(err, sql.ErrNoRows) {
 		writeError(w, http.StatusForbidden, "Neplatný token.")
 		return
@@ -115,6 +117,15 @@ func (a *App) handleIngest(w http.ResponseWriter, r *http.Request) {
 	}
 	defer stmt.Close()
 
+	// A scale can only have buffered what it measured since it last got through (or since
+	// it was registered), plus a day of slack. Without this floor one token could fill
+	// 60 days of minutes again and again and exhaust the shared disk.
+	backfillFloor := createdAt
+	if lastSeen.Valid {
+		backfillFloor = lastSeen.Int64
+	}
+	backfillFloor -= 86400
+
 	var stored int64
 	for _, rd := range req.Readings {
 		var raw any
@@ -125,6 +136,9 @@ func (a *App) handleIngest(w http.ResponseWriter, r *http.Request) {
 		// token can store at 1440 rows a day however it fills the "age" field.
 		ts := now - rd.Age
 		ts -= ts % 60
+		if ts < backfillFloor {
+			continue // skipped, not refused: the firmware would otherwise resend the batch forever
+		}
 		res, err := stmt.ExecContext(
 			ctx,
 			scaleID,

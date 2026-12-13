@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { toast } from 'vue-sonner'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent, CardHeader } from '~/components/ui/card'
 import { Input } from '~/components/ui/input'
@@ -7,7 +8,7 @@ import { Label } from '~/components/ui/label'
 const route = useRoute()
 const config = useRuntimeConfig()
 const { request } = useApi()
-const { fetchMe } = useAuth()
+const { clearUser } = useAuth()
 
 useHead(() => ({
   title: `Dokončení registrace – ${config.public.siteName}`,
@@ -39,8 +40,9 @@ async function onSubmit() {
         password: password.value,
       },
     })
-    await fetchMe(true)
-    await navigateTo('/app', { replace: true })
+    clearUser()
+    toast.success('Účet je založený. Teď se přihlaste.')
+    await navigateTo('/prihlaseni', { replace: true })
   }
   catch (err) {
     errorMessage.value = err instanceof Error ? err.message : 'Registraci se nepodařilo dokončit.'
@@ -106,7 +108,7 @@ async function onSubmit() {
           </div>
 
           <Button type="submit" class="w-full" :disabled="submitting">
-            {{ submitting ? 'Ukládám…' : 'Uložit heslo a pokračovat' }}
+            {{ submitting ? 'Ukládám…' : 'Uložit heslo' }}
           </Button>
         </form>
       </CardContent>

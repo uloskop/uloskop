@@ -108,7 +108,7 @@ func newTestEnv(t *testing.T) *testEnv {
 		MailFrom:         "Úlová váha <vaha@jan-kadlec.cz>",
 		WebDir:           webDir,
 		MaxScalesPerUser: 10,
-		TrustProxy:       false,
+		TrustProxy:       0,
 		StaleAfterS:      10800,
 		TZName:           "Europe/Prague",
 		Location:         loc,
@@ -132,6 +132,22 @@ func (e *testEnv) lastMail() sentMail {
 		e.t.Fatal("expected at least one sent mail, got 0")
 	}
 	return e.mails[len(e.mails)-1]
+}
+
+// mailTo returns the newest mail for one recipient; mails are sent in the background,
+// so their order across recipients is not fixed.
+func (e *testEnv) mailTo(to string) sentMail {
+	e.t.Helper()
+	e.app.mailer.wg.Wait()
+	e.mailMu.Lock()
+	defer e.mailMu.Unlock()
+	for i := len(e.mails) - 1; i >= 0; i-- {
+		if len(e.mails[i].To) == 1 && e.mails[i].To[0] == to {
+			return e.mails[i]
+		}
+	}
+	e.t.Fatalf("no mail for %s", to)
+	return sentMail{}
 }
 
 func (e *testEnv) mailCount() int {
@@ -191,14 +207,15 @@ func (e *testEnv) registerAndLogin(email, password string) []*http.Cookie {
 	if rr.Code != http.StatusOK {
 		e.t.Fatalf("register %s: status %d body %s", email, rr.Code, rr.Body.String())
 	}
-	tok := extractTokenFromMail(e.t, e.lastMail().Text)
+	tok := extractTokenFromMail(e.t, e.mailTo(email).Text)
 	rr = e.doJSON(http.MethodPost, "/api/v1/auth/verify", map[string]string{"token": tok, "password": password}, nil, nil)
 	if rr.Code != http.StatusOK {
 		e.t.Fatalf("verify %s: status %d body %s", email, rr.Code, rr.Body.String())
 	}
+	rr = e.doJSON(http.MethodPost, "/api/v1/auth/login", map[string]string{"email": email, "password": password}, nil, nil)
 	cookies := rr.Result().Cookies()
-	if len(cookies) == 0 {
-		e.t.Fatalf("verify %s: expected session cookie", email)
+	if rr.Code != http.StatusOK || len(cookies) == 0 {
+		e.t.Fatalf("login %s: status %d body %s", email, rr.Code, rr.Body.String())
 	}
 	return cookies
 }
@@ -232,9 +249,16 @@ func TestAuthRegisterVerifyLogoutLogin(t *testing.T) {
 	if rr.Code != http.StatusOK {
 		t.Fatalf("verify status = %d, body = %s", rr.Code, rr.Body.String())
 	}
+	// Verification must not sign anyone in: the link could have come from somebody else.
+	for _, c := range rr.Result().Cookies() {
+		if c.Name == "uv_session" && c.Value != "" {
+			t.Fatalf("verify set a session cookie: %+v", c)
+		}
+	}
+	rr = env.doJSON(http.MethodPost, "/api/v1/auth/login", map[string]string{"email": "vcelar@example.cz", "password": "tajne-heslo-123"}, nil, nil)
 	cookies := rr.Result().Cookies()
-	if len(cookies) == 0 || cookies[0].Name != "uv_session" || !cookies[0].HttpOnly || !cookies[0].Secure {
-		t.Fatalf("unexpected session cookie: %+v", cookies)
+	if rr.Code != http.StatusOK || len(cookies) == 0 || cookies[0].Name != "uv_session" || !cookies[0].HttpOnly || !cookies[0].Secure {
+		t.Fatalf("login after verify: status %d cookies %+v", rr.Code, cookies)
 	}
 
 	// Single-use token: second verify must fail 400.
@@ -839,10 +863,10 @@ func TestAdditionalConstraints(t *testing.T) {
 	req = httptest.NewRequest(http.MethodGet, "/api/v1/config", nil)
 	req.RemoteAddr = "10.0.0.1:9999"
 	req.Header.Set("X-Forwarded-For", "1.2.3.4, 5.6.7.8")
-	if got := clientIP(req, false); got != "10.0.0.1" {
+	if got := clientIP(req, 0); got != "10.0.0.1" {
 		t.Fatalf("clientIP(trustProxy=false) = %q, want 10.0.0.1", got)
 	}
-	if got := clientIP(req, true); got != "5.6.7.8" {
+	if got := clientIP(req, 1); got != "5.6.7.8" {
 		t.Fatalf("clientIP(trustProxy=true) = %q, want 5.6.7.8", got)
 	}
 
@@ -1034,5 +1058,53 @@ func TestRegisterDoesNotBlockPasswordReset(t *testing.T) {
 	env.doJSON(http.MethodPost, "/api/v1/auth/forgot", map[string]string{"email": "majitel@example.cz"}, nil, nil)
 	if got := env.mailCount(); got != before+1 {
 		t.Fatalf("reset mail not sent: %d mails, want %d", got, before+1)
+	}
+}
+
+func TestGateAndEmbedHardening(t *testing.T) {
+	env := newTestEnv(t)
+	// encoded dot segments must not slip past the API gate
+	req := httptest.NewRequest(http.MethodPatch, "/api/v1/scales/%2e%2e", strings.NewReader("{}"))
+	rr := httptest.NewRecorder()
+	env.handler.ServeHTTP(rr, req)
+	if rr.Code != http.StatusBadRequest {
+		t.Fatalf("encoded dot segment: %d, want 400", rr.Code)
+	}
+	// only /embed/<one segment> may be framed
+	for p, want := range map[string]string{"/embed/abc": "frame-ancestors *", "/embed/a/b": "frame-ancestors 'none'", "/embed/": "frame-ancestors 'none'"} {
+		rr = httptest.NewRecorder()
+		env.handler.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, p, nil))
+		if !strings.Contains(rr.Header().Get("Content-Security-Policy"), want) {
+			t.Fatalf("%s: CSP %q, want %s", p, rr.Header().Get("Content-Security-Policy"), want)
+		}
+	}
+	// a foreign site cannot spend the visitor's login budget: refused before it is counted
+	for i := 0; i < 30; i++ {
+		rr = env.doJSON(http.MethodPost, "/api/v1/auth/login", map[string]string{"email": "x@example.cz", "password": "x"}, nil, map[string]string{"Origin": "https://evil.example"})
+		if rr.Code != http.StatusForbidden {
+			t.Fatalf("cross-site login %d: %d, want 403", i, rr.Code)
+		}
+	}
+	// two proxies in front: the address is the second entry from the right
+	r2 := httptest.NewRequest(http.MethodGet, "/", nil)
+	r2.Header.Set("X-Forwarded-For", "9.9.9.9, 1.2.3.4, 10.0.0.2")
+	if got := clientIP(r2, 2); got != "1.2.3.4" {
+		t.Fatalf("clientIP with 2 proxies = %q", got)
+	}
+}
+
+// A scale token must not be able to store more than what the scale could have buffered.
+func TestIngestBackfillFloor(t *testing.T) {
+	env := newTestEnv(t)
+	cookies := env.registerAndLogin("floor@example.cz", "heslo-floor-1234")
+	rr := env.doJSON(http.MethodPost, "/api/v1/scales", map[string]string{"name": "A"}, cookies, nil)
+	var sc struct{ ID, Token string }
+	_ = json.Unmarshal(rr.Body.Bytes(), &sc)
+	body := map[string]any{"scale": sc.ID, "readings": []map[string]any{{"age": 600, "kg": 20.0}, {"age": 40 * 86400, "kg": 20.0}}}
+	rr = env.doJSON(http.MethodPost, "/api/v1/ingest", body, nil, map[string]string{"Authorization": "Bearer " + sc.Token})
+	var out struct{ Stored int }
+	_ = json.Unmarshal(rr.Body.Bytes(), &out)
+	if rr.Code != http.StatusOK || out.Stored != 1 {
+		t.Fatalf("ingest: %d %s, want 200 with stored=1", rr.Code, rr.Body.String())
 	}
 }
