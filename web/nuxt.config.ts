@@ -24,7 +24,7 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
-      siteName: 'Úlová váha',
+      siteName: 'Úloskop',
       repoUrl: '',
     },
   },

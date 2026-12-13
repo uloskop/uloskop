@@ -34,12 +34,12 @@ func envOr(key, def string) string {
 func loadConfig() (Config, error) {
 	cfg := Config{
 		Addr:             envOr("ADDR", ":8000"),
-		DBPath:           envOr("DB_PATH", "data/vaha.db"),
+		DBPath:           envOr("DB_PATH", "data/uloskop.db"),
 		PublicURL:        strings.TrimRight(envOr("PUBLIC_URL", "http://localhost:8000"), "/"),
-		SiteName:         envOr("SITE_NAME", "Úlová váha"),
+		SiteName:         envOr("SITE_NAME", "Úloskop"),
 		ResendAPIKey:     os.Getenv("RESEND_API_KEY"),
 		ResendBaseURL:    "https://api.resend.com",
-		MailFrom:         envOr("MAIL_FROM", "Úlová váha <vaha@jan-kadlec.cz>"),
+		MailFrom:         envOr("MAIL_FROM", "Úloskop <uloskop@jan-kadlec.cz>"),
 		WebDir:           envOr("WEB_DIR", "../web/.output/public"),
 		MaxScalesPerUser: 10,
 		StaleAfterS:      10800,

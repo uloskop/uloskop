@@ -102,10 +102,10 @@ func newTestEnv(t *testing.T) *testEnv {
 		Addr:             ":8000",
 		DBPath:           dbPath,
 		PublicURL:        "https://vahy.example.cz",
-		SiteName:         "Úlová váha",
+		SiteName:         "Úloskop",
 		ResendAPIKey:     "test-resend-key",
 		ResendBaseURL:    env.mailSrv.URL,
-		MailFrom:         "Úlová váha <vaha@jan-kadlec.cz>",
+		MailFrom:         "Úloskop <uloskop@jan-kadlec.cz>",
 		WebDir:           webDir,
 		MaxScalesPerUser: 10,
 		TrustProxy:       0,
@@ -239,7 +239,7 @@ func TestAuthRegisterVerifyLogoutLogin(t *testing.T) {
 	if !strings.Contains(mail.Text, "https://vahy.example.cz/overeni?token=") {
 		t.Fatalf("verification link missing from mail: %s", mail.Text)
 	}
-	if !strings.Contains(mail.Text, "Úlová váha") {
+	if !strings.Contains(mail.Text, "Úloskop") {
 		t.Fatalf("site name missing from mail: %s", mail.Text)
 	}
 	verifyTok := extractTokenFromMail(t, mail.Text)
@@ -652,8 +652,8 @@ func TestPublicShare(t *testing.T) {
 			t.Errorf("public scale leaked forbidden key %q", forbidden)
 		}
 	}
-	if rawObj["site"] != "Úlová váha" {
-		t.Errorf("public scale site = %v, want Úlová váha", rawObj["site"])
+	if rawObj["site"] != "Úloskop" {
+		t.Errorf("public scale site = %v, want Úloskop", rawObj["site"])
 	}
 
 	// GET /api/v1/public/{share_id}/series without auth

@@ -1,4 +1,4 @@
-module ulova-vaha/backend
+module uloskop/backend
 
 go 1.27.4
 

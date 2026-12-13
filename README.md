@@ -1,6 +1,6 @@
-# Úlová váha
+# Úloskop
 
-Váha pod úl, kterou si postavíte sami: každých 15 minut změří hmotnost úlu a pošle ji
+Otevřená solární váha pod úl, kterou si postavíte sami: každých 15 minut změří hmotnost úlu a pošle ji
 přes Wi-Fi na server, kde uvidíte graf a data si stáhnete jako CSV.
 
 ![Úl na váze se solárním panelem](web/public/img/hero.webp)
@@ -27,13 +27,13 @@ PUBLIC_URL=https://vaha.example.cz RESEND_API_KEY=re_... docker compose up -d --
 | Proměnná | Výchozí | Význam |
 |---|---|---|
 | `PUBLIC_URL` | povinná | adresa webu bez lomítka na konci |
-| `SITE_NAME` | `Úlová váha` | název v e-mailech a na webu |
+| `SITE_NAME` | `Úloskop` | název v e-mailech a na webu |
 | `RESEND_API_KEY` | prázdné | klíč služby [Resend](https://resend.com) pro ověřovací e-maily; bez něj se e-maily jen vypisují do logu |
-| `MAIL_FROM` | `Úlová váha <vaha@jan-kadlec.cz>` | odesílatel, doména musí být v Resendu ověřená |
+| `MAIL_FROM` | `Úloskop <uloskop@jan-kadlec.cz>` | odesílatel, doména musí být v Resendu ověřená |
 | `MAX_SCALES_PER_USER` | `10` | limit vah na účet |
 | `TRUST_PROXY` | `1` v Dockeru | počet vlastních proxy před serverem; IP adresa klienta je tolikátý záznam `X-Forwarded-For` zprava (s Cloudflare před Traefikem nastavte `2`) |
 
-Data jsou v jednom souboru SQLite ve svazku `vaha-data` (`/data/vaha.db`). Zálohujte ho.
+Data jsou v jednom souboru SQLite ve svazku `uloskop-data` (`/data/uloskop.db`). Zálohujte ho.
 
 ## Vývoj
 
