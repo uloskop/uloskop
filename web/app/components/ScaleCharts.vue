@@ -40,7 +40,7 @@ const weightSeries = computed<ChartSeriesSpec[]>(() => {
     {
       label: 'Naměřená hmotnost',
       values: props.seriesData.kg,
-      color: '#7d4c00',
+      color: '#146347',
       width: 2,
       unit: 'kg',
       decimals: 2,
@@ -48,7 +48,7 @@ const weightSeries = computed<ChartSeriesSpec[]>(() => {
     {
       label: 'bez zásahů včelaře',
       values: props.seriesData.net,
-      color: '#2b2008',
+      color: '#ac4c12',
       width: 2,
       dash: [6, 4],
       unit: 'kg',
@@ -71,7 +71,7 @@ const tempSeries = computed<ChartSeriesSpec[]>(() => {
     list.push({
       label: 'pod úlem',
       values: props.seriesData.t_cell,
-      color: '#a33a1f',
+      color: '#a52e20',
       width: 2,
       unit: '°C',
       decimals: 1,
@@ -81,7 +81,7 @@ const tempSeries = computed<ChartSeriesSpec[]>(() => {
     list.push({
       label: 'v krabici',
       values: props.seriesData.t_box,
-      color: '#7d4c00',
+      color: '#146347',
       width: 2,
       dash: [5, 4],
       unit: '°C',
@@ -97,7 +97,7 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
     {
       label: 'Napětí baterie',
       values: props.seriesData.vbat,
-      color: '#2f7a45',
+      color: '#176480',
       width: 2,
       unit: 'V',
       decimals: 2,
@@ -107,14 +107,16 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
 </script>
 
 <template>
-  <div class="space-y-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <Tabs v-model="selectedTab">
-        <TabsList aria-label="Období grafu">
+  <div class="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-2" :aria-busy="loading">
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-3 lg:col-span-2">
+      <h2 class="text-3xl">Průběh měření</h2>
+      <Tabs v-model="selectedTab" class="max-sm:w-full">
+        <TabsList aria-label="Období grafu" class="w-full border border-border bg-card p-1">
           <TabsTrigger
             v-for="r in ranges"
             :key="r.value"
             :value="r.value"
+            class="min-h-11 px-2 sm:px-5"
           >
             {{ r.label }}
           </TabsTrigger>
@@ -122,11 +124,11 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
       </Tabs>
     </div>
 
-    <Card>
+    <Card class="lg:col-span-2">
       <CardHeader>
-        <CardTitle>Hmotnost</CardTitle>
+        <CardTitle><h3>Hmotnost</h3></CardTitle>
       </CardHeader>
-      <CardContent class="space-y-4">
+      <CardContent class="space-y-4 max-sm:px-3">
         <Skeleton v-if="loading && !seriesData" class="h-[280px] w-full" />
         <ClientOnly v-else>
           <WeightChart
@@ -143,7 +145,7 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
 
         <div
           v-if="seriesData && seriesData.events.length > 0"
-          class="border-t border-border pt-4"
+          class="rounded-xl bg-muted p-4"
         >
           <h3 class="mb-2 text-base font-bold text-foreground">
             Zaznamenané události
@@ -167,9 +169,9 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
 
     <Card v-if="hasTempData">
       <CardHeader>
-        <CardTitle>Teplota</CardTitle>
+        <CardTitle><h3>Teplota</h3></CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent class="max-sm:px-3">
         <ClientOnly>
           <WeightChart
             :timestamps="seriesData?.ts ?? []"
@@ -184,11 +186,11 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
       </CardContent>
     </Card>
 
-    <Card>
+    <Card :class="{ 'lg:col-span-2': !hasTempData }">
       <CardHeader>
-        <CardTitle>Baterie</CardTitle>
+        <CardTitle><h3>Baterie</h3></CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent class="max-sm:px-3">
         <Skeleton v-if="loading && !seriesData" class="h-[210px] w-full" />
         <ClientOnly v-else>
           <WeightChart

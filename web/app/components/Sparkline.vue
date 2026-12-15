@@ -44,7 +44,7 @@ const points = computed(() => {
     <polyline
       :points="points"
       fill="none"
-      stroke="#7d4c00"
+      stroke="#146347"
       stroke-width="2"
       stroke-linecap="round"
       stroke-linejoin="round"

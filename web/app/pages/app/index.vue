@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { Copy, Plus, User } from 'lucide-vue-next'
+import { ChevronRight, Copy, Plus, User } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import type { CreateScaleResponse, ScaleSummary } from '~/types/api'
-import { Button, buttonVariants } from '~/components/ui/button'
+import { Button } from '~/components/ui/button'
 import { Card, CardContent } from '~/components/ui/card'
 import {
   Dialog,
@@ -27,8 +27,6 @@ import {
   formatBatteryPct,
   formatDeltaKg,
   formatKgList,
-  statusDotClass,
-  statusLabel,
 } from '~/utils/format'
 
 definePageMeta({
@@ -137,19 +135,18 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+  <div class="shell space-y-7 py-9 md:py-14">
     <div class="flex flex-wrap items-center justify-between gap-4">
-      <h1 class="text-3xl font-bold tracking-tight">
-        Moje váhy
-      </h1>
+      <div>
+        <p class="eyebrow mb-2">Přehled včelnice</p>
+        <h1>Moje váhy</h1>
+      </div>
       <div class="flex flex-wrap items-center gap-3">
-        <NuxtLink
-          to="/app/ucet"
-          :class="buttonVariants({ variant: 'secondary' })"
-        >
-          <User class="size-4" aria-hidden="true" />
-          <span>Můj účet</span>
-        </NuxtLink>
+        <Button as-child variant="outline">
+          <NuxtLink to="/app/ucet">
+            <User class="size-5" aria-hidden="true" /> Můj účet
+          </NuxtLink>
+        </Button>
         <Button @click="openCreateDialog">
           <Plus class="size-4" aria-hidden="true" />
           <span>Přidat váhu</span>
@@ -160,7 +157,7 @@ onMounted(() => {
     <p
       v-if="errorMessage"
       role="alert"
-      class="rounded-md border-2 border-destructive bg-[#fdf2ef] p-3 text-base text-destructive"
+      class="form-error"
     >
       {{ errorMessage }}
     </p>
@@ -174,10 +171,10 @@ onMounted(() => {
     </Card>
 
     <Card v-else-if="scales.length === 0">
-      <CardContent class="flex flex-col items-start gap-4 py-6">
-        <p class="text-lg text-foreground">
-          Zatím tu nemáte žádnou váhu.
-        </p>
+      <CardContent class="flex flex-col items-center gap-4 py-10 text-center">
+        <FeatureIcon name="weight" class="w-16" />
+        <h2 class="text-2xl">Zatím tu nemáte žádnou váhu.</h2>
+        <p class="max-w-md text-muted-foreground">Přidejte svou první váhu. Dostanete ID a tajný token, které budete potřebovat při nastavení.</p>
         <Button @click="openCreateDialog">
           <Plus class="size-4" aria-hidden="true" />
           <span>Přidat váhu</span>
@@ -185,81 +182,77 @@ onMounted(() => {
       </CardContent>
     </Card>
 
-    <Card v-else class="overflow-hidden py-0">
-      <div class="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow class="border-b-2 border-border hover:bg-transparent">
-              <TableHead>Váha</TableHead>
-              <TableHead>Stav</TableHead>
-              <TableHead class="text-right">
-                Hmotnost
-              </TableHead>
-              <TableHead class="text-right">
-                24 h
-              </TableHead>
-              <TableHead class="text-right">
-                7 dní
-              </TableHead>
-              <TableHead class="text-right">
-                Baterie
-              </TableHead>
-              <TableHead class="text-right">
-                Průběh
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <TableRow
-              v-for="scale in scales"
-              :key="scale.id"
-              class="cursor-pointer border-b border-border hover:bg-secondary/60"
-              @click="openScale(scale.id)"
-            >
-              <TableCell>
-                <NuxtLink
-                  :to="`/app/vaha/${encodeURIComponent(scale.id)}`"
-                  class="block font-bold text-foreground no-underline hover:text-[#7d4c00]"
-                  @click.stop
-                >
-                  <div>{{ scale.name }}</div>
-                  <div v-if="scale.location" class="text-sm font-normal text-muted-foreground">
-                    {{ scale.location }}
-                  </div>
-                </NuxtLink>
-              </TableCell>
-              <TableCell class="whitespace-nowrap">
-                <span class="inline-flex items-center gap-2 text-sm font-bold">
-                  <span
-                    class="size-2.5 shrink-0 rounded-full"
-                    :class="statusDotClass(scale.status)"
-                    aria-hidden="true"
-                  />
-                  <span>{{ statusLabel(scale.status) }}</span>
-                </span>
-              </TableCell>
-              <TableCell class="text-right font-bold tabular-nums whitespace-nowrap">
-                {{ formatKgList(scale.kg) }}
-              </TableCell>
-              <TableCell class="text-right tabular-nums whitespace-nowrap">
-                {{ formatDeltaKg(scale.change_24h, 1) }}
-              </TableCell>
-              <TableCell class="text-right tabular-nums whitespace-nowrap">
-                {{ formatDeltaKg(scale.change_7d, 1) }}
-              </TableCell>
-              <TableCell class="text-right tabular-nums whitespace-nowrap">
-                {{ formatBatteryPct(scale.battery_pct) }}
-              </TableCell>
-              <TableCell class="text-right">
-                <div class="inline-flex justify-end">
-                  <Sparkline :values="scale.spark.net" />
+    <div v-else class="scales">
+      <Table aria-label="Přehled vah">
+        <TableHeader>
+          <TableRow class="bg-secondary hover:bg-secondary">
+            <TableHead>Váha</TableHead>
+            <TableHead>Stav</TableHead>
+            <TableHead class="text-right">
+              Hmotnost
+            </TableHead>
+            <TableHead class="text-right">
+              24 h
+            </TableHead>
+            <TableHead class="text-right">
+              7 dní
+            </TableHead>
+            <TableHead class="text-right">
+              Baterie
+            </TableHead>
+            <TableHead class="text-right">
+              Průběh
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow
+            v-for="scale in scales"
+            :key="scale.id"
+            class="cursor-pointer hover:bg-muted"
+            @click="openScale(scale.id)"
+          >
+            <TableCell>
+              <NuxtLink
+                :to="`/app/vaha/${encodeURIComponent(scale.id)}`"
+                class="block rounded-sm text-lg font-bold wrap-anywhere hover:underline lg:max-w-64"
+                @click.stop
+              >
+                <div>{{ scale.name }}</div>
+                <div v-if="scale.location" class="text-sm font-normal text-muted-foreground">
+                  {{ scale.location }}
                 </div>
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
-      </div>
-    </Card>
+              </NuxtLink>
+            </TableCell>
+            <TableCell class="whitespace-nowrap">
+              <ScaleStatusBadge :status="scale.status" />
+            </TableCell>
+            <TableCell class="text-right font-bold tabular-nums whitespace-nowrap">
+              <span class="mobile-label">Hmotnost</span>
+              {{ formatKgList(scale.kg) }}
+            </TableCell>
+            <TableCell class="text-right tabular-nums whitespace-nowrap">
+              <span class="mobile-label">Za 24 h</span>
+              {{ formatDeltaKg(scale.change_24h, 1) }}
+            </TableCell>
+            <TableCell class="text-right tabular-nums whitespace-nowrap">
+              <span class="mobile-label">Za 7 dní</span>
+              {{ formatDeltaKg(scale.change_7d, 1) }}
+            </TableCell>
+            <TableCell class="text-right tabular-nums whitespace-nowrap">
+              <span class="mobile-label">Baterie</span>
+              {{ formatBatteryPct(scale.battery_pct) }}
+            </TableCell>
+            <TableCell class="text-right">
+              <div class="flex items-center justify-between gap-2 lg:justify-end">
+                <Sparkline :values="scale.spark.net" />
+                <ChevronRight class="size-5" aria-hidden="true" />
+              </div>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    </div>
 
     <Dialog :open="createOpen" @update:open="onDialogOpenChange">
       <DialogContent class="sm:max-w-lg">
@@ -277,7 +270,7 @@ onMounted(() => {
             <p
               v-if="createError"
               role="alert"
-              class="rounded-md border-2 border-destructive bg-[#fdf2ef] p-3 text-base text-destructive"
+              class="form-error"
             >
               {{ createError }}
             </p>
@@ -323,12 +316,13 @@ onMounted(() => {
             <DialogTitle class="text-xl font-bold">
               Váha je připravena
             </DialogTitle>
+            <DialogDescription>Do váhy uložte ID a token.</DialogDescription>
           </DialogHeader>
 
           <div class="space-y-4">
             <p
               role="alert"
-              class="rounded-md border-2 border-foreground bg-secondary p-3 text-base font-bold text-foreground"
+              class="notice font-bold"
             >
               Token je tajný a už ho znovu neukážeme. Uložte ho do váhy hned teď.
             </p>
@@ -379,12 +373,9 @@ onMounted(() => {
               <Button type="button" variant="secondary" @click="onDialogOpenChange(false)">
                 Zavřít
               </Button>
-              <a
-                :href="flashHref"
-                :class="buttonVariants({ variant: 'default' })"
-              >
-                Pokračovat k nastavení váhy
-              </a>
+              <Button as-child>
+                <a :href="flashHref">Pokračovat k nastavení váhy</a>
+              </Button>
             </DialogFooter>
           </div>
         </template>
@@ -392,3 +383,38 @@ onMounted(() => {
     </Dialog>
   </div>
 </template>
+
+<style scoped>
+.mobile-label { display: none; }
+@media (min-width: 64rem) {
+  .scales {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    overflow: hidden;
+  }
+  .scales :deep(td) { padding-block: 1.3rem; }
+  .scales :deep(th:first-child), .scales :deep(td:first-child) { padding-left: 1.5rem; }
+}
+@media (max-width: 63.999rem) {
+  .scales :deep(table) { display: block; }
+  .scales :deep(thead) { display: none; }
+  .scales :deep(tbody) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem;
+  }
+  .scales :deep(tr) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 1rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+  }
+  .scales :deep(td) { text-align: left; padding: .3rem; }
+  .scales :deep(td:is(:first-child,:nth-child(2),:last-child)) { grid-column: span 2; }
+  .scales :deep(td:last-child) { border-top: 1px solid var(--border); margin-top: .5rem; padding-top: .8rem; }
+  .mobile-label { display: block; font-size: .925rem; font-weight: 400; color: var(--muted-foreground); }
+}
+</style>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, LogOut, Trash2 } from 'lucide-vue-next'
+import { ArrowLeft, LogOut, Trash2, UserRound } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import {
   AlertDialog,
@@ -79,7 +79,7 @@ async function onDeleteAccount() {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-2xl space-y-6 px-4 py-8 sm:px-6">
+  <div class="shell max-w-2xl space-y-6 py-8 md:pb-16">
     <div>
       <NuxtLink
         to="/app"
@@ -90,20 +90,20 @@ async function onDeleteAccount() {
       </NuxtLink>
     </div>
 
-    <h1 class="text-3xl font-bold tracking-tight">
+    <h1 class="pb-2">
       Můj účet
     </h1>
 
     <Card>
       <CardHeader>
-        <CardTitle>Přihlášení</CardTitle>
+        <CardTitle><h2 class="flex items-center gap-3 text-2xl"><UserRound aria-hidden="true" />Přihlášení</h2></CardTitle>
       </CardHeader>
-      <CardContent class="space-y-4">
+      <CardContent class="flex flex-wrap items-center justify-between gap-5">
         <div class="space-y-1">
           <div class="text-sm text-muted-foreground">
             E-mail
           </div>
-          <div class="text-lg font-bold">
+          <div class="text-lg font-bold wrap-anywhere">
             {{ user?.email }}
           </div>
         </div>
@@ -122,7 +122,7 @@ async function onDeleteAccount() {
 
     <Card>
       <CardHeader>
-        <CardTitle>Smazání účtu</CardTitle>
+        <CardTitle><h2 class="text-2xl text-destructive">Smazání účtu</h2></CardTitle>
       </CardHeader>
       <CardContent class="space-y-4">
         <p class="text-base text-foreground/90">
@@ -154,7 +154,7 @@ async function onDeleteAccount() {
           <p
             v-if="deleteError"
             role="alert"
-            class="rounded-md border-2 border-destructive bg-[#fdf2ef] p-3 text-base text-destructive"
+            class="form-error"
           >
             {{ deleteError }}
           </p>

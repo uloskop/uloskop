@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowLeft, Copy, Download, KeyRound, Trash2 } from 'lucide-vue-next'
+import { ArrowLeft, Copy, Download, KeyRound, Settings, Share2, Trash2 } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import type {
   PatchScaleResponse,
@@ -17,11 +17,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '~/components/ui/alert-dialog'
-import { Button, buttonVariants } from '~/components/ui/button'
+import { Button } from '~/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -38,15 +39,6 @@ import {
 import { Skeleton } from '~/components/ui/skeleton'
 import { Switch } from '~/components/ui/switch'
 import { Textarea } from '~/components/ui/textarea'
-import {
-  formatBatteryPct,
-  formatDateTime,
-  formatDeltaKg,
-  formatKgDetail,
-  formatVolts,
-  statusDotClass,
-  statusLabel,
-} from '~/utils/format'
 
 definePageMeta({
   middleware: 'auth',
@@ -284,7 +276,7 @@ watch(days, () => {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+  <div class="shell space-y-6 py-7 sm:pb-16">
     <div>
       <NuxtLink
         to="/app"
@@ -309,80 +301,15 @@ watch(days, () => {
       </CardContent>
     </Card>
 
+    <p v-else-if="!scale && errorMessage" role="alert" class="form-error">{{ errorMessage }}</p>
+
     <template v-else-if="scale">
-      <!-- Header -->
-      <div class="flex flex-wrap items-baseline justify-between gap-4">
-        <div>
-          <h1 class="text-3xl font-bold tracking-tight">
-            {{ scale.name }}
-          </h1>
-          <p v-if="scale.location" class="text-base text-muted-foreground">
-            {{ scale.location }}
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-4 text-sm">
-          <span class="inline-flex items-center gap-2 font-bold">
-            <span class="size-2.5 rounded-full" :class="statusDotClass(scale.status)" aria-hidden="true" />
-            <span>{{ statusLabel(scale.status) }}</span>
-          </span>
-          <span class="text-muted-foreground tabular-nums">
-            Poslední měření: {{ formatDateTime(scale.last_seen) }}
-          </span>
-        </div>
-      </div>
-
-      <!-- Key figures -->
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardContent class="space-y-1">
-            <div class="text-sm text-muted-foreground">
-              Aktuální hmotnost
-            </div>
-            <div class="text-2xl font-bold tabular-nums">
-              {{ formatKgDetail(scale.kg) }}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent class="space-y-1">
-            <div class="text-sm text-muted-foreground">
-              Změna za 24 h
-            </div>
-            <div class="text-2xl font-bold tabular-nums">
-              {{ formatDeltaKg(scale.change_24h, 2) }}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent class="space-y-1">
-            <div class="text-sm text-muted-foreground">
-              Změna za 7 dní
-            </div>
-            <div class="text-2xl font-bold tabular-nums">
-              {{ formatDeltaKg(scale.change_7d, 2) }}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent class="space-y-1">
-            <div class="text-sm text-muted-foreground">
-              Baterie
-            </div>
-            <div class="text-2xl font-bold tabular-nums">
-              {{ formatBatteryPct(scale.battery_pct) }}
-              <span v-if="scale.vbat !== null" class="text-sm font-normal text-muted-foreground">
-                ({{ formatVolts(scale.vbat) }})
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <ScaleOverview :scale="scale" />
 
       <p
         v-if="errorMessage"
         role="alert"
-        class="rounded-md border-2 border-destructive bg-[#fdf2ef] p-3 text-base text-destructive"
+        class="form-error"
       >
         {{ errorMessage }}
       </p>
@@ -394,179 +321,177 @@ watch(days, () => {
         :loading="loadingSeries"
       />
 
-      <!-- Card: Data -->
-      <Card>
-        <CardHeader>
-          <CardTitle>Data</CardTitle>
-        </CardHeader>
-        <CardContent class="space-y-4">
-          <div class="flex flex-wrap items-end gap-4">
-            <div class="space-y-1.5">
-              <Label for="csv-range">Období</Label>
-              <Select v-model="csvDays">
-                <SelectTrigger id="csv-range" class="w-44">
-                  <SelectValue placeholder="Vyberte období" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="30">
-                    30 dní
-                  </SelectItem>
-                  <SelectItem value="365">
-                    1 rok
-                  </SelectItem>
-                  <SelectItem value="3650">
-                    všechno
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+      <h2 class="pt-4 text-3xl">Správa váhy</h2>
+      <div class="grid items-start gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle><h3 class="flex items-center gap-3"><Download class="size-6" aria-hidden="true" />Stažení dat</h3></CardTitle>
+          </CardHeader>
+          <CardContent class="space-y-4">
+            <div class="flex flex-wrap items-end gap-4">
+              <div class="space-y-1.5">
+                <Label for="csv-range">Období</Label>
+                <Select v-model="csvDays">
+                  <SelectTrigger id="csv-range" class="w-36">
+                    <SelectValue placeholder="Vyberte období" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="30">
+                      30 dní
+                    </SelectItem>
+                    <SelectItem value="365">
+                      1 rok
+                    </SelectItem>
+                    <SelectItem value="3650">
+                      všechno
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <Button as-child size="lg">
+                <a :href="csvHref" download>
+                  <Download class="size-4" aria-hidden="true" /> Stáhnout data (CSV)
+                </a>
+              </Button>
+            </div>
+            <p class="text-base text-muted-foreground">
+              Soubor otevřete v Excelu nebo LibreOffice. Časy jsou v UTC.
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle><h3 class="flex items-center gap-3"><Share2 class="size-6" aria-hidden="true" />Sdílení grafu</h3></CardTitle>
+          </CardHeader>
+          <CardContent class="space-y-5">
+            <p class="text-base text-muted-foreground">Po zapnutí uvidí měření každý, kdo má odkaz. Graf můžete také vložit na vlastní web.</p>
+            <div class="flex min-h-11 items-center gap-3">
+              <Switch
+                id="share-toggle"
+                :model-value="scale.shared"
+                :disabled="togglingShare"
+                @update:model-value="onShareChange"
+              />
+              <Label for="share-toggle" class="cursor-pointer">
+                Veřejný odkaz
+              </Label>
             </div>
 
-            <a
-              :href="csvHref"
-              download
-              :class="buttonVariants({ variant: 'default', size: 'lg' })"
-            >
-              <Download class="size-4" aria-hidden="true" />
-              <span>Stáhnout data (CSV)</span>
-            </a>
-          </div>
-          <p class="text-sm text-muted-foreground">
-            Soubor otevřete v Excelu nebo LibreOffice. Časy jsou v UTC.
-          </p>
-        </CardContent>
-      </Card>
+            <div v-if="scale.shared && scale.share_id" class="space-y-4">
+              <div class="space-y-1.5">
+                <Label for="share-url-input">Adresa grafu</Label>
+                <div class="flex flex-wrap gap-2">
+                  <Input
+                    id="share-url-input"
+                    :model-value="shareUrl"
+                    readonly
+                    class="min-w-0 grow basis-56 font-mono"
+                  />
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    @click="copyText(shareUrl, 'Veřejný odkaz')"
+                  >
+                    <Copy class="size-4" aria-hidden="true" />
+                    <span>Kopírovat</span>
+                  </Button>
+                </div>
+              </div>
 
-      <!-- Card: Sdílení -->
-      <Card>
-        <CardHeader>
-          <CardTitle>Sdílení</CardTitle>
-        </CardHeader>
-        <CardContent class="space-y-5">
-          <div class="flex items-center gap-3">
-            <Switch
-              id="share-toggle"
-              :model-value="scale.shared"
-              :disabled="togglingShare"
-              @update:model-value="onShareChange"
-            />
-            <Label for="share-toggle" class="cursor-pointer">
-              Veřejný odkaz
-            </Label>
-          </div>
+              <div class="space-y-1.5">
+                <Label for="embed-code-textarea">Kód pro vložení na web</Label>
+                <div class="space-y-2">
+                  <Textarea
+                    id="embed-code-textarea"
+                    :model-value="embedCode"
+                    readonly
+                    rows="3"
+                    class="font-mono"
+                  />
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    @click="copyText(embedCode, 'Kód pro vložení')"
+                  >
+                    <Copy class="size-4" aria-hidden="true" />
+                    <span>Kopírovat kód</span>
+                  </Button>
+                </div>
+              </div>
 
-          <div v-if="scale.shared && scale.share_id" class="space-y-4">
-            <div class="space-y-1.5">
-              <Label for="share-url-input">Veřejný odkaz</Label>
-              <div class="flex flex-wrap gap-2">
+              <p class="text-base text-muted-foreground">
+                Kdokoli s odkazem uvidí hmotnost, teplotu a stav baterie této váhy. Vypnutím přestane starý odkaz fungovat.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card class="lg:col-start-2 lg:row-start-1 lg:row-span-2">
+          <CardHeader>
+            <CardTitle><h3 class="flex items-center gap-3"><Settings class="size-6" aria-hidden="true" />Nastavení váhy</h3></CardTitle>
+          </CardHeader>
+          <CardContent class="space-y-6">
+            <form class="max-w-lg space-y-4" @submit.prevent="onSaveSettings">
+              <p
+                v-if="settingsError"
+                role="alert"
+                class="form-error"
+              >
+                {{ settingsError }}
+              </p>
+
+              <div class="space-y-1.5">
+                <Label for="edit-scale-name">Název</Label>
                 <Input
-                  id="share-url-input"
-                  :model-value="shareUrl"
-                  readonly
-                  class="min-w-0 flex-1 font-mono text-sm"
+                  id="edit-scale-name"
+                  v-model="editName"
+                  type="text"
+                  maxlength="60"
+                  required
+                  :disabled="savingSettings"
                 />
-                <Button
-                  type="button"
-                  variant="secondary"
-                  @click="copyText(shareUrl, 'Veřejný odkaz')"
-                >
-                  <Copy class="size-4" aria-hidden="true" />
-                  <span>Kopírovat</span>
-                </Button>
               </div>
-            </div>
 
-            <div class="space-y-1.5">
-              <Label for="embed-code-textarea">Kód pro vložení na web</Label>
-              <div class="space-y-2">
-                <Textarea
-                  id="embed-code-textarea"
-                  :model-value="embedCode"
-                  readonly
-                  rows="3"
-                  class="font-mono text-sm"
+              <div class="space-y-1.5">
+                <Label for="edit-scale-location">Stanoviště</Label>
+                <Input
+                  id="edit-scale-location"
+                  v-model="editLocation"
+                  type="text"
+                  maxlength="80"
+                  :disabled="savingSettings"
                 />
-                <Button
-                  type="button"
-                  variant="secondary"
-                  @click="copyText(embedCode, 'Kód pro vložení')"
-                >
-                  <Copy class="size-4" aria-hidden="true" />
-                  <span>Kopírovat kód</span>
-                </Button>
               </div>
+
+              <Button type="submit" :disabled="savingSettings">
+                {{ savingSettings ? 'Ukládám…' : 'Uložit změny' }}
+              </Button>
+            </form>
+
+            <div class="flex flex-wrap gap-3 border-t border-border pt-5">
+              <Button
+                type="button"
+                variant="secondary"
+                @click="rotateConfirmOpen = true"
+              >
+                <KeyRound class="size-4" aria-hidden="true" />
+                <span>Nový token</span>
+              </Button>
+
+              <Button
+                type="button"
+                variant="destructive-outline"
+                @click="deleteConfirmOpen = true"
+              >
+                <Trash2 class="size-4" aria-hidden="true" />
+                <span>Smazat váhu</span>
+              </Button>
             </div>
-
-            <p class="text-sm text-muted-foreground">
-              Kdokoli s odkazem uvidí hmotnost, teplotu a stav baterie této váhy. Vypnutím přestane starý odkaz fungovat.
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-
-      <!-- Card: Nastavení -->
-      <Card>
-        <CardHeader>
-          <CardTitle>Nastavení</CardTitle>
-        </CardHeader>
-        <CardContent class="space-y-6">
-          <form class="max-w-lg space-y-4" @submit.prevent="onSaveSettings">
-            <p
-              v-if="settingsError"
-              role="alert"
-              class="rounded-md border-2 border-destructive bg-[#fdf2ef] p-3 text-base text-destructive"
-            >
-              {{ settingsError }}
-            </p>
-
-            <div class="space-y-1.5">
-              <Label for="edit-scale-name">Název</Label>
-              <Input
-                id="edit-scale-name"
-                v-model="editName"
-                type="text"
-                maxlength="60"
-                required
-                :disabled="savingSettings"
-              />
-            </div>
-
-            <div class="space-y-1.5">
-              <Label for="edit-scale-location">Stanoviště</Label>
-              <Input
-                id="edit-scale-location"
-                v-model="editLocation"
-                type="text"
-                maxlength="80"
-                :disabled="savingSettings"
-              />
-            </div>
-
-            <Button type="submit" :disabled="savingSettings">
-              {{ savingSettings ? 'Ukládám…' : 'Uložit změny' }}
-            </Button>
-          </form>
-
-          <div class="flex flex-wrap gap-3 border-t border-border pt-5">
-            <Button
-              type="button"
-              variant="secondary"
-              @click="rotateConfirmOpen = true"
-            >
-              <KeyRound class="size-4" aria-hidden="true" />
-              <span>Nový token</span>
-            </Button>
-
-            <Button
-              type="button"
-              variant="destructive-outline"
-              @click="deleteConfirmOpen = true"
-            >
-              <Trash2 class="size-4" aria-hidden="true" />
-              <span>Smazat váhu</span>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
     </template>
 
     <!-- Rotate token confirm -->
@@ -598,12 +523,13 @@ watch(days, () => {
           <DialogTitle class="text-xl font-bold">
             Nový token váhy
           </DialogTitle>
+          <DialogDescription>Do váhy uložte nový token místo původního.</DialogDescription>
         </DialogHeader>
 
         <div v-if="rotatedToken" class="space-y-4">
           <p
             role="alert"
-            class="rounded-md border-2 border-foreground bg-secondary p-3 text-base font-bold text-foreground"
+            class="notice font-bold"
           >
             Token je tajný a už ho znovu neukážeme. Uložte ho do váhy hned teď.
           </p>
@@ -615,11 +541,12 @@ watch(days, () => {
                 id="rotated-scale-id"
                 :model-value="scaleId"
                 readonly
-                class="font-mono text-sm"
+                class="font-mono"
               />
               <Button
                 type="button"
                 variant="secondary"
+                aria-label="Kopírovat ID váhy"
                 @click="copyText(scaleId, 'ID váhy')"
               >
                 <Copy class="size-4" aria-hidden="true" />
@@ -635,11 +562,12 @@ watch(days, () => {
                 id="rotated-scale-token"
                 :model-value="rotatedToken"
                 readonly
-                class="font-mono text-sm"
+                class="font-mono"
               />
               <Button
                 type="button"
                 variant="secondary"
+                aria-label="Kopírovat nový token"
                 @click="copyText(rotatedToken, 'Nový token')"
               >
                 <Copy class="size-4" aria-hidden="true" />
@@ -652,12 +580,9 @@ watch(days, () => {
             <Button type="button" variant="secondary" @click="rotatedToken = null">
               Zavřít
             </Button>
-            <a
-              :href="rotatedFlashHref"
-              :class="buttonVariants({ variant: 'default' })"
-            >
-              Pokračovat k nastavení váhy
-            </a>
+            <Button as-child>
+              <a :href="rotatedFlashHref">Pokračovat k nastavení váhy</a>
+            </Button>
           </DialogFooter>
         </div>
       </DialogContent>

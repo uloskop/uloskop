@@ -1,5 +1,9 @@
 <template>
-  <div class="m-0 bg-transparent p-0">
+  <div class="embed">
     <slot />
   </div>
 </template>
+
+<style>
+body:has(.embed) { background: transparent; }
+</style>

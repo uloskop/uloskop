@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { PublicScaleSummary, PublicSeriesResponse } from '~/types/api'
 import type { ChartSeriesSpec } from '~/components/WeightChart.client.vue'
+import { Card } from '~/components/ui/card'
+import { Skeleton } from '~/components/ui/skeleton'
 import { formatDeltaKg, formatKgDetail } from '~/utils/format'
 
 definePageMeta({
@@ -39,7 +41,7 @@ const weightSeries = computed<ChartSeriesSpec[]>(() => {
     {
       label: 'Hmotnost',
       values: seriesData.value.kg,
-      color: '#7d4c00',
+      color: '#146347',
       width: 2,
       unit: 'kg',
       decimals: 2,
@@ -47,7 +49,7 @@ const weightSeries = computed<ChartSeriesSpec[]>(() => {
     {
       label: 'bez zásahů včelaře',
       values: seriesData.value.net,
-      color: '#2b2008',
+      color: '#ac4c12',
       width: 2,
       dash: [5, 4],
       unit: 'kg',
@@ -82,21 +84,21 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="w-full min-w-[280px] rounded-md border-2 border-border bg-background p-3 text-foreground sm:p-4">
+  <Card class="w-full p-3 sm:p-4">
     <p v-if="invalid" class="py-6 text-center text-base text-muted-foreground">
       Graf není dostupný.
     </p>
 
-    <div v-else-if="loading" class="space-y-3">
-      <div class="h-6 w-40 rounded bg-secondary" />
-      <div class="h-9 w-28 rounded bg-secondary" />
-      <div class="h-[220px] w-full rounded bg-secondary" />
+    <div v-else-if="loading" class="space-y-2">
+      <Skeleton class="h-6 w-40" />
+      <Skeleton class="h-9 w-28" />
+      <Skeleton class="h-[220px] w-full" />
     </div>
 
-    <div v-else-if="summary" class="space-y-3">
+    <div v-else-if="summary" class="space-y-2">
       <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <div class="min-w-0">
-          <h1 class="truncate text-lg font-bold leading-snug">
+          <h1 class="truncate text-xl font-bold leading-snug">
             {{ summary.name }}
           </h1>
           <p v-if="summary.location" class="truncate text-sm text-muted-foreground">
@@ -105,12 +107,12 @@ onMounted(async () => {
         </div>
 
         <div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 tabular-nums">
-          <span class="text-2xl font-bold">{{ formatKgDetail(summary.kg) }}</span>
+          <span class="text-2xl font-bold text-primary">{{ formatKgDetail(summary.kg) }}</span>
           <span class="text-sm text-muted-foreground">
             24 h: <strong class="text-foreground">{{ formatDeltaKg(summary.change_24h, 1) }}</strong>
           </span>
           <span class="text-sm text-muted-foreground">
-            7 d: <strong class="text-foreground">{{ formatDeltaKg(summary.change_7d, 1) }}</strong>
+            7 dní: <strong class="text-foreground">{{ formatDeltaKg(summary.change_7d, 1) }}</strong>
           </span>
         </div>
       </div>
@@ -126,18 +128,30 @@ onMounted(async () => {
         />
       </ClientOnly>
 
-      <div class="flex items-center justify-between border-t border-border pt-2 text-xs text-muted-foreground">
+      <ul v-if="seriesData?.ts.length" class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+        <li v-for="line in weightSeries" :key="line.label" class="flex items-center gap-1.5">
+          <span
+            class="w-5 border-t-[3px]"
+            :class="{ 'border-dashed': line.dash }"
+            :style="{ borderColor: line.color }"
+            aria-hidden="true"
+          />
+          {{ line.label }}
+        </li>
+      </ul>
+
+      <div class="flex items-center justify-between border-t border-border pt-2 text-sm text-muted-foreground">
         <a
           :href="originHref"
           target="_blank"
           rel="noopener"
-          class="inline-flex items-center gap-1.5 font-bold text-[#7d4c00] underline underline-offset-2 hover:text-foreground"
+          class="inline-flex items-center gap-1.5 font-bold text-primary underline-offset-2 hover:underline"
         >
-          <span class="hex-step size-4 border border-foreground" aria-hidden="true" />
-          <span>Měřeno váhou {{ siteName }}</span>
+          <BeeMark class="size-6" />
+          <span>{{ siteName }}</span>
         </a>
         <span class="tabular-nums">{{ days === 1 ? '24 h' : `${days} dní` }}</span>
       </div>
     </div>
-  </div>
+  </Card>
 </template>

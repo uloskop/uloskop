@@ -8,28 +8,29 @@ useHead(() => ({
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-3xl space-y-6 px-4 py-10 sm:px-6">
-    <h1 class="text-3xl font-bold tracking-tight">
+  <div class="shell max-w-3xl space-y-8 py-12 md:py-18">
+    <p class="eyebrow mb-3">{{ siteName }}</p>
+    <h1>
       Ochrana osobních údajů
     </h1>
 
-    <section class="space-y-3">
-      <h2 class="text-xl font-bold">
+    <section class="space-y-4 border-t pt-7">
+      <h2 class="text-2xl">
         Provozovatel služby
       </h2>
-      <p class="rounded-md border-2 border-border bg-secondary/50 p-4 text-base">
+      <p class="notice">
         TODO(provozovatel): doplnit jméno / název provozovatele a kontaktní e-mail.
       </p>
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-xl font-bold">
+    <section class="space-y-4 border-t pt-7">
+      <h2 class="text-2xl">
         Jaké údaje ukládáme
       </h2>
       <p>
         Pro provoz služby {{ siteName }} ukládáme pouze údaje nezbytné k jejímu fungování:
       </p>
-      <ul class="list-disc space-y-1.5 pl-6">
+      <ul class="list-disc space-y-2 pl-6 marker:text-primary">
         <li>vaši e-mailovou adresu (pro přihlášení, ověření účtu a obnovu hesla),</li>
         <li>kryptografický otisk (hash) vašeho hesla — samotné heslo neukládáme,</li>
         <li>naměřená data z vašich vah (hmotnost, případně teplota a napětí baterie),</li>
@@ -37,8 +38,8 @@ useHead(() => ({
       </ul>
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-xl font-bold">
+    <section class="space-y-4 border-t pt-7">
+      <h2 class="text-2xl">
         K čemu údaje používáme
       </h2>
       <p>
@@ -49,8 +50,8 @@ useHead(() => ({
       </p>
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-xl font-bold">
+    <section class="space-y-4 border-t pt-7">
+      <h2 class="text-2xl">
         Stažení dat a smazání účtu
       </h2>
       <p>

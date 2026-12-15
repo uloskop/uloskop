@@ -2,15 +2,6 @@
 import type { PublicScaleSummary, PublicSeriesResponse } from '~/types/api'
 import { Card, CardContent } from '~/components/ui/card'
 import { Skeleton } from '~/components/ui/skeleton'
-import {
-  formatBatteryPct,
-  formatDateTime,
-  formatDeltaKg,
-  formatKgDetail,
-  formatVolts,
-  statusDotClass,
-  statusLabel,
-} from '~/utils/format'
 
 const route = useRoute()
 const config = useRuntimeConfig()
@@ -85,7 +76,7 @@ watch(days, () => {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+  <div class="shell space-y-6 py-7 sm:pb-16">
     <div v-if="loadingSummary" class="space-y-4">
       <Skeleton class="h-10 w-64" />
       <Skeleton class="h-24 w-full" />
@@ -101,78 +92,12 @@ watch(days, () => {
     </Card>
 
     <template v-else-if="summary">
-      <div class="space-y-2">
-        <div class="flex flex-wrap items-baseline justify-between gap-3">
-          <div>
-            <h1 class="text-3xl font-bold tracking-tight">
-              {{ summary.name }}
-            </h1>
-            <p v-if="summary.location" class="text-base text-muted-foreground">
-              {{ summary.location }}
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-3 text-sm">
-            <span class="inline-flex items-center gap-2 font-bold">
-              <span class="size-2.5 rounded-full" :class="statusDotClass(summary.status)" aria-hidden="true" />
-              <span>{{ statusLabel(summary.status) }}</span>
-            </span>
-            <span v-if="summary.last_seen" class="text-muted-foreground tabular-nums">
-              Poslední měření: {{ formatDateTime(summary.last_seen) }}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardContent class="space-y-1">
-            <div class="text-sm text-muted-foreground">
-              Aktuální hmotnost
-            </div>
-            <div class="text-2xl font-bold tabular-nums">
-              {{ formatKgDetail(summary.kg) }}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent class="space-y-1">
-            <div class="text-sm text-muted-foreground">
-              Změna za 24 h
-            </div>
-            <div class="text-2xl font-bold tabular-nums">
-              {{ formatDeltaKg(summary.change_24h, 2) }}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent class="space-y-1">
-            <div class="text-sm text-muted-foreground">
-              Změna za 7 dní
-            </div>
-            <div class="text-2xl font-bold tabular-nums">
-              {{ formatDeltaKg(summary.change_7d, 2) }}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent class="space-y-1">
-            <div class="text-sm text-muted-foreground">
-              Baterie
-            </div>
-            <div class="text-2xl font-bold tabular-nums">
-              {{ formatBatteryPct(summary.battery_pct) }}
-              <span v-if="summary.vbat !== null" class="text-sm font-normal text-muted-foreground">
-                ({{ formatVolts(summary.vbat) }})
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <ScaleOverview :scale="summary" shared-view />
 
       <p
         v-if="errorMessage"
         role="alert"
-        class="rounded-md border-2 border-destructive bg-[#fdf2ef] p-3 text-base text-destructive"
+        class="form-error"
       >
         {{ errorMessage }}
       </p>

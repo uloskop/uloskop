@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { toast } from 'vue-sonner'
 import { Button } from '~/components/ui/button'
-import { Card, CardContent, CardHeader } from '~/components/ui/card'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 
@@ -54,61 +53,52 @@ async function onSubmit() {
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-[26rem] px-4 py-12">
-    <Card>
-      <CardHeader>
-        <h1 class="text-2xl font-bold tracking-tight">
-          Nastavit nové heslo
-        </h1>
-      </CardHeader>
-      <CardContent>
-        <div v-if="!token" class="space-y-4">
-          <p
-            role="alert"
-            class="rounded-md border-2 border-destructive bg-[#fdf2ef] p-3 text-base text-destructive"
-          >
-            Neplatný nebo neúplný odkaz pro obnovu hesla.
-          </p>
-          <p class="text-base">
-            <NuxtLink to="/zapomenute-heslo" class="text-link inline-flex min-h-11 items-center font-bold">
-              Vyžádat nový odkaz
-            </NuxtLink>
-          </p>
-        </div>
+  <AuthPanel title="Nastavit nové heslo">
+    <div v-if="!token" class="space-y-4">
+      <p
+        role="alert"
+        class="form-error"
+      >
+        Neplatný nebo neúplný odkaz pro obnovu hesla.
+      </p>
+      <p class="text-base">
+        <NuxtLink to="/zapomenute-heslo" class="text-link inline-flex min-h-11 items-center font-bold">
+          Vyžádat nový odkaz
+        </NuxtLink>
+      </p>
+    </div>
 
-        <form v-else class="space-y-4" @submit.prevent="onSubmit">
-          <p
-            v-if="errorMessage"
-            role="alert"
-            class="rounded-md border-2 border-destructive bg-[#fdf2ef] p-3 text-base text-destructive"
-          >
-            {{ errorMessage }}
-          </p>
+    <form v-else class="space-y-5" @submit.prevent="onSubmit">
+      <p
+        v-if="errorMessage"
+        role="alert"
+        class="form-error"
+      >
+        {{ errorMessage }}
+      </p>
 
-          <div class="space-y-1.5">
-            <Label for="new-password">Nové heslo</Label>
-            <Input
-              id="new-password"
-              v-model="password"
-              type="password"
-              name="password"
-              autocomplete="new-password"
-              minlength="10"
-              maxlength="200"
-              required
-              aria-describedby="new-password-hint"
-              :disabled="submitting"
-            />
-            <p id="new-password-hint" class="text-sm text-muted-foreground">
-              Heslo musí mít alespoň 10 znaků.
-            </p>
-          </div>
+      <div class="space-y-1.5">
+        <Label for="new-password">Nové heslo</Label>
+        <Input
+          id="new-password"
+          v-model="password"
+          type="password"
+          name="password"
+          autocomplete="new-password"
+          minlength="10"
+          maxlength="200"
+          required
+          aria-describedby="new-password-hint"
+          :disabled="submitting"
+        />
+        <p id="new-password-hint" class="text-sm text-muted-foreground">
+          Heslo musí mít alespoň 10 znaků.
+        </p>
+      </div>
 
-          <Button type="submit" class="w-full" :disabled="submitting">
-            {{ submitting ? 'Ukládám…' : 'Uložit nové heslo' }}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
-  </div>
+      <Button type="submit" class="w-full text-lg" size="lg" :disabled="submitting">
+        {{ submitting ? 'Ukládám…' : 'Uložit nové heslo' }}
+      </Button>
+    </form>
+  </AuthPanel>
 </template>

@@ -1,16 +1,17 @@
 <script setup lang="ts">
-import { BookOpen, Download } from 'lucide-vue-next'
+import { ArrowRight, BookOpen, Download, FileSpreadsheet, Share2, Cloud, Cpu, Hammer, ChartSpline } from 'lucide-vue-next'
 import type { ScaleEvent } from '~/types/api'
 import type { ChartSeriesSpec } from '~/components/WeightChart.client.vue'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '~/components/ui/accordion'
-import { buttonVariants } from '~/components/ui/button'
+import { Button } from '~/components/ui/button'
+import { Skeleton } from '~/components/ui/skeleton'
 import { Card, CardContent } from '~/components/ui/card'
 
 const config = useRuntimeConfig()
 const siteName = computed(() => config.public.siteName)
 
 const metaDescription = 'Návod na stavbu úlové váhy s Wi-Fi a bezplatné místo pro vaše data.'
-const heroImageSrc = '/img/hero.webp'
+const heroImageSrc = '/img/vcelnice.webp'
 
 useHead(() => ({
   title: siteName.value,
@@ -18,50 +19,39 @@ useHead(() => ({
     { name: 'description', content: metaDescription },
     { property: 'og:title', content: siteName.value },
     { property: 'og:description', content: metaDescription },
-    { property: 'og:image', content: '/img/og.png' },
+    { property: 'og:image', content: '/img/vcelnice-og.jpg' },
+    { property: 'og:image:alt', content: 'Úloskop – solární váha pro váš úl' },
   ],
 }))
 
 const features = [
-  {
-    title: 'Měří po 15 minutách',
-    text: 'Hmotnost do 150 kg s rozlišením v desítkách gramů, k tomu napětí baterie.',
-  },
-  {
-    title: 'Běží ze slunce',
-    text: 'Solární panel 6 W a akumulátor ji udrží v provozu i přes zimu. Stačí dosah Wi-Fi 2,4 GHz.',
-  },
-  {
-    title: 'Pozná zásah včelaře',
-    text: 'Skok po přidání nástavku nebo medobraní odliší od práce včel, takže křivka snůšky zůstane čitelná.',
-  },
-  {
-    title: 'Data jsou vaše',
-    text: 'Kdykoli si je stáhnete jako tabulku CSV, třeba do Excelu. Účet i s daty můžete smazat.',
-  },
+  { icon: 'weight', title: 'Váží až 150 kg', text: 'Každých 15 minut změří hmotnost úlu s rozlišením v desítkách gramů.' },
+  { icon: 'sun', title: 'Energie ze slunce', text: 'Solární panel o výkonu 6 W dobíjí baterii i přes zimu.' },
+  { icon: 'wifi', title: 'Přenos přes Wi-Fi', text: 'Stačí síť 2,4 GHz. Po výpadku váha odešle uložená měření.' },
+  { icon: 'chart', title: 'Přehled o snůšce', text: 'V grafu rozlišíte práci včel od přidání nástavku nebo medobraní.' },
 ]
 
 const steps = [
   {
-    num: 1,
+    icon: Hammer,
     title: 'Postavte váhu',
-    text: 'Podle návodu přestavíte běžnou plošinovou váhu. První zabere asi 3–4 hodiny, pájí se jen 4 spoje.',
+    text: 'Běžnou plošinovou váhu přestavíte za 3 až 4 hodiny. Stačí zapájet čtyři spoje. V návodu najdete seznam dílů i schéma zapojení.',
     linkLabel: 'Návod k sestavení',
     href: '/navod/',
     external: true,
   },
   {
-    num: 2,
+    icon: Cpu,
     title: 'Nahrajte firmware',
-    text: 'Z prohlížeče přes USB kabel, bez instalace programů. Na stejné stránce zadáte Wi-Fi a váhu zkalibrujete.',
+    text: 'Připojte váhu k počítači kabelem USB. V prohlížeči Chrome nebo Edge nahrajete firmware, nastavíte Wi-Fi a váhu zkalibrujete.',
     linkLabel: 'Nastavení váhy',
     href: '/flash/',
     external: true,
   },
   {
-    num: 3,
+    icon: ChartSpline,
     title: 'Sledujte úl',
-    text: 'Po přihlášení vidíte graf hmotnosti, změnu za den a za týden a stav baterie. Graf můžete sdílet odkazem nebo vložit na web spolku.',
+    text: 'Založte si bezplatný účet a přidejte váhu. Na telefonu uvidíte aktuální hmotnost, změnu za den i týden a stav baterie.',
     linkLabel: 'Založit účet',
     href: '/registrace',
     external: false,
@@ -161,7 +151,7 @@ function buildDemoData() {
     {
       label: 'Naměřená hmotnost',
       values: kg,
-      color: '#7d4c00',
+      color: '#146347',
       width: 2,
       unit: 'kg',
       decimals: 2,
@@ -169,7 +159,7 @@ function buildDemoData() {
     {
       label: 'bez zásahů včelaře',
       values: netRaw,
-      color: '#2b2008',
+      color: '#ac4c12',
       width: 2,
       dash: [6, 4],
       unit: 'kg',
@@ -184,111 +174,91 @@ const demo = buildDemoData()
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-5xl space-y-16 px-4 py-10 sm:px-6 md:py-14">
-    <!-- 1. Hero -->
-    <section class="grid items-center gap-8 md:grid-cols-12 md:gap-10">
-      <div class="space-y-5 md:col-span-6">
-        <h1 class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          Váha pod úlem, kterou si postavíte sami
-        </h1>
-        <p class="text-base leading-relaxed text-foreground/90">
-          Každých 15 minut změří hmotnost úlu a pošle ji přes Wi-Fi. Uvidíte snůšku, úbytek zásob i odebraný nástavek, aniž byste úl otevřeli. Návod, firmware i místo pro vaše data jsou zdarma.
-        </p>
-        <div class="flex flex-wrap gap-3 pt-1">
-          <a
-            href="/navod/"
-            :class="buttonVariants({ variant: 'default', size: 'lg' })"
-          >
-            Otevřít návod
-          </a>
-          <NuxtLink
-            to="/registrace"
-            :class="buttonVariants({ variant: 'secondary', size: 'lg' })"
-          >
-            Založit účet
-          </NuxtLink>
+  <div class="bg-paper">
+    <section class="meadow">
+      <div class="shell">
+        <div class="intro">
+          <p class="eyebrow">Otevřený projekt pro včelaře</p>
+          <h1>
+            Solární váha<br>pro <span class="relative whitespace-nowrap">váš úl<svg class="absolute inset-x-0 top-[92%] w-full" viewBox="0 0 225 16" aria-hidden="true">
+              <path d="M1 12Q76 -6 201 5L224 10 169 9 182 12Q98 8 5 16Z" fill="#efa31a" />
+            </svg></span>
+          </h1>
+          <p class="intro-copy">
+            Postavte si vlastní úlovou váhu a sledujte snůšku i úbytek zásob z telefonu. Návod, firmware i ukládání dat jsou zdarma.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <Button as-child size="lg" class="honey">
+              <a href="/navod/">
+                <BookOpen class="size-5" aria-hidden="true" />
+                Otevřít návod
+              </a>
+            </Button>
+            <Button as-child variant="outline" size="lg">
+              <NuxtLink to="/registrace">
+                Založit účet
+                <ArrowRight class="size-5" aria-hidden="true" />
+              </NuxtLink>
+            </Button>
+          </div>
         </div>
       </div>
-
-      <div class="md:col-span-6">
-        <div class="overflow-hidden rounded-md border-2 border-foreground bg-secondary/40 aspect-[4/3]">
-          <img
-            :src="heroImageSrc"
-            width="1200"
-            height="900"
-            alt="Úl stojící na nerezové váze se solárním panelem vedle"
-            class="h-full w-full object-cover"
-          >
-        </div>
-      </div>
+      <img :src="heroImageSrc" alt="Dřevěný úl na plošinové váze se solárním panelem na rozkvetlé louce"
+        width="1983" height="793" fetchpriority="high">
     </section>
 
-    <!-- 2. Co váha umí -->
-    <section class="space-y-6">
-      <h2 class="text-2xl font-bold tracking-tight">
-        Co váha umí
-      </h2>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <Card v-for="item in features" :key="item.title">
-          <CardContent class="space-y-1.5">
-            <h3 class="text-lg font-bold text-foreground">
-              {{ item.title }}
-            </h3>
-            <p class="text-base text-foreground/90">
-              {{ item.text }}
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-    </section>
-
-    <!-- 3. Jak na to -->
-    <section class="space-y-6">
-      <h2 class="text-2xl font-bold tracking-tight">
-        Jak na to
-      </h2>
-      <ol class="grid gap-5 md:grid-cols-3">
-        <li v-for="step in steps" :key="step.num" class="flex flex-col">
-          <Card class="h-full">
-            <CardContent class="flex h-full flex-col gap-3">
-              <div class="flex items-center gap-3">
-                <span class="hex-step h-11 w-10 text-lg" aria-hidden="true">{{ step.num }}</span>
-                <h3 class="text-lg font-bold text-foreground">
-                  {{ step.title }}
-                </h3>
-              </div>
-              <p class="flex-1 text-base text-foreground/90">
-                {{ step.text }}
-              </p>
-              <div class="pt-1">
-                <a
-                  v-if="step.external"
-                  :href="step.href"
-                  class="text-link inline-flex min-h-11 items-center font-bold"
-                >
-                  {{ step.linkLabel }}
-                </a>
-                <NuxtLink
-                  v-else
-                  :to="step.href"
-                  class="text-link inline-flex min-h-11 items-center font-bold"
-                >
-                  {{ step.linkLabel }}
-                </NuxtLink>
-              </div>
-            </CardContent>
-          </Card>
+    <section id="funkce" class="shell py-10 lg:py-13">
+      <h2 class="sr-only">Jak váha funguje</h2>
+      <ul class="grid gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+        <li v-for="feature in features" :key="feature.icon"
+          class="flex gap-4 sm:flex-col sm:items-center sm:px-6 sm:text-center sm:even:border-l lg:not-first:border-l">
+          <FeatureIcon class="w-13 shrink-0 self-start sm:self-center" :name="feature.icon" />
+          <div>
+            <h3 class="mb-2">{{ feature.title }}</h3>
+            <p class="text-[1.0625rem] leading-snug text-muted-foreground">{{ feature.text }}</p>
+          </div>
         </li>
-      </ol>
+      </ul>
     </section>
 
-    <!-- 4. Ukázka -->
-    <section class="space-y-4">
-      <h2 class="text-2xl font-bold tracking-tight">
-        Ukázka
-      </h2>
+    <section class="bg-secondary/75 py-14 md:py-20">
+      <div class="shell">
+        <p class="eyebrow">Stavba svépomocí</p>
+        <h2 class="mt-3 mb-8">Od součástek k prvnímu měření</h2>
+        <ol class="grid gap-5 md:grid-cols-3">
+          <li v-for="(step, i) in steps" :key="step.href">
+            <Card class="h-full py-7">
+              <CardContent class="flex grow flex-col px-6 lg:px-8">
+                <div class="mb-6 flex items-center justify-between text-primary">
+                  <component :is="step.icon" class="size-9" :stroke-width="1.7" aria-hidden="true" />
+                  <span class="font-mono text-base">KROK 0{{ i + 1 }}</span>
+                </div>
+                <h3>{{ step.title }}</h3>
+                <p class="mt-3 mb-5 grow text-muted-foreground">{{ step.text }}</p>
+                <div class="flex flex-wrap items-center gap-x-5">
+                  <NuxtLink :to="step.href" :external="step.external" class="text-link">
+                    {{ step.linkLabel }} <ArrowRight class="size-5" aria-hidden="true" />
+                  </NuxtLink>
+                  <a v-if="i === 0" class="text-link" href="/navod/navod-sestaveni-ulove-vahy.pdf" download aria-label="Stáhnout návod v PDF">
+                    <Download class="size-4" aria-hidden="true" /> PDF
+                  </a>
+                </div>
+              </CardContent>
+            </Card>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="ukazka" class="shell grid items-center gap-8 py-14 md:py-20 lg:grid-cols-[1fr_2fr] lg:gap-14">
+      <div>
+        <p class="eyebrow">Ukázka měření</p>
+        <h2 class="my-4">Dva týdny snůšky</h2>
+        <p>Devátý den přidal včelař nástavek. Váha rázem ukázala o 11 kg víc. Přerušovaná čára ukazuje, jak se hmotnost měnila bez tohoto zásahu.</p>
+      </div>
       <Card>
-        <CardContent class="space-y-3">
+        <CardContent class="px-3 sm:px-6">
+          <h3 class="mb-3">Hmotnost úlu</h3>
           <ClientOnly>
             <WeightChart
               :timestamps="demo.ts"
@@ -298,67 +268,101 @@ const demo = buildDemoData()
               aria-label="Ukázkový graf hmotnosti úlu za dva týdny snůšky"
             />
             <template #fallback>
-              <div class="h-[300px] w-full rounded-md bg-secondary" />
+              <Skeleton class="h-[300px] w-full" />
             </template>
           </ClientOnly>
-          <p class="text-sm text-muted-foreground">
-            Ukázková data: dva týdny snůšky, devátý den přidaný nástavek.
-          </p>
         </CardContent>
       </Card>
     </section>
 
-    <!-- 5. Návod ke stažení -->
-    <section class="space-y-4">
-      <h2 class="text-2xl font-bold tracking-tight">
-        Návod ke stažení
-      </h2>
-      <Card>
-        <CardContent class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <p class="max-w-xl text-base text-foreground">
-            Montážní návod má 13 kroků, seznam dílů, tabulky spojů a schéma zapojení.
-          </p>
-          <div class="flex flex-wrap gap-3">
-            <a
-              href="/navod/"
-              :class="buttonVariants({ variant: 'default' })"
-            >
-              <BookOpen class="size-4" aria-hidden="true" />
-              <span>Číst na webu</span>
-            </a>
-            <a
-              href="/navod/navod-sestaveni-ulove-vahy.pdf"
-              download
-              :class="buttonVariants({ variant: 'secondary' })"
-            >
-              <Download class="size-4" aria-hidden="true" />
-              <span>Stáhnout PDF</span>
-            </a>
-          </div>
-        </CardContent>
-      </Card>
+    <section class="bg-primary py-14 text-primary-foreground md:py-18">
+      <div class="shell grid items-start gap-8 lg:grid-cols-2">
+        <div>
+          <h2 class="mb-6">Vaše data máte v rukou</h2>
+          <Button as-child class="honey" size="lg">
+            <NuxtLink to="/registrace">Založit účet zdarma <ArrowRight class="size-5" aria-hidden="true" /></NuxtLink>
+          </Button>
+        </div>
+        <ul class="grid gap-5 [&_li]:flex [&_li]:gap-4 [&_svg]:mt-1 [&_svg]:shrink-0 [&_svg]:text-honey">
+          <li><Cloud aria-hidden="true" />Měření ukládáme na našem serveru zdarma. Uvidíte je jen vy, dokud sami nezapnete sdílení.</li>
+          <li><FileSpreadsheet aria-hidden="true" />Data si kdykoli stáhnete v souboru CSV pro Excel nebo LibreOffice. Účet i s daty můžete smazat.</li>
+          <li><Share2 aria-hidden="true" />Graf můžete poslat ostatním včelařům odkazem nebo ho vložit na web svého spolku.</li>
+        </ul>
+      </div>
     </section>
 
-    <!-- 6. Časté otázky -->
-    <section class="space-y-4">
-      <h2 class="text-2xl font-bold tracking-tight">
-        Časté otázky
-      </h2>
-      <Card>
-        <CardContent>
-          <Accordion type="single" collapsible class="w-full">
-            <AccordionItem
-              v-for="item in faqs"
-              :key="item.value"
-              :value="item.value"
-              class="border-b border-border last:border-b-0"
-            >
-              <AccordionTrigger>{{ item.q }}</AccordionTrigger>
-              <AccordionContent>{{ item.a }}</AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </CardContent>
-      </Card>
+    <section id="otazky" class="shell grid items-start gap-6 py-14 md:py-20 lg:grid-cols-[1fr_2fr]">
+      <h2>Časté otázky</h2>
+      <Accordion type="single" collapsible>
+        <AccordionItem v-for="item in faqs" :key="item.value" :value="item.value" class="first:border-t last:border-b">
+          <AccordionTrigger class="py-5 text-xl">{{ item.q }}</AccordionTrigger>
+          <AccordionContent class="max-w-prose text-lg">{{ item.a }}</AccordionContent>
+        </AccordionItem>
+      </Accordion>
     </section>
   </div>
 </template>
+
+<style scoped>
+.meadow {
+  position: relative;
+  isolation: isolate;
+  background: #ffefd2;
+}
+.meadow img {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 54% bottom;
+}
+.intro {
+  display: grid;
+  justify-items: start;
+  gap: clamp(1rem, 1.55vw, 1.6rem);
+  width: 46%;
+  min-height: min(43vw, 46rem);
+  align-content: center;
+  padding-block: 3.2vw 10vw;
+}
+.intro h1 {
+  font-size: clamp(3.4rem, 5.85vw, 5.7rem);
+  line-height: .96;
+  letter-spacing: -.041em;
+}
+.intro-copy {
+  max-width: 24em;
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
+  line-height: 1.45;
+  margin-top: .35rem;
+}
+.intro a[data-variant="outline"]:not(:hover) { background: #fff7e7; }
+.intro a { font-size: 1.125rem; min-height: 3.375rem; }
+@media (min-width: 107rem) {
+  .intro { min-height: 40vw; padding-block: 4rem 12vw; }
+}
+@media (max-width: 64rem) {
+  .intro a { padding-inline: .85rem; font-size: 1rem; }
+  .intro .eyebrow { font-size: .75rem; }
+}
+@media (max-width: 54rem) {
+  .intro {
+    width: 100%;
+    padding-block: 2.25rem 1rem;
+    min-height: auto;
+  }
+  .intro h1 { font-size: clamp(3.2rem, 10vw, 4.25rem); }
+  .intro-copy { max-width: 32rem; }
+  .meadow img {
+    position: relative;
+    height: min(72vw, 24rem);
+    object-position: right bottom;
+    mask-image: linear-gradient(transparent, black 12%);
+  }
+}
+@media (max-width: 25rem) {
+  .intro a { padding-inline: .65rem; min-height: 3rem; }
+}
+</style>

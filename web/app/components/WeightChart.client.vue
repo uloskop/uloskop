@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import uPlot from 'uplot'
+import { buttonVariants } from '~/components/ui/button'
 import type { ScaleEvent } from '~/types/api'
 import {
   formatChartAxisTick,
@@ -60,13 +61,25 @@ function buildPlot() {
 
   const unit = props.series[0]?.unit ?? ''
 
+  // uPlot mounts the label inside its clickable header. A native button also
+  // passes Enter and Space through to the same series toggle.
+  function legendLabel(label: string) {
+    if (props.compact) return label
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = buttonVariants({ variant: 'ghost' })
+    button.textContent = label
+    button.setAttribute('aria-pressed', 'true')
+    return button
+  }
+
   const uSeries: uPlot.Series[] = [
     {
       label: 'Čas',
       value: (_u, v) => (v == null ? '–' : formatShortDateTime(v)),
     },
     ...props.series.map((s): uPlot.Series => ({
-      label: s.label,
+      label: legendLabel(s.label),
       stroke: s.color,
       width: s.width ?? 2,
       dash: s.dash,
@@ -93,7 +106,7 @@ function buildPlot() {
             if (x < u.bbox.left || x > u.bbox.left + u.bbox.width) continue
 
             const isSwarm = ev.kind === 'roj?'
-            ctx.strokeStyle = isSwarm ? '#a33a1f' : '#7d4c00'
+            ctx.strokeStyle = isSwarm ? '#a52e20' : '#146347'
             ctx.lineWidth = 1.5 * dpr
             ctx.setLineDash([4 * dpr, 4 * dpr])
             ctx.beginPath()
@@ -113,13 +126,14 @@ function buildPlot() {
               if (bx + boxW > u.bbox.left + u.bbox.width) {
                 bx = x - boxW - 4 * dpr
               }
+              bx = Math.max(u.bbox.left, bx)
               const by = top + 4 * dpr
-              ctx.fillStyle = '#fbf1d3'
-              ctx.strokeStyle = isSwarm ? '#a33a1f' : '#7d4c00'
+              ctx.fillStyle = '#fff1c8'
+              ctx.strokeStyle = isSwarm ? '#a52e20' : '#146347'
               ctx.lineWidth = 1 * dpr
               ctx.fillRect(bx, by, boxW, boxH)
               ctx.strokeRect(bx, by, boxW, boxH)
-              ctx.fillStyle = '#2b2008'
+              ctx.fillStyle = '#182f26'
               ctx.textBaseline = 'middle'
               ctx.textAlign = 'left'
               ctx.fillText(tag, bx + padX, by + boxH / 2)
@@ -141,21 +155,33 @@ function buildPlot() {
     legend: {
       show: !props.compact,
     },
+    hooks: {
+      setSeries: [(u) => {
+        for (const series of u.series) {
+          if (series.label instanceof HTMLElement) {
+            series.label.setAttribute('aria-pressed', String(series.show))
+          }
+        }
+      }],
+    },
     series: uSeries,
     axes: [
       {
-        stroke: '#6b5a2e',
-        font: '13px "Atkinson Hyperlegible", sans-serif',
-        grid: { stroke: '#efd9a0', width: 1 },
-        ticks: { stroke: '#efd9a0', width: 1 },
+        stroke: '#415649',
+        font: '14px "Atkinson Hyperlegible", sans-serif',
+        grid: { stroke: '#dde4d9', width: 1 },
+        ticks: { stroke: '#dde4d9', width: 1 },
+        // Beyond 36 hours, labels show only the date. Allow at most one tick per day.
+        space: (_u, _idx, _min, _max, pixels) =>
+          spanSec > 36 * 3600 ? Math.max(56, pixels * 86400 / spanSec * 0.95) : 56,
         values: (_u, splits) => splits.map(v => formatChartAxisTick(v, spanSec)),
       },
       {
-        stroke: '#6b5a2e',
-        font: '13px "Atkinson Hyperlegible", sans-serif',
+        stroke: '#415649',
+        font: '14px "Atkinson Hyperlegible", sans-serif',
         size: props.compact ? 62 : 72,
-        grid: { stroke: '#efd9a0', width: 1 },
-        ticks: { stroke: '#efd9a0', width: 1 },
+        grid: { stroke: '#dde4d9', width: 1 },
+        ticks: { stroke: '#dde4d9', width: 1 },
         values: (_u, splits) =>
           splits.map(v => (v == null ? '' : `${formatNumber(v, 1)}${unit ? ` ${unit}` : ''}`)),
       },
@@ -218,7 +244,7 @@ onBeforeUnmount(() => {
     <div
       v-if="hasData"
       ref="containerRef"
-      role="img"
+      :role="compact ? 'img' : 'group'"
       :aria-label="ariaLabel"
       class="w-full overflow-hidden"
     />
