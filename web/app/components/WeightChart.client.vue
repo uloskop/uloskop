@@ -26,6 +26,8 @@ const props = withDefaults(defineProps<{
   height?: number
   compact?: boolean
   ariaLabel?: string
+  // Selected period: the x axis then spans the whole period even when data covers less of it.
+  rangeDays?: number
 }>(), {
   events: () => [],
   height: 280,
@@ -57,7 +59,17 @@ function buildPlot() {
   const width = Math.max(240, Math.floor(el.clientWidth || 320))
   const firstTs = props.timestamps[0] ?? 0
   const lastTs = props.timestamps[props.timestamps.length - 1] ?? firstTs
-  const spanSec = Math.max(0, lastTs - firstTs)
+  const endTs = props.rangeDays ? Math.max(lastTs, Math.floor(Date.now() / 1000)) : lastTs
+  const spanSec = props.rangeDays ? props.rangeDays * 86400 : Math.max(0, lastTs - firstTs)
+
+  // Index of the newest point that has a value, shown in the legend while nobody hovers.
+  let latestIdx = -1
+  for (let i = props.timestamps.length - 1; i >= 0 && latestIdx < 0; i--) {
+    if (props.series.some(s => s.values[i] != null)) latestIdx = i
+  }
+  function showLatest(u: uPlot) {
+    if (latestIdx >= 0 && u.cursor.idx == null) u.setLegend({ idx: latestIdx })
+  }
 
   const unit = props.series[0]?.unit ?? ''
 
@@ -155,7 +167,10 @@ function buildPlot() {
     legend: {
       show: !props.compact,
     },
+    scales: props.rangeDays ? { x: { time: true, range: () => [endTs - spanSec, endTs] } } : undefined,
     hooks: {
+      ready: [showLatest],
+      setCursor: [showLatest],
       setSeries: [(u) => {
         for (const series of u.series) {
           if (series.label instanceof HTMLElement) {

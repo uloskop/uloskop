@@ -5,8 +5,8 @@ Nuxt 4 static front end for the beehive scale service.
 ## Development
 
 ```bash
-pnpm install
-pnpm dev
+bun install
+bun run dev
 ```
 
 API requests to `/api` are proxied to `http://localhost:8000`. Optional env vars: `NUXT_PUBLIC_SITE_NAME`, `NUXT_PUBLIC_REPO_URL`.
@@ -14,8 +14,8 @@ API requests to `/api` are proxied to `http://localhost:8000`. Optional env vars
 ## Static build
 
 ```bash
-pnpm nuxt typecheck
-pnpm generate
+bun run typecheck
+bun run generate
 ```
 
 Output is written to `.output/public` (including `200.html` SPA fallback).

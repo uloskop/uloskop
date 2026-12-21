@@ -178,7 +178,6 @@ const demo = buildDemoData()
     <section class="meadow">
       <div class="shell">
         <div class="intro">
-          <p class="eyebrow">Otevřený projekt pro včelaře</p>
           <h1>
             Solární váha<br>pro <span class="relative whitespace-nowrap">váš úl<svg class="absolute inset-x-0 top-[92%] w-full" viewBox="0 0 225 16" aria-hidden="true">
               <path d="M1 12Q76 -6 201 5L224 10 169 9 182 12Q98 8 5 16Z" fill="#efa31a" />
@@ -223,15 +222,14 @@ const demo = buildDemoData()
 
     <section class="bg-secondary/75 py-14 md:py-20">
       <div class="shell">
-        <p class="eyebrow">Stavba svépomocí</p>
-        <h2 class="mt-3 mb-8">Od součástek k prvnímu měření</h2>
+        <h2 class="mb-8">Od součástek k prvnímu měření</h2>
         <ol class="grid gap-5 md:grid-cols-3">
           <li v-for="(step, i) in steps" :key="step.href">
             <Card class="h-full py-7">
               <CardContent class="flex grow flex-col px-6 lg:px-8">
                 <div class="mb-6 flex items-center justify-between text-primary">
                   <component :is="step.icon" class="size-9" :stroke-width="1.7" aria-hidden="true" />
-                  <span class="font-mono text-base">KROK 0{{ i + 1 }}</span>
+                  <span class="text-base font-bold">Krok {{ i + 1 }}</span>
                 </div>
                 <h3>{{ step.title }}</h3>
                 <p class="mt-3 mb-5 grow text-muted-foreground">{{ step.text }}</p>
@@ -252,8 +250,7 @@ const demo = buildDemoData()
 
     <section id="ukazka" class="shell grid items-center gap-8 py-14 md:py-20 lg:grid-cols-[1fr_2fr] lg:gap-14">
       <div>
-        <p class="eyebrow">Ukázka měření</p>
-        <h2 class="my-4">Dva týdny snůšky</h2>
+        <h2 class="mb-4">Dva týdny snůšky</h2>
         <p>Devátý den přidal včelař nástavek. Váha rázem ukázala o 11 kg víc. Přerušovaná čára ukazuje, jak se hmotnost měnila bez tohoto zásahu.</p>
       </div>
       <Card>
@@ -345,7 +342,6 @@ const demo = buildDemoData()
 }
 @media (max-width: 64rem) {
   .intro a { padding-inline: .85rem; font-size: 1rem; }
-  .intro .eyebrow { font-size: .75rem; }
 }
 @media (max-width: 54rem) {
   .intro {

@@ -1,14 +1,13 @@
 # One image: the Go server with the generated static front end inside.
-FROM node:22-alpine AS web
+FROM oven/bun:1.4-alpine AS web
 WORKDIR /src/web
-RUN corepack enable
 # postinstall runs "nuxt prepare", which needs the sources, so copy before installing
 COPY web/ ./
-RUN pnpm install --frozen-lockfile
+RUN bun install --frozen-lockfile
 ARG NUXT_PUBLIC_SITE_NAME="Úloskop"
 ARG NUXT_PUBLIC_REPO_URL=""
 ENV NUXT_PUBLIC_SITE_NAME=$NUXT_PUBLIC_SITE_NAME NUXT_PUBLIC_REPO_URL=$NUXT_PUBLIC_REPO_URL
-RUN pnpm generate
+RUN bun run generate
 
 FROM golang:1.27-alpine AS api
 WORKDIR /src/backend

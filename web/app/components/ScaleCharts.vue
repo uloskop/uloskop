@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Skeleton } from '~/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '~/components/ui/tabs'
 import { Badge } from '~/components/ui/badge'
-import { eventKindLabel, formatDateTime, formatDeltaKg } from '~/utils/format'
+import { eventKindLabel, formatDateTime, formatDeltaKg, seriesDiffer } from '~/utils/format'
 
 const props = defineProps<{
   seriesData: SeriesResponse | PublicSeriesResponse | null
@@ -36,7 +36,7 @@ const selectedTab = computed({
 
 const weightSeries = computed<ChartSeriesSpec[]>(() => {
   if (!props.seriesData) return []
-  return [
+  const list: ChartSeriesSpec[] = [
     {
       label: 'Naměřená hmotnost',
       values: props.seriesData.kg,
@@ -45,7 +45,10 @@ const weightSeries = computed<ChartSeriesSpec[]>(() => {
       unit: 'kg',
       decimals: 2,
     },
-    {
+  ]
+  // Without any beekeeper intervention the dashed line would just cover the measured one.
+  if (seriesDiffer(props.seriesData.kg, props.seriesData.net)) {
+    list.push({
       label: 'bez zásahů včelaře',
       values: props.seriesData.net,
       color: '#ac4c12',
@@ -53,8 +56,9 @@ const weightSeries = computed<ChartSeriesSpec[]>(() => {
       dash: [6, 4],
       unit: 'kg',
       decimals: 2,
-    },
-  ]
+    })
+  }
+  return list
 })
 
 const hasTempData = computed(() => {
@@ -135,6 +139,7 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
             :timestamps="seriesData?.ts ?? []"
             :series="weightSeries"
             :events="seriesData?.events ?? []"
+            :range-days="days"
             :height="280"
             aria-label="Graf hmotnosti úlu"
           />
@@ -176,6 +181,7 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
           <WeightChart
             :timestamps="seriesData?.ts ?? []"
             :series="tempSeries"
+            :range-days="days"
             :height="230"
             aria-label="Graf teploty"
           />
@@ -189,6 +195,9 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
     <Card :class="{ 'lg:col-span-2': !hasTempData }">
       <CardHeader>
         <CardTitle><h3>Baterie</h3></CardTitle>
+        <p class="text-base text-muted-foreground text-pretty">
+          Napětí ve voltech. Nabitá baterie má kolem 4,2 V, pod 3,5 V je skoro vybitá.
+        </p>
       </CardHeader>
       <CardContent class="max-sm:px-3">
         <Skeleton v-if="loading && !seriesData" class="h-[210px] w-full" />
@@ -196,6 +205,7 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
           <WeightChart
             :timestamps="seriesData?.ts ?? []"
             :series="batterySeries"
+            :range-days="days"
             :height="210"
             aria-label="Graf napětí baterie"
           />

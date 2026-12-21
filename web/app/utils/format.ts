@@ -91,6 +91,26 @@ export function formatShortDateTime(unixSec: number | null | undefined): string 
   return dtShort.format(new Date(unixSec * 1000))
 }
 
+const relCs = new Intl.RelativeTimeFormat('cs-CZ')
+
+// "před 5 minutami", "před 3 hodinami", "před 2 dny": Intl handles the Czech plural forms.
+export function formatTimeAgo(unixSec: number | null | undefined, nowSec = Date.now() / 1000): string {
+  if (unixSec === null || unixSec === undefined || !Number.isFinite(unixSec)) return '–'
+  const min = Math.max(1, Math.round((nowSec - unixSec) / 60))
+  if (min < 60) return relCs.format(-min, 'minute')
+  const h = Math.round(min / 60)
+  if (h < 48) return relCs.format(-h, 'hour')
+  return relCs.format(-Math.round(h / 24), 'day')
+}
+
+// True when the two series ever differ by more than tol at a point where both have a value.
+export function seriesDiffer(a: (number | null)[], b: (number | null)[], tol = 0.01): boolean {
+  return a.some((v, i) => {
+    const w = b[i]
+    return v != null && w != null && Math.abs(v - w) > tol
+  })
+}
+
 export function formatChartAxisTick(unixSec: number, spanSec: number): string {
   const date = new Date(unixSec * 1000)
   if (spanSec <= 36 * 3600) {

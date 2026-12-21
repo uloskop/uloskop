@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Menu, UserRound } from 'lucide-vue-next'
+import { LogOut, Menu, UserRound } from 'lucide-vue-next'
+import { toast } from 'vue-sonner'
 import { Button } from '~/components/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from '~/components/ui/dialog'
 import { Toaster } from '~/components/ui/sonner'
@@ -8,7 +9,10 @@ const config = useRuntimeConfig()
 const siteName = computed(() => config.public.siteName)
 const repoUrl = computed(() => config.public.repoUrl)
 
-const { user, initialized, fetchMe } = useAuth()
+const route = useRoute()
+// The static host may serve pages with a trailing slash.
+const path = computed(() => route.path.replace(/\/$/, '') || '/')
+const { user, initialized, fetchMe, logout } = useAuth()
 
 onMounted(() => {
   if (!initialized.value) {
@@ -16,13 +20,43 @@ onMounted(() => {
   }
 })
 
-const links = [
+const marketingLinks = [
   { href: '/#funkce', label: 'Jak to funguje' },
   { href: '/navod/', label: 'Návod', external: true },
   { href: '/flash/', label: 'Nastavení váhy', external: true },
   { href: '/#ukazka', label: 'Ukázka' },
   { href: '/#otazky', label: 'Časté otázky' },
 ]
+const appLinks = [
+  { href: '/app', label: 'Moje váhy' },
+  { href: '/flash/', label: 'Nastavení váhy', external: true },
+  { href: '/navod/', label: 'Návod', external: true },
+  { href: '/app/ucet', label: 'Můj účet' },
+]
+const links = computed(() => (user.value ? appLinks : marketingLinks))
+
+// Scale detail pages count as "Moje váhy".
+function isCurrent(href: string) {
+  if (href === '/app') return path.value === '/app' || path.value.startsWith('/app/vaha')
+  return path.value === href
+}
+
+const loginHidden = computed(() => path.value === '/prihlaseni')
+
+const loggingOut = ref(false)
+async function onLogout() {
+  loggingOut.value = true
+  try {
+    await logout()
+    await navigateTo('/', { replace: true })
+  }
+  catch (err) {
+    toast.error(err instanceof Error ? err.message : 'Odhlášení se nepodařilo.')
+  }
+  finally {
+    loggingOut.value = false
+  }
+}
 </script>
 
 <template>
@@ -36,40 +70,43 @@ const links = [
         </NuxtLink>
         <nav aria-label="Hlavní navigace" class="hidden items-center gap-6 font-bold lg:flex xl:gap-9">
           <NuxtLink v-for="link in links" :key="link.href" :to="link.href" :external="link.external"
-            class="py-3 underline-offset-6 hover:underline">
+            :aria-current="isCurrent(link.href) ? 'page' : undefined"
+            class="py-3 underline-offset-6 hover:underline aria-[current=page]:underline aria-[current=page]:decoration-honey aria-[current=page]:decoration-3">
             {{ link.label }}
           </NuxtLink>
         </nav>
 
         <div class="flex items-center gap-1">
-          <ClientOnly>
-            <Button as-child class="max-sm:px-2">
-              <NuxtLink :to="user ? '/app' : '/prihlaseni'">
-                <UserRound class="size-5 max-sm:hidden" aria-hidden="true" />
-                {{ user ? 'Moje váhy' : 'Přihlásit se' }}
-              </NuxtLink>
-            </Button>
-            <template #fallback>
-              <Button as-child class="max-sm:px-2">
-                <NuxtLink to="/prihlaseni">
-                  <UserRound class="size-5 max-sm:hidden" aria-hidden="true" />
-                  Přihlásit se
-                </NuxtLink>
-              </Button>
-            </template>
-          </ClientOnly>
+          <Button v-if="user" variant="ghost" class="max-lg:hidden" :disabled="loggingOut" @click="onLogout">
+            <LogOut class="size-5" aria-hidden="true" />
+            {{ loggingOut ? 'Odhlašuji…' : 'Odhlásit' }}
+          </Button>
+          <Button v-else-if="!loginHidden" as-child class="max-sm:px-3">
+            <NuxtLink to="/prihlaseni">
+              <UserRound class="size-5 max-sm:hidden" aria-hidden="true" />
+              Přihlásit se
+            </NuxtLink>
+          </Button>
 
           <Dialog>
             <DialogTrigger as-child>
-              <Button variant="ghost" size="icon" class="lg:hidden" aria-label="Otevřít nabídku">
+              <Button variant="ghost" class="px-2 lg:hidden">
                 <Menu class="size-6" aria-hidden="true" />
+                <span :class="{ 'max-sm:sr-only': !user }">Nabídka</span>
               </Button>
             </DialogTrigger>
             <DialogContent :aria-describedby="undefined" class="sm:max-w-sm">
               <DialogTitle class="text-xl font-bold">Nabídka</DialogTitle>
               <nav aria-label="Hlavní navigace" class="grid divide-y font-bold">
                 <DialogClose v-for="link in links" :key="link.href" as-child>
-                  <NuxtLink :to="link.href" :external="link.external" class="py-3">{{ link.label }}</NuxtLink>
+                  <NuxtLink :to="link.href" :external="link.external"
+                    :aria-current="isCurrent(link.href) ? 'page' : undefined"
+                    class="py-3 aria-[current=page]:underline aria-[current=page]:decoration-honey aria-[current=page]:decoration-3 aria-[current=page]:underline-offset-6">{{ link.label }}</NuxtLink>
+                </DialogClose>
+                <DialogClose v-if="user" as-child>
+                  <button type="button" class="flex items-center gap-2 py-3 text-left" :disabled="loggingOut" @click="onLogout">
+                    <LogOut class="size-5" aria-hidden="true" />Odhlásit
+                  </button>
                 </DialogClose>
               </nav>
             </DialogContent>

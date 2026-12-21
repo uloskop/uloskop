@@ -4,25 +4,27 @@ import type { PublicScaleSummary, ScaleSummary } from '~/types/api'
 import { Card, CardContent } from '~/components/ui/card'
 import { formatBatteryPct, formatDateTime, formatDeltaKg, formatKgDetail, formatVolts } from '~/utils/format'
 
-defineProps<{ scale: ScaleSummary | PublicScaleSummary, sharedView?: boolean }>()
+defineProps<{ scale: ScaleSummary | PublicScaleSummary, sharedView?: boolean, hideReadings?: boolean }>()
 </script>
 
 <template>
   <header class="flex flex-wrap items-end justify-between gap-4">
     <div class="min-w-0 space-y-2 wrap-anywhere">
-      <p v-if="sharedView" class="eyebrow">Sdílená váha</p>
       <h1>{{ scale.name }}</h1>
       <p v-if="scale.location" class="flex items-center gap-2 text-muted-foreground">
         <MapPin class="size-5 shrink-0" aria-hidden="true" />{{ scale.location }}
       </p>
+      <p v-if="sharedView" class="text-base text-muted-foreground">Graf sdílený majitelem váhy</p>
     </div>
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-base text-muted-foreground">
       <ScaleStatusBadge :status="scale.status" />
-      <span v-if="!sharedView || scale.last_seen">Poslední měření {{ formatDateTime(scale.last_seen) }}</span>
+      <span v-if="scale.last_seen">Poslední měření {{ formatDateTime(scale.last_seen) }}</span>
     </div>
   </header>
 
-  <Card class="overflow-hidden py-0">
+  <slot />
+
+  <Card v-if="!hideReadings" class="overflow-hidden py-0">
     <CardContent class="px-0">
       <dl class="readings">
         <div class="bg-primary text-primary-foreground">
@@ -31,11 +33,13 @@ defineProps<{ scale: ScaleSummary | PublicScaleSummary, sharedView?: boolean }>(
         </div>
         <div>
           <dt><TrendingUp aria-hidden="true" />Změna za 24 h</dt>
-          <dd>{{ formatDeltaKg(scale.change_24h, 2) }}</dd>
+          <dd v-if="scale.change_24h !== null">{{ formatDeltaKg(scale.change_24h, 2) }}</dd>
+          <dd v-else class="no-data">zatím málo dat</dd>
         </div>
         <div>
           <dt><TrendingUp aria-hidden="true" />Změna za 7 dní</dt>
-          <dd>{{ formatDeltaKg(scale.change_7d, 2) }}</dd>
+          <dd v-if="scale.change_7d !== null">{{ formatDeltaKg(scale.change_7d, 2) }}</dd>
+          <dd v-else class="no-data">zatím málo dat</dd>
         </div>
         <div>
           <dt><BatteryMedium aria-hidden="true" />Baterie</dt>
@@ -74,6 +78,12 @@ dd {
   font-weight: 700;
   letter-spacing: -.025em;
   font-variant-numeric: tabular-nums;
+}
+dd.no-data {
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted-foreground);
 }
 @media (max-width: 32rem) {
   dt svg { display: none; }

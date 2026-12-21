@@ -138,7 +138,6 @@ onMounted(() => {
   <div class="shell space-y-7 py-9 md:py-14">
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <p class="eyebrow mb-2">Přehled včelnice</p>
         <h1>Moje váhy</h1>
       </div>
       <div class="flex flex-wrap items-center gap-3">

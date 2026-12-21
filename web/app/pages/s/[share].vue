@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ArrowRight } from 'lucide-vue-next'
 import type { PublicScaleSummary, PublicSeriesResponse } from '~/types/api'
 import { Card, CardContent } from '~/components/ui/card'
 import { Skeleton } from '~/components/ui/skeleton'
@@ -6,6 +7,7 @@ import { Skeleton } from '~/components/ui/skeleton'
 const route = useRoute()
 const config = useRuntimeConfig()
 const { request } = useApi()
+const { user, initialized } = useAuth()
 
 const shareId = computed(() => String(route.params.share ?? ''))
 const days = ref(7)
@@ -107,6 +109,11 @@ watch(days, () => {
         :series-data="seriesData"
         :loading="loadingSeries"
       />
+
+      <p v-if="initialized && !user" class="flex flex-wrap items-center gap-x-3 border-t pt-6 text-base">
+        Chcete taky takovou váhu?
+        <NuxtLink to="/" class="text-link">Postavte si ji <ArrowRight class="size-5" aria-hidden="true" /></NuxtLink>
+      </p>
     </template>
   </div>
 </template>

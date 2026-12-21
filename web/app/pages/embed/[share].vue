@@ -3,7 +3,7 @@ import type { PublicScaleSummary, PublicSeriesResponse } from '~/types/api'
 import type { ChartSeriesSpec } from '~/components/WeightChart.client.vue'
 import { Card } from '~/components/ui/card'
 import { Skeleton } from '~/components/ui/skeleton'
-import { formatDeltaKg, formatKgDetail } from '~/utils/format'
+import { formatDeltaKg, formatKgDetail, seriesDiffer } from '~/utils/format'
 
 definePageMeta({
   layout: 'embed',
@@ -37,7 +37,7 @@ useHead(() => ({
 
 const weightSeries = computed<ChartSeriesSpec[]>(() => {
   if (!seriesData.value) return []
-  return [
+  const list: ChartSeriesSpec[] = [
     {
       label: 'Hmotnost',
       values: seriesData.value.kg,
@@ -46,6 +46,10 @@ const weightSeries = computed<ChartSeriesSpec[]>(() => {
       unit: 'kg',
       decimals: 2,
     },
+  ]
+  if (!seriesDiffer(seriesData.value.kg, seriesData.value.net)) return list
+  return [
+    ...list,
     {
       label: 'bez zásahů včelaře',
       values: seriesData.value.net,
@@ -123,12 +127,13 @@ onMounted(async () => {
           :series="weightSeries"
           :events="seriesData?.events ?? []"
           :height="220"
+          :range-days="days"
           :compact="true"
           :aria-label="`Graf hmotnosti – ${summary.name}`"
         />
       </ClientOnly>
 
-      <ul v-if="seriesData?.ts.length" class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      <ul v-if="seriesData?.ts.length && weightSeries.length > 1" class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
         <li v-for="line in weightSeries" :key="line.label" class="flex items-center gap-1.5">
           <span
             class="w-5 border-t-[3px]"
@@ -145,7 +150,7 @@ onMounted(async () => {
           :href="originHref"
           target="_blank"
           rel="noopener"
-          class="inline-flex items-center gap-1.5 font-bold text-primary underline-offset-2 hover:underline"
+          class="inline-flex min-h-11 items-center gap-1.5 font-bold text-primary underline-offset-2 hover:underline"
         >
           <BeeMark class="size-6" />
           <span>{{ siteName }}</span>

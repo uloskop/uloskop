@@ -9,7 +9,6 @@ useHead(() => ({
 
 <template>
   <div class="shell max-w-3xl space-y-8 py-12 md:py-18">
-    <p class="eyebrow mb-3">{{ siteName }}</p>
     <h1>
       Ochrana osobních údajů
     </h1>

@@ -39,8 +39,8 @@ Data jsou v jednom souboru SQLite ve svazku `uloskop-data` (`/data/uloskop.db`).
 
 ```sh
 cd backend && go test ./... && go run .        # API na :8000, e-maily do logu
-cd web && pnpm install && pnpm dev             # web na :3000, /api jde na :8000
-cd web && pnpm generate                        # statický web, který server podává
+cd web && bun install && bun run dev             # web na :3000, /api jde na :8000
+cd web && bun run generate                        # statický web, který server podává
 scripts/build-manual-pdf.sh                    # po úpravě návodu znovu vytvoří PDF
 firmware/build.sh                              # přeloží firmware (arduino-cli)
 ```
