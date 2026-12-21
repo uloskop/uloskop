@@ -25,7 +25,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       siteName: 'Úloskop',
-      repoUrl: '',
+      repoUrl: 'https://github.com/uloskop/uloskop',
     },
   },
 

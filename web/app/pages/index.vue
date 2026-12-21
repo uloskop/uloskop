@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ArrowRight, BookOpen, Download, FileSpreadsheet, Share2, Cloud, Cpu, Hammer, ChartSpline } from 'lucide-vue-next'
+import { ArrowRight, BookOpen, Download, FileSpreadsheet, Share2, Cloud, Cpu, Hammer, ChartSpline, Server } from 'lucide-vue-next'
 import type { ScaleEvent } from '~/types/api'
 import type { ChartSeriesSpec } from '~/components/WeightChart.client.vue'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '~/components/ui/accordion'
@@ -9,6 +9,7 @@ import { Card, CardContent } from '~/components/ui/card'
 
 const config = useRuntimeConfig()
 const siteName = computed(() => config.public.siteName)
+const selfHostUrl = computed(() => config.public.repoUrl ? `${config.public.repoUrl}#spuštění-na-vlastním-serveru` : '')
 
 const metaDescription = 'Návod na stavbu úlové váhy s Wi-Fi a bezplatné místo pro vaše data.'
 const heroImageSrc = '/img/vcelnice.webp'
@@ -77,12 +78,17 @@ const faqs = [
   {
     value: 'faq-4',
     q: 'Můžu si data posílat na vlastní server?',
-    a: 'Ano. Server je otevřený stejně jako firmware a adresu serveru si ve váze nastavíte sami.',
+    a: 'Ano. Server je otevřený stejně jako firmware. Spustíte ho na vlastním počítači nebo serveru podle návodu ve zdrojovém kódu a adresu serveru si ve váze nastavíte sami. Náš server používat nemusíte.',
   },
   {
     value: 'faq-5',
     q: 'Kolik to stojí?',
     a: 'Účet a ukládání dat jsou zdarma. Díly na váhu si kupujete sami, jejich seznam je v návodu.',
+  },
+  {
+    value: 'faq-6',
+    q: 'Proč je to zdarma?',
+    a: 'Protože provoz stojí skoro nic. Jedna váha pošle za den jen pár desítek kilobajtů, takže se nám nevyplatí za ukládání dat účtovat.',
   },
 ]
 
@@ -276,14 +282,20 @@ const demo = buildDemoData()
       <div class="shell grid items-start gap-8 lg:grid-cols-2">
         <div>
           <h2 class="mb-6">Vaše data máte v rukou</h2>
-          <Button as-child class="honey" size="lg">
-            <NuxtLink to="/registrace">Založit účet zdarma <ArrowRight class="size-5" aria-hidden="true" /></NuxtLink>
-          </Button>
+          <div class="flex flex-wrap gap-3">
+            <Button as-child class="honey" size="lg">
+              <NuxtLink to="/registrace">Založit účet zdarma <ArrowRight class="size-5" aria-hidden="true" /></NuxtLink>
+            </Button>
+            <Button v-if="selfHostUrl" as-child variant="outline" size="lg" class="border-primary-foreground/60 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
+              <a :href="selfHostUrl" target="_blank" rel="noopener">Spustit na vlastním serveru</a>
+            </Button>
+          </div>
         </div>
         <ul class="grid gap-5 [&_li]:flex [&_li]:gap-4 [&_svg]:mt-1 [&_svg]:shrink-0 [&_svg]:text-honey">
           <li><Cloud aria-hidden="true" />Měření ukládáme na našem serveru zdarma. Uvidíte je jen vy, dokud sami nezapnete sdílení.</li>
           <li><FileSpreadsheet aria-hidden="true" />Data si kdykoli stáhnete v souboru CSV pro Excel nebo LibreOffice. Účet i s daty můžete smazat.</li>
           <li><Share2 aria-hidden="true" />Graf můžete poslat ostatním včelařům odkazem nebo ho vložit na web svého spolku.</li>
+          <li><Server aria-hidden="true" />Náš server je jen nabídka. Celý systém je otevřený, takže si ho můžete spustit u sebe a data posílat tam.</li>
         </ul>
       </div>
     </section>
