@@ -70,6 +70,12 @@ func (a *App) routes() http.Handler {
 	mux.HandleFunc("GET /api/v1/scales/{id}/series", a.handleScaleSeries)
 	mux.HandleFunc("GET /api/v1/scales/{id}/csv", a.handleScaleCSV)
 
+	// Apiaries
+	mux.HandleFunc("GET /api/v1/apiaries", a.handleListApiaries)
+	mux.HandleFunc("POST /api/v1/apiaries", a.handleCreateApiary)
+	mux.HandleFunc("PATCH /api/v1/apiaries/{id}", a.handlePatchApiary)
+	mux.HandleFunc("DELETE /api/v1/apiaries/{id}", a.handleDeleteApiary)
+
 	// Public share
 	mux.HandleFunc("GET /api/v1/public/{share_id}", a.handlePublicScale)
 	mux.HandleFunc("GET /api/v1/public/{share_id}/series", a.handlePublicScaleSeries)

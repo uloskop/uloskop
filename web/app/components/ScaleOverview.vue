@@ -4,15 +4,16 @@ import type { PublicScaleSummary, ScaleSummary } from '~/types/api'
 import { Card, CardContent } from '~/components/ui/card'
 import { formatBatteryPct, formatDateTime, formatDeltaKg, formatKgDetail, formatVolts } from '~/utils/format'
 
-defineProps<{ scale: ScaleSummary | PublicScaleSummary, sharedView?: boolean, hideReadings?: boolean }>()
+const props = defineProps<{ scale: ScaleSummary | PublicScaleSummary, sharedView?: boolean, hideReadings?: boolean }>()
+const place = computed(() => ('apiary' in props.scale ? props.scale.apiary?.name : props.scale.location) ?? '')
 </script>
 
 <template>
   <header class="flex flex-wrap items-end justify-between gap-4">
     <div class="min-w-0 space-y-2 wrap-anywhere">
       <h1>{{ scale.name }}</h1>
-      <p v-if="scale.location" class="flex items-center gap-2 text-muted-foreground">
-        <MapPin class="size-5 shrink-0" aria-hidden="true" />{{ scale.location }}
+      <p v-if="place" class="flex items-center gap-2 text-muted-foreground">
+        <MapPin class="size-5 shrink-0" aria-hidden="true" />{{ place }}
       </p>
       <p v-if="sharedView" class="text-base text-muted-foreground">Graf sdílený majitelem váhy</p>
     </div>

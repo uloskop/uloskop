@@ -2,6 +2,7 @@
 import { ArrowLeft, ArrowRight, Code, Copy, Cpu, Download, KeyRound, Settings, Share2, Trash2 } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import type {
+  Apiary,
   PatchScaleResponse,
   RotateTokenResponse,
   ScaleSummary,
@@ -62,7 +63,8 @@ const days = ref(7)
 const csvDays = ref('30')
 
 const editName = ref('')
-const editLocation = ref('')
+const editApiaryId = ref<number | null>(null)
+const apiaries = ref<Apiary[]>([])
 const savingSettings = ref(false)
 const settingsError = ref('')
 
@@ -108,7 +110,11 @@ async function loadScale() {
   notFound.value = false
   errorMessage.value = ''
   try {
-    const list = await request<ScaleSummary[]>('/scales')
+    const [list, aps] = await Promise.all([
+      request<ScaleSummary[]>('/scales'),
+      request<Apiary[]>('/apiaries'),
+    ])
+    apiaries.value = aps
     const found = list.find(s => s.id === scaleId.value) ?? null
     if (!found) {
       notFound.value = true
@@ -117,7 +123,7 @@ async function loadScale() {
     }
     scale.value = found
     editName.value = found.name
-    editLocation.value = found.location
+    editApiaryId.value = found.apiary?.id ?? null
   }
   catch (err) {
     errorMessage.value = err instanceof Error ? err.message : 'Nepodařilo se načíst údaje váhy.'
@@ -188,17 +194,17 @@ async function onSaveSettings() {
         method: 'PATCH',
         body: {
           name: trimmedName,
-          location: editLocation.value.trim(),
+          apiary_id: editApiaryId.value,
         },
       },
     )
     scale.value = {
       ...scale.value,
       name: updated.name,
-      location: updated.location,
+      apiary: updated.apiary,
     }
     editName.value = updated.name
-    editLocation.value = updated.location
+    editApiaryId.value = updated.apiary?.id ?? null
     toast.success('Změny byly uloženy.')
   }
   catch (err) {
@@ -500,16 +506,13 @@ watch(days, () => {
                       />
                     </div>
 
-                    <div class="space-y-1.5">
-                      <Label for="edit-scale-location">Stanoviště</Label>
-                      <Input
-                        id="edit-scale-location"
-                        v-model="editLocation"
-                        type="text"
-                        maxlength="80"
-                        :disabled="savingSettings"
-                      />
-                    </div>
+                    <ApiaryPicker
+                      id="edit-scale-apiary"
+                      v-model="editApiaryId"
+                      :apiaries="apiaries"
+                      :disabled="savingSettings"
+                      @created="a => apiaries.push(a)"
+                    />
 
                     <Button type="submit" :disabled="savingSettings">
                       {{ savingSettings ? 'Ukládám…' : 'Uložit změny' }}

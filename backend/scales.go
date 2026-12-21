@@ -15,13 +15,31 @@ import (
 )
 
 type scaleRow struct {
-	ID       string
-	Name     string
-	Location string
-	ShareID  sql.NullString
-	LastSeen sql.NullInt64
-	FW       sql.NullString
-	RSSI     sql.NullInt64
+	ID         string
+	Name       string
+	ShareID    sql.NullString
+	LastSeen   sql.NullInt64
+	FW         sql.NullString
+	RSSI       sql.NullInt64
+	ApiaryID   sql.NullInt64
+	ApiaryName sql.NullString
+	ApiaryLat  sql.NullFloat64
+	ApiaryLon  sql.NullFloat64
+}
+
+// scaleSelect reads a scale with its apiary; the user_id match keeps another user's apiary out.
+const scaleSelect = `SELECT s.id, s.name, s.share_id, s.last_seen, s.fw, s.rssi, a.id, a.name, a.lat, a.lon
+	 FROM scales s LEFT JOIN apiaries a ON a.id = s.apiary_id AND a.user_id = s.user_id`
+
+func (s *scaleRow) scanDest() []any {
+	return []any{&s.ID, &s.Name, &s.ShareID, &s.LastSeen, &s.FW, &s.RSSI, &s.ApiaryID, &s.ApiaryName, &s.ApiaryLat, &s.ApiaryLon}
+}
+
+func (s scaleRow) apiary() *apiaryJSON {
+	if !s.ApiaryID.Valid {
+		return nil
+	}
+	return &apiaryJSON{ID: s.ApiaryID.Int64, Name: s.ApiaryName.String, Lat: nullFloat64Ptr(s.ApiaryLat), Lon: nullFloat64Ptr(s.ApiaryLon)}
 }
 
 type sparkSeries struct {
@@ -32,7 +50,7 @@ type sparkSeries struct {
 type scaleSummary struct {
 	ID         string      `json:"id"`
 	Name       string      `json:"name"`
-	Location   string      `json:"location"`
+	Apiary     *apiaryJSON `json:"apiary"`
 	Shared     bool        `json:"shared"`
 	ShareID    *string     `json:"share_id"`
 	Status     string      `json:"status"`
@@ -129,12 +147,6 @@ func validateScaleName(s string) (string, bool) {
 	return trimmed, n >= 1 && n <= 60
 }
 
-func validateScaleLocation(s string) (string, bool) {
-	trimmed := strings.TrimSpace(s)
-	n := utf8.RuneCountInString(trimmed)
-	return trimmed, n <= 80
-}
-
 func parseDays(r *http.Request, def, maxDays float64) (float64, bool) {
 	raw := r.URL.Query().Get("days")
 	if raw == "" {
@@ -204,7 +216,7 @@ func (a *App) buildScaleSummary(ctx context.Context, s scaleRow) (scaleSummary, 
 	return scaleSummary{
 		ID:         s.ID,
 		Name:       s.Name,
-		Location:   s.Location,
+		Apiary:     s.apiary(),
 		Shared:     s.ShareID.Valid && s.ShareID.String != "",
 		ShareID:    nullStringPtr(s.ShareID),
 		Status:     status,
@@ -270,10 +282,7 @@ func (a *App) handleListScales(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	rows, err := a.db.QueryContext(
 		ctx,
-		`SELECT id, name, location, share_id, last_seen, fw, rssi
-		 FROM scales
-		 WHERE user_id = ?
-		 ORDER BY created_at ASC, id ASC`,
+		scaleSelect+` WHERE s.user_id = ? ORDER BY s.created_at ASC, s.id ASC`,
 		userID,
 	)
 	if err != nil {
@@ -285,7 +294,7 @@ func (a *App) handleListScales(w http.ResponseWriter, r *http.Request) {
 	var scaleRows []scaleRow
 	for rows.Next() {
 		var s scaleRow
-		if err := rows.Scan(&s.ID, &s.Name, &s.Location, &s.ShareID, &s.LastSeen, &s.FW, &s.RSSI); err != nil {
+		if err := rows.Scan(s.scanDest()...); err != nil {
 			writeServerError(w, "list scales scan failed", err)
 			return
 		}
@@ -318,7 +327,7 @@ func (a *App) handleCreateScale(w http.ResponseWriter, r *http.Request) {
 
 	var req struct {
 		Name     string `json:"name"`
-		Location string `json:"location"`
+		ApiaryID *int64 `json:"apiary_id"`
 	}
 	if herr := decodeJSON(w, r, defaultBodyLimit, &req); herr != nil {
 		writeError(w, herr.status, herr.msg)
@@ -330,13 +339,19 @@ func (a *App) handleCreateScale(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "Název váhy musí mít 1 až 60 znaků.")
 		return
 	}
-	location, validLoc := validateScaleLocation(req.Location)
-	if !validLoc {
-		writeError(w, http.StatusBadRequest, "Umístění může mít nejvýše 80 znaků.")
-		return
+	ctx := r.Context()
+	if req.ApiaryID != nil {
+		ap, err := a.loadApiary(ctx, userID, *req.ApiaryID)
+		if err != nil {
+			writeServerError(w, "create scale apiary lookup failed", err)
+			return
+		}
+		if ap == nil {
+			writeError(w, http.StatusNotFound, "Stanoviště nebylo nalezeno.")
+			return
+		}
 	}
 
-	ctx := r.Context()
 	tx, err := a.db.BeginTx(ctx, nil)
 	if err != nil {
 		writeServerError(w, "create scale begin tx failed", err)
@@ -371,9 +386,9 @@ func (a *App) handleCreateScale(w http.ResponseWriter, r *http.Request) {
 		}
 		_, err = tx.ExecContext(
 			ctx,
-			`INSERT INTO scales(id, user_id, name, location, token_hash, share_id, created_at)
+			`INSERT INTO scales(id, user_id, name, apiary_id, token_hash, share_id, created_at)
 			 VALUES (?, ?, ?, ?, ?, NULL, ?)`,
-			id, userID, name, location, tokenHash, now,
+			id, userID, name, req.ApiaryID, tokenHash, now,
 		)
 		if err == nil {
 			scaleID = id
@@ -408,9 +423,9 @@ func (a *App) handlePatchScale(w http.ResponseWriter, r *http.Request) {
 	scaleID := r.PathValue("id")
 
 	var req struct {
-		Name     *string `json:"name"`
-		Location *string `json:"location"`
-		Shared   *bool   `json:"shared"`
+		Name     *string         `json:"name"`
+		ApiaryID optional[int64] `json:"apiary_id"`
+		Shared   *bool           `json:"shared"`
 	}
 	if herr := decodeJSON(w, r, defaultBodyLimit, &req); herr != nil {
 		writeError(w, herr.status, herr.msg)
@@ -420,14 +435,14 @@ func (a *App) handlePatchScale(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	var (
 		curName     string
-		curLocation string
+		curApiaryID sql.NullInt64
 		curShareID  sql.NullString
 	)
 	err := a.db.QueryRowContext(
 		ctx,
-		`SELECT name, location, share_id FROM scales WHERE id = ? AND user_id = ?`,
+		`SELECT name, apiary_id, share_id FROM scales WHERE id = ? AND user_id = ?`,
 		scaleID, userID,
-	).Scan(&curName, &curLocation, &curShareID)
+	).Scan(&curName, &curApiaryID, &curShareID)
 	if errors.Is(err, sql.ErrNoRows) {
 		writeError(w, http.StatusNotFound, "Váha nebyla nalezena.")
 		return
@@ -445,13 +460,23 @@ func (a *App) handlePatchScale(w http.ResponseWriter, r *http.Request) {
 		}
 		curName = trimmed
 	}
-	if req.Location != nil {
-		trimmed, valid := validateScaleLocation(*req.Location)
-		if !valid {
-			writeError(w, http.StatusBadRequest, "Umístění může mít nejvýše 80 znaků.")
+	if req.ApiaryID.Set {
+		curApiaryID = sql.NullInt64{}
+		if req.ApiaryID.V != nil {
+			curApiaryID = sql.NullInt64{Int64: *req.ApiaryID.V, Valid: true}
+		}
+	}
+	var apiary *apiaryJSON
+	if curApiaryID.Valid {
+		apiary, err = a.loadApiary(ctx, userID, curApiaryID.Int64)
+		if err != nil {
+			writeServerError(w, "patch scale apiary lookup failed", err)
 			return
 		}
-		curLocation = trimmed
+		if apiary == nil {
+			writeError(w, http.StatusNotFound, "Stanoviště nebylo nalezeno.")
+			return
+		}
 	}
 	if req.Shared != nil {
 		if *req.Shared {
@@ -470,8 +495,8 @@ func (a *App) handlePatchScale(w http.ResponseWriter, r *http.Request) {
 
 	if _, err := a.db.ExecContext(
 		ctx,
-		`UPDATE scales SET name = ?, location = ?, share_id = ? WHERE id = ? AND user_id = ?`,
-		curName, curLocation, curShareID, scaleID, userID,
+		`UPDATE scales SET name = ?, apiary_id = ?, share_id = ? WHERE id = ? AND user_id = ?`,
+		curName, curApiaryID, curShareID, scaleID, userID,
 	); err != nil {
 		writeServerError(w, "patch scale update failed", err)
 		return
@@ -480,7 +505,7 @@ func (a *App) handlePatchScale(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"id":       scaleID,
 		"name":     curName,
-		"location": curLocation,
+		"apiary":   apiary,
 		"shared":   curShareID.Valid && curShareID.String != "",
 		"share_id": nullStringPtr(curShareID),
 	})
@@ -671,11 +696,9 @@ func (a *App) handlePublicScale(w http.ResponseWriter, r *http.Request) {
 	var s scaleRow
 	err := a.db.QueryRowContext(
 		ctx,
-		`SELECT id, name, location, share_id, last_seen, fw, rssi
-		 FROM scales
-		 WHERE share_id = ?`,
+		scaleSelect+` WHERE s.share_id = ?`,
 		shareID,
-	).Scan(&s.ID, &s.Name, &s.Location, &s.ShareID, &s.LastSeen, &s.FW, &s.RSSI)
+	).Scan(s.scanDest()...)
 	if errors.Is(err, sql.ErrNoRows) {
 		writeError(w, http.StatusNotFound, "Sdílená váha nebyla nalezena.")
 		return
@@ -693,7 +716,7 @@ func (a *App) handlePublicScale(w http.ResponseWriter, r *http.Request) {
 
 	writeJSON(w, http.StatusOK, publicScaleSummary{
 		Name:       summary.Name,
-		Location:   summary.Location,
+		Location:   s.ApiaryName.String, // the apiary name only, never its coordinates
 		Shared:     summary.Shared,
 		Status:     summary.Status,
 		LastSeen:   summary.LastSeen,

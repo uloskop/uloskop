@@ -33,8 +33,12 @@ useHead(() => ({
         <li>vaši e-mailovou adresu (pro přihlášení, ověření účtu a obnovu hesla),</li>
         <li>kryptografický otisk (hash) vašeho hesla — samotné heslo neukládáme,</li>
         <li>naměřená data z vašich vah (hmotnost, případně teplota a napětí baterie),</li>
-        <li>technické údaje ze zařízení: MAC adresu váhy, verzi firmwaru a sílu signálu Wi-Fi.</li>
+        <li>technické údaje ze zařízení: MAC adresu váhy, verzi firmwaru a sílu signálu Wi-Fi,</li>
+        <li>názvy vašich stanovišť a jejich zeměpisné souřadnice, pokud je zadáte.</li>
       </ul>
+      <p>
+        Souřadnice stanovišť vidíte jen vy po přihlášení. Ve sdíleném grafu ani v grafu vloženém na jiný web se nikdy nezobrazují, nejvýše název stanoviště.
+      </p>
     </section>
 
     <section class="space-y-4 border-t pt-7">
@@ -46,6 +50,9 @@ useHead(() => ({
       </p>
       <p>
         Transakční e-maily (ověření registrace a obnova zapomenutého hesla) odesíláme prostřednictvím služby Resend.
+      </p>
+      <p>
+        Mapa stanovišť načítá mapové podklady ze serverů projektu OpenStreetMap. Při zobrazení mapy proto OpenStreetMap uvidí IP adresu vašeho zařízení a které části mapy se načítají, ne však vaše údaje z této služby. Poloha z telefonu se zjišťuje jen po stisknutí tlačítka „Použít moji polohu“ a s vaším svolením v prohlížeči.
       </p>
     </section>
 

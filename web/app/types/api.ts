@@ -5,10 +5,30 @@ export interface SparkSeries {
   net: (number | null)[]
 }
 
+export interface Apiary {
+  id: number
+  name: string
+  lat: number | null
+  lon: number | null
+}
+
+export interface LatLon {
+  lat: number
+  lon: number
+}
+
+export interface MapApiary {
+  id: number
+  name: string
+  lat: number
+  lon: number
+  scales: { id: string, name: string, kg: number | null }[]
+}
+
 export interface ScaleSummary {
   id: string
   name: string
-  location: string
+  apiary: Apiary | null
   shared: boolean
   share_id: string | null
   status: ScaleStatus
@@ -82,7 +102,7 @@ export interface CreateScaleResponse {
 export interface PatchScaleResponse {
   id: string
   name: string
-  location: string
+  apiary: Apiary | null
   shared: boolean
   share_id: string | null
 }

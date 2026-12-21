@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -1107,4 +1108,244 @@ func TestIngestBackfillFloor(t *testing.T) {
 	if rr.Code != http.StatusOK || out.Stored != 1 {
 		t.Fatalf("ingest: %d %s, want 200 with stored=1", rr.Code, rr.Body.String())
 	}
+}
+
+func decodeAs[T any](t *testing.T, rr *httptest.ResponseRecorder) T {
+	t.Helper()
+	var v T
+	if err := json.Unmarshal(rr.Body.Bytes(), &v); err != nil {
+		t.Fatalf("decode %s: %v", rr.Body.String(), err)
+	}
+	return v
+}
+
+func TestApiaryCRUDAndScaleAssignment(t *testing.T) {
+	env := newTestEnv(t)
+	cookies := env.registerAndLogin("stanoviste@example.cz", "heslo-stanoviste-1")
+
+	rr := env.doJSON(http.MethodPost, "/api/v1/apiaries", map[string]any{"name": "  Za stodolou ", "lat": 49.12345678, "lon": 16.5}, cookies, nil)
+	if rr.Code != http.StatusCreated {
+		t.Fatalf("create apiary: %d %s", rr.Code, rr.Body.String())
+	}
+	ap := decodeAs[apiaryJSON](t, rr)
+	if ap.Name != "Za stodolou" || ap.Lat == nil || *ap.Lat != 49.123457 || ap.Lon == nil || *ap.Lon != 16.5 {
+		t.Fatalf("created apiary = %+v", ap)
+	}
+	apPath := "/api/v1/apiaries/" + strconv.FormatInt(ap.ID, 10)
+
+	rr = env.doJSON(http.MethodPost, "/api/v1/scales", map[string]any{"name": "Úl 1", "apiary_id": ap.ID}, cookies, nil)
+	if rr.Code != http.StatusCreated {
+		t.Fatalf("create scale with apiary: %d %s", rr.Code, rr.Body.String())
+	}
+	sc := decodeAs[createdScaleResp](t, rr)
+
+	list := decodeAs[[]scaleSummary](t, env.doJSON(http.MethodGet, "/api/v1/scales", nil, cookies, nil))
+	if len(list) != 1 || list[0].Apiary == nil || list[0].Apiary.ID != ap.ID || *list[0].Apiary.Lat != 49.123457 {
+		t.Fatalf("scale list apiary = %+v", list)
+	}
+
+	// rename only: coordinates stay
+	rr = env.doJSON(http.MethodPatch, apPath, map[string]any{"name": "Sad"}, cookies, nil)
+	if got := decodeAs[apiaryJSON](t, rr); rr.Code != http.StatusOK || got.Name != "Sad" || got.Lat == nil {
+		t.Fatalf("rename apiary: %d %s", rr.Code, rr.Body.String())
+	}
+	// explicit nulls remove the coordinates
+	rr = env.doJSON(http.MethodPatch, apPath, map[string]any{"lat": nil, "lon": nil}, cookies, nil)
+	if got := decodeAs[apiaryJSON](t, rr); rr.Code != http.StatusOK || got.Lat != nil || got.Lon != nil || got.Name != "Sad" {
+		t.Fatalf("clear coords: %d %s", rr.Code, rr.Body.String())
+	}
+	if got := decodeAs[[]apiaryJSON](t, env.doJSON(http.MethodGet, "/api/v1/apiaries", nil, cookies, nil)); len(got) != 1 || got[0].Lat != nil {
+		t.Fatalf("list apiaries = %+v", got)
+	}
+
+	// unassign and reassign via scale PATCH
+	rr = env.doJSON(http.MethodPatch, "/api/v1/scales/"+sc.ID, map[string]any{"apiary_id": nil}, cookies, nil)
+	if rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), `"apiary":null`) {
+		t.Fatalf("unassign: %d %s", rr.Code, rr.Body.String())
+	}
+	rr = env.doJSON(http.MethodPatch, "/api/v1/scales/"+sc.ID, map[string]any{"apiary_id": ap.ID}, cookies, nil)
+	if rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), `"name":"Sad"`) {
+		t.Fatalf("reassign: %d %s", rr.Code, rr.Body.String())
+	}
+	// a PATCH without apiary_id keeps it
+	env.doJSON(http.MethodPatch, "/api/v1/scales/"+sc.ID, map[string]any{"name": "Úl 2"}, cookies, nil)
+
+	// delete the apiary: the scale stays, unassigned
+	if rr = env.doJSON(http.MethodDelete, apPath, nil, cookies, nil); rr.Code != http.StatusOK {
+		t.Fatalf("delete apiary: %d %s", rr.Code, rr.Body.String())
+	}
+	list = decodeAs[[]scaleSummary](t, env.doJSON(http.MethodGet, "/api/v1/scales", nil, cookies, nil))
+	if len(list) != 1 || list[0].Apiary != nil || list[0].Name != "Úl 2" {
+		t.Fatalf("after apiary delete: %+v", list)
+	}
+	if rr = env.doJSON(http.MethodDelete, apPath, nil, cookies, nil); rr.Code != http.StatusNotFound {
+		t.Fatalf("second delete: %d, want 404", rr.Code)
+	}
+}
+
+type createdScaleResp struct{ ID, Token string }
+
+func TestApiaryValidation(t *testing.T) {
+	env := newTestEnv(t)
+	cookies := env.registerAndLogin("validace@example.cz", "heslo-validace-1")
+
+	bad := []map[string]any{
+		{"name": "   "},
+		{"name": strings.Repeat("ř", 81)},
+		{"name": "A", "lat": 91.0, "lon": 10.0},
+		{"name": "A", "lat": 10.0, "lon": -180.5},
+		{"name": "A", "lat": 10.0},
+		{"name": "A", "lat": nil, "lon": 10.0},
+		{"name": "A", "lat": "49", "lon": 16},
+	}
+	for _, b := range bad {
+		if rr := env.doJSON(http.MethodPost, "/api/v1/apiaries", b, cookies, nil); rr.Code != http.StatusBadRequest {
+			t.Errorf("create %v: %d, want 400 (%s)", b, rr.Code, rr.Body.String())
+		}
+	}
+	if rr := env.doJSON(http.MethodPost, "/api/v1/apiaries", map[string]any{"name": strings.Repeat("ř", 80), "lat": -90, "lon": 180}, cookies, nil); rr.Code != http.StatusCreated {
+		t.Fatalf("boundary values: %d %s", rr.Code, rr.Body.String())
+	}
+	ap := decodeAs[[]apiaryJSON](t, env.doJSON(http.MethodGet, "/api/v1/apiaries", nil, cookies, nil))[0]
+	apPath := "/api/v1/apiaries/" + strconv.FormatInt(ap.ID, 10)
+	for _, b := range []map[string]any{{"lat": 10.0}, {"lat": 100.0, "lon": 1.0}, {"name": ""}} {
+		if rr := env.doJSON(http.MethodPatch, apPath, b, cookies, nil); rr.Code != http.StatusBadRequest {
+			t.Errorf("patch %v: %d, want 400", b, rr.Code)
+		}
+	}
+	if rr := env.doJSON(http.MethodPatch, "/api/v1/apiaries/abc", map[string]any{"name": "X"}, cookies, nil); rr.Code != http.StatusNotFound {
+		t.Errorf("patch non-numeric id: %d, want 404", rr.Code)
+	}
+	if rr := env.doJSON(http.MethodPost, "/api/v1/scales", map[string]any{"name": "X", "apiary_id": 999999}, cookies, nil); rr.Code != http.StatusNotFound {
+		t.Errorf("create scale with unknown apiary: %d, want 404", rr.Code)
+	}
+
+	for i := 1; i < maxApiariesPerUser; i++ {
+		if rr := env.doJSON(http.MethodPost, "/api/v1/apiaries", map[string]any{"name": "S" + strconv.Itoa(i)}, cookies, nil); rr.Code != http.StatusCreated {
+			t.Fatalf("create apiary %d: %d", i, rr.Code)
+		}
+	}
+	if rr := env.doJSON(http.MethodPost, "/api/v1/apiaries", map[string]any{"name": "Navíc"}, cookies, nil); rr.Code != http.StatusForbidden {
+		t.Fatalf("over the cap: %d, want 403", rr.Code)
+	}
+}
+
+func TestApiaryCrossUserIsolation(t *testing.T) {
+	env := newTestEnv(t)
+	cookiesA := env.registerAndLogin("vcelara@example.cz", "heslo-vcelare-a1")
+	cookiesB := env.registerAndLogin("vcelarb@example.cz", "heslo-vcelare-b1")
+
+	apA := decodeAs[apiaryJSON](t, env.doJSON(http.MethodPost, "/api/v1/apiaries", map[string]any{"name": "Tajné místo", "lat": 50.1, "lon": 14.4}, cookiesA, nil))
+	pathA := "/api/v1/apiaries/" + strconv.FormatInt(apA.ID, 10)
+
+	if got := decodeAs[[]apiaryJSON](t, env.doJSON(http.MethodGet, "/api/v1/apiaries", nil, cookiesB, nil)); len(got) != 0 {
+		t.Fatalf("B sees A's apiaries: %+v", got)
+	}
+	if rr := env.doJSON(http.MethodPatch, pathA, map[string]any{"name": "Hack", "lat": nil, "lon": nil}, cookiesB, nil); rr.Code != http.StatusNotFound {
+		t.Errorf("B patch A's apiary: %d, want 404", rr.Code)
+	}
+	if rr := env.doJSON(http.MethodDelete, pathA, nil, cookiesB, nil); rr.Code != http.StatusNotFound {
+		t.Errorf("B delete A's apiary: %d, want 404", rr.Code)
+	}
+	if rr := env.doJSON(http.MethodPost, "/api/v1/scales", map[string]any{"name": "B1", "apiary_id": apA.ID}, cookiesB, nil); rr.Code != http.StatusNotFound {
+		t.Errorf("B create scale in A's apiary: %d, want 404", rr.Code)
+	}
+	scB := decodeAs[createdScaleResp](t, env.doJSON(http.MethodPost, "/api/v1/scales", map[string]any{"name": "B2"}, cookiesB, nil))
+	if rr := env.doJSON(http.MethodPatch, "/api/v1/scales/"+scB.ID, map[string]any{"apiary_id": apA.ID}, cookiesB, nil); rr.Code != http.StatusNotFound {
+		t.Errorf("B attach A's apiary: %d, want 404", rr.Code)
+	}
+	if rr := env.doJSON(http.MethodGet, "/api/v1/scales", nil, cookiesB, nil); strings.Contains(rr.Body.String(), "Tajné") || strings.Contains(rr.Body.String(), "50.1") {
+		t.Errorf("B's scale list leaks A's apiary: %s", rr.Body.String())
+	}
+
+	got := decodeAs[[]apiaryJSON](t, env.doJSON(http.MethodGet, "/api/v1/apiaries", nil, cookiesA, nil))
+	if len(got) != 1 || got[0].Name != "Tajné místo" || got[0].Lat == nil {
+		t.Fatalf("A's apiary changed: %+v", got)
+	}
+}
+
+func TestPublicShareHidesApiaryCoordinates(t *testing.T) {
+	env := newTestEnv(t)
+	cookies := env.registerAndLogin("verejne@example.cz", "heslo-verejne-12")
+	ap := decodeAs[apiaryJSON](t, env.doJSON(http.MethodPost, "/api/v1/apiaries", map[string]any{"name": "Louka", "lat": 49.987654, "lon": 15.123456}, cookies, nil))
+	sc := decodeAs[createdScaleResp](t, env.doJSON(http.MethodPost, "/api/v1/scales", map[string]any{"name": "Sdílený", "apiary_id": ap.ID}, cookies, nil))
+	rr := env.doJSON(http.MethodPatch, "/api/v1/scales/"+sc.ID, map[string]any{"shared": true}, cookies, nil)
+	share := decodeAs[struct {
+		ShareID string `json:"share_id"`
+	}](t, rr).ShareID
+
+	for _, p := range []string{"/api/v1/public/" + share, "/api/v1/public/" + share + "/series"} {
+		rr = env.doJSON(http.MethodGet, p, nil, nil, nil)
+		body := rr.Body.String()
+		if rr.Code != http.StatusOK {
+			t.Fatalf("%s: %d %s", p, rr.Code, body)
+		}
+		for _, leak := range []string{"lat", "lon", "apiary", "49.98", "15.12"} {
+			if strings.Contains(body, leak) {
+				t.Errorf("%s leaks %q: %s", p, leak, body)
+			}
+		}
+	}
+	pub := decodeAs[map[string]any](t, env.doJSON(http.MethodGet, "/api/v1/public/"+share, nil, nil, nil))
+	if pub["location"] != "Louka" {
+		t.Errorf("public location = %v, want the apiary name", pub["location"])
+	}
+}
+
+func TestMigrateLocationToApiaries(t *testing.T) {
+	dbPath := filepath.Join(t.TempDir(), "old.db")
+	old, err := sql.Open("sqlite", "file:"+dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// the schema before apiaries existed
+	for _, q := range []string{
+		`CREATE TABLE users(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL UNIQUE COLLATE NOCASE, pw_hash TEXT NOT NULL, verified_at INTEGER, created_at INTEGER NOT NULL)`,
+		`CREATE TABLE scales(id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, name TEXT NOT NULL,
+			location TEXT NOT NULL DEFAULT '', token_hash TEXT NOT NULL UNIQUE, share_id TEXT UNIQUE, created_at INTEGER NOT NULL,
+			last_seen INTEGER, fw TEXT, mac TEXT, rssi INTEGER, fails INTEGER)`,
+		`INSERT INTO users(id, email, pw_hash, created_at) VALUES (1, 'a@x.cz', 'h', 1), (2, 'b@x.cz', 'h', 1)`,
+		`INSERT INTO scales(id, user_id, name, location, token_hash, created_at) VALUES
+			('s1', 1, 'Úl 1', 'Zahrada', 't1', 1), ('s2', 1, 'Úl 2', ' Zahrada ', 't2', 2),
+			('s3', 1, 'Úl 3', 'Les', 't3', 3), ('s4', 1, 'Úl 4', '', 't4', 4), ('s5', 2, 'Úl 5', 'Zahrada', 't5', 5)`,
+	} {
+		if _, err := old.Exec(q); err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+	}
+	_ = old.Close()
+
+	check := func() {
+		db, err := openDB(dbPath)
+		if err != nil {
+			t.Fatalf("openDB: %v", err)
+		}
+		defer db.Close()
+		var n int
+		_ = db.QueryRow(`SELECT COUNT(*) FROM apiaries`).Scan(&n)
+		if n != 3 {
+			t.Fatalf("apiaries = %d, want 3 (Zahrada+Les for user 1, Zahrada for user 2)", n)
+		}
+		rows, _ := db.Query(`SELECT s.id, s.location, COALESCE(a.name, ''), COALESCE(a.user_id, 0) FROM scales s LEFT JOIN apiaries a ON a.id = s.apiary_id ORDER BY s.id`)
+		defer rows.Close()
+		want := map[string][2]string{"s1": {"Zahrada", "1"}, "s2": {"Zahrada", "1"}, "s3": {"Les", "1"}, "s4": {"", "0"}, "s5": {"Zahrada", "2"}}
+		for rows.Next() {
+			var id, loc, name string
+			var uid int
+			_ = rows.Scan(&id, &loc, &name, &uid)
+			if w := want[id]; w[0] != name || w[1] != strconv.Itoa(uid) {
+				t.Errorf("scale %s: apiary %q of user %d, want %v", id, name, uid, w)
+			}
+			if id == "s1" && loc != "Zahrada" {
+				t.Errorf("old location column lost: %q", loc)
+			}
+		}
+		var same int
+		_ = db.QueryRow(`SELECT COUNT(DISTINCT apiary_id) FROM scales WHERE id IN ('s1','s2')`).Scan(&same)
+		if same != 1 {
+			t.Errorf("s1 and s2 should share one apiary")
+		}
+	}
+	check()
+	check() // second start must not migrate again
 }

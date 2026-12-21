@@ -60,6 +60,16 @@ CREATE TABLE IF NOT EXISTS readings(
 	PRIMARY KEY(scale_id, ts)
 ) WITHOUT ROWID;
 
+CREATE TABLE IF NOT EXISTS apiaries(
+	id INTEGER PRIMARY KEY AUTOINCREMENT,
+	user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+	name TEXT NOT NULL,
+	lat REAL,
+	lon REAL,
+	created_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_apiaries_user_id ON apiaries(user_id);
 CREATE INDEX IF NOT EXISTS idx_scales_user_id ON scales(user_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
@@ -104,8 +114,45 @@ func openDB(dbPath string) (*sql.DB, error) {
 		_ = db.Close()
 		return nil, fmt.Errorf("init schema: %w", err)
 	}
+	if err := migrateApiaries(db); err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("migrate apiaries: %w", err)
+	}
 
 	return db, nil
+}
+
+// migrateApiaries adds scales.apiary_id once and turns each user's distinct free-text
+// location into an apiary. The old location column stays so an older build still runs.
+func migrateApiaries(db *sql.DB) error {
+	var has int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM pragma_table_info('scales') WHERE name = 'apiary_id'`).Scan(&has); err != nil {
+		return err
+	}
+	if has == 0 {
+		tx, err := db.Begin()
+		if err != nil {
+			return err
+		}
+		defer func() { _ = tx.Rollback() }()
+		for _, q := range []string{
+			`ALTER TABLE scales ADD COLUMN apiary_id INTEGER REFERENCES apiaries(id) ON DELETE SET NULL`,
+			`INSERT INTO apiaries(user_id, name, created_at)
+			 SELECT user_id, trim(location), MIN(created_at) FROM scales
+			 WHERE trim(location) <> '' GROUP BY user_id, trim(location) ORDER BY MIN(created_at)`,
+			`UPDATE scales SET apiary_id = (SELECT MIN(a.id) FROM apiaries a WHERE a.user_id = scales.user_id AND a.name = trim(scales.location))
+			 WHERE trim(location) <> ''`,
+		} {
+			if _, err := tx.Exec(q); err != nil {
+				return err
+			}
+		}
+		if err := tx.Commit(); err != nil {
+			return err
+		}
+	}
+	_, err := db.Exec(`CREATE INDEX IF NOT EXISTS idx_scales_apiary_id ON scales(apiary_id)`)
+	return err
 }
 
 func cleanupExpiredTokensAndSessions(ctx context.Context, db *sql.DB, nowUnix int64) error {
