@@ -5,30 +5,41 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nastavení úlové váhy</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 7v14l-12 7-12-7V9z' fill='%23f7c948'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/site-chrome.css">
 <link rel="stylesheet" href="style.css">
-<style>
-.live{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.5rem}
-.live div{background:var(--wax-soft);padding:.5rem .8rem}
-.live b{display:block;font-size:1.5rem;font-variant-numeric:tabular-nums}
-.live span{font-size:.9rem;color:var(--muted)}
-#log{background:var(--ink);color:var(--wax-soft);border-radius:4px;padding:.7rem;height:14rem;overflow:auto;word-break:normal;scrollbar-color:var(--line-strong) var(--ink)}
-.status{font-weight:700}
-.status.off{color:var(--muted)}
-fieldset{border:0;padding:0;margin:0;display:contents}
-</style>
 </head>
 <body>
-<header class="bar">
-  <a class="bar-name" href="/">Úloskop</a>
-  <nav><a href="/navod/">Návod</a><a href="/app">Moje váhy</a></nav>
+<a class="skip" href="#obsah">Přejít na obsah</a>
+<header class="site-head">
+  <div class="shell site-head-in">
+    <a class="wordmark" href="/">Úloskop</a>
+    <nav class="site-nav" aria-label="Hlavní navigace">
+      <a href="/#funkce">Jak to funguje</a>
+      <a href="/navod/">Návod</a>
+      <a href="/flash/" aria-current="page">Nastavení váhy</a>
+      <a href="/#ukazka">Ukázka</a>
+      <a href="/#otazky">Časté otázky</a>
+    </nav>
+    <div class="site-actions">
+      <a class="button" href="/prihlaseni">Přihlásit se</a>
+      <details class="site-menu">
+        <summary>Nabídka</summary>
+        <nav aria-label="Hlavní navigace">
+          <a href="/#funkce">Jak to funguje</a>
+          <a href="/navod/">Návod</a>
+          <a href="/flash/" aria-current="page">Nastavení váhy</a>
+          <a href="/#ukazka">Ukázka</a>
+          <a href="/#otazky">Časté otázky</a>
+        </nav>
+      </details>
+    </div>
+  </div>
 </header>
-<main class="wrap" style="--w:50rem">
-  <div class="card">
+<main class="shell page" id="obsah" tabindex="-1">
     <div class="head">
       <h1>Nastavení úlové váhy</h1>
       <p class="sub">Firmware nahrajete a váhu nastavíte přímo z prohlížeče. Potřebujete Chrome nebo Edge na počítači a kabel USB-C, který umí přenášet data.</p>
     </div>
-    <div class="body">
 
   <div class="err" id="nosupport" hidden>Tento prohlížeč neumí Web Serial. Otevřete stránku v Chrome nebo Edge na počítači (ne v telefonu).</div>
 
@@ -128,10 +139,22 @@ fieldset{border:0;padding:0;margin:0;display:contents}
         <button class="btn" id="send" type="button" disabled>Odeslat</button>
       </div>
     </section>
-    </div>
-  </div>
+    <p class="note">Instalátor používá <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>.</p>
 </main>
-<footer class="foot"><p>Zdrojový kód je na GitHubu pod licencí MIT. Instalátor používá <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>.</p></footer>
+<footer class="site-foot">
+  <div class="shell site-foot-in">
+    <div>
+      <a class="wordmark" href="/">Úloskop</a>
+      <p>Otevřený projekt pod licencí MIT.</p>
+    </div>
+    <nav aria-label="Zápatí">
+      <a href="https://github.com/uloskop/uloskop" target="_blank" rel="noopener">Zdrojový kód</a>
+      <a href="/navod/">Návod</a>
+      <a href="/flash/">Nastavení váhy</a>
+      <a href="/soukromi">Ochrana údajů</a>
+    </nav>
+  </div>
+</footer>
 <script type="module" src="vendor/esp-web-tools/install-button.js"></script>
 <script src="flash.js?v=12"></script>
 </body>

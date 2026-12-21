@@ -4,52 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sestavení úlové váhy</title>
+<link rel="stylesheet" href="/site-chrome.css">
 <style>
-@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url("/fonts/atkinson-hyperlegible-latin-ext-400-normal.woff2") format("woff2");unicode-range:U+0100-02AF,U+1E00-1EFF,U+20A0-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url("/fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url("/fonts/atkinson-hyperlegible-latin-ext-700-normal.woff2") format("woff2");unicode-range:U+0100-02AF,U+1E00-1EFF,U+20A0-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url("/fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url("/fonts/ibm-plex-mono-latin-ext-400-normal.woff2") format("woff2");unicode-range:U+0100-02AF,U+1E00-1EFF}
-@font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url("/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
-@font-face{font-family:"IBM Plex Mono";font-weight:600;font-display:swap;src:url("/fonts/ibm-plex-mono-latin-ext-600-normal.woff2") format("woff2");unicode-range:U+0100-02AF,U+1E00-1EFF}
-@font-face{font-family:"IBM Plex Mono";font-weight:600;font-display:swap;src:url("/fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+2212}
-.sitebar{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;align-items:center;padding:.7rem 1.2rem;border-bottom:2px solid var(--line);font-weight:700}
-.sitebar a{color:inherit}
-.sitebar .sp{flex:1}
-@media print{.sitebar{display:none}}
-/* Layout: technical-manual sheets, same identity as the wiring scheme; print-first (A4), readable on screen */
+/* Layout: technical-manual sheets, print-first (A4); on screen it wears the site look from /site-chrome.css */
 :root{
-  --bg:#f6f4ee; --panel:#fffdf8; --fg:#1f2429; --muted:#5f6670; --line:#d6d0c1; --line-strong:#9b9384;
-  --accent:#a8680f; --accent-soft:#f4e7cb; --warn:#a33a1f; --warn-soft:#f8e3da; --ok:#2f7a45; --code-bg:#efece3;
-  --block:#fffdf8; --block-stroke:#4a4f55; --gland:#cfc8b7; --terminal:#7a8a5a; --casing:#878d95;
+  --bg:#f7f6ed; --panel:#fffefa; --fg:#182f26; --muted:#526357; --line:#d7ddce; --line-strong:#9b9384;
+  --accent:#174535; --accent-soft:#ffedc1; --warn:#a52e20; --warn-soft:#fff0ec; --ok:#2f7a45; --code-bg:#eff1e8;
+  --block:#fffefa; --block-stroke:#4a4f55; --gland:#cfc8b7; --terminal:#7a8a5a; --casing:#878d95;
   --w-red:#d23a2c; --w-black:#202224; --w-white:#fbfbfb; --w-green:#2f9a4c; --w-blue:#2d6bd6; --w-yellow:#e6b412;
   --sky:#e7eef3; --soil:#b9a88a; --wood:#d9b27a; --wood-dark:#a7824e;
-  --font-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --font-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --font-body:var(--s-sans);
+  --font-mono:var(--s-mono);
+  color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#14171b; --panel:#1b1f24; --fg:#e8e5dd; --muted:#9ca3ad; --line:#323840; --line-strong:#59616b;
-  --accent:#e3a940; --accent-soft:#3a2f19; --warn:#f08a6c; --warn-soft:#3b211a; --ok:#7cc492; --code-bg:#1f242a;
-  --block:#1d2228; --block-stroke:#a7adb5; --gland:#4a4f57; --terminal:#9fb07c; --casing:#a3a9b1;
-  --sky:#1c2630; --soil:#5a5040; --wood:#8a6a3e; --wood-dark:#6b5230; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#14171b; --panel:#1b1f24; --fg:#e8e5dd; --muted:#9ca3ad; --line:#323840; --line-strong:#59616b;
-  --accent:#e3a940; --accent-soft:#3a2f19; --warn:#f08a6c; --warn-soft:#3b211a; --ok:#7cc492; --code-bg:#1f242a;
-  --block:#1d2228; --block-stroke:#a7adb5; --gland:#4a4f57; --terminal:#9fb07c; --casing:#a3a9b1;
-  --sky:#1c2630; --soil:#5a5040; --wood:#8a6a3e; --wood-dark:#6b5230; color-scheme:dark}
 
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--font-body)}
-.wrap{max-width:1000px;margin:0 auto;padding-inline:20px;padding-block:28px 64px}
-header.cover{border-bottom:2px solid var(--fg);padding-bottom:18px;margin-bottom:22px;display:grid;gap:8px}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 var(--font-body);-webkit-font-smoothing:antialiased}
+.wrap{width:min(90%,76rem);margin:0 auto;padding-block:clamp(2rem,5vw,3.5rem) 4rem}
+.wrap>*{max-width:62.5rem}
+h1,h2,h3{letter-spacing:-.032em}
+header.cover{border-bottom:2px solid var(--fg);padding-bottom:22px;margin-bottom:24px;display:grid;gap:10px}
+.cover .actions{display:flex;flex-wrap:wrap;gap:.75rem;margin:8px 0 0}
 .kicker{font:600 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
-h1{font-size:34px;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.2rem,4vw,3.25rem);line-height:1.1;margin:0;text-wrap:balance}
 .sub{color:var(--muted);margin:0;max-width:75ch}
-.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin:6px 0 0;padding:0;list-style:none;font-size:14px}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin:6px 0 0;padding:0;list-style:none;font-size:15px}
 .facts b{font:600 11px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block}
-h2{font-size:22px;margin:40px 0 12px;display:flex;gap:12px;align-items:baseline;text-wrap:balance;border-bottom:1px solid var(--line);padding-bottom:6px}
-h2 .n{font:600 13px var(--font-mono);color:var(--accent)}
-h3{font-size:16px;margin:18px 0 6px}
+h2{font-size:clamp(1.5rem,2.6vw,1.9rem);line-height:1.15;margin:48px 0 14px;display:flex;gap:12px;align-items:baseline;text-wrap:balance;border-bottom:1px solid var(--line);padding-bottom:6px}
+h2 .n{font:600 14px var(--font-mono);letter-spacing:0;color:var(--accent)}
+h3{font-size:19px;margin:20px 0 6px}
 p,li{max-width:80ch}
 p{margin:6px 0}
 ul,ol{padding-left:20px;margin:6px 0}
@@ -57,15 +40,15 @@ li{margin:3px 0}
 code,.mono{font-family:var(--font-mono);font-size:.9em}
 .num{font-variant-numeric:tabular-nums}
 
-.note{border-left:4px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 6px 6px 0;margin:12px 0}
-.note.info{border-left-color:var(--accent);background:var(--accent-soft)}
+.note{border-left:4px solid var(--warn);background:var(--warn-soft);padding:12px 16px;border-radius:0 var(--s-radius) var(--s-radius) 0;margin:14px 0}
+.note.info{border-left-color:#c27216;background:var(--accent-soft)}
 .note p{margin:0}
 .note p+p{margin-top:4px}
 
-.diagram{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow-x:auto;padding:8px;margin:10px 0}
+.diagram{background:var(--panel);border:1px solid var(--line);border-radius:1.15rem;overflow-x:auto;padding:8px;margin:10px 0}
 .diagram svg{display:block;width:100%;height:auto}
 .diagram.wide svg{min-width:900px}
-.cap{font-size:13px;color:var(--muted);margin:4px 0 0}
+.cap{font-size:15px;color:var(--muted);margin:4px 0 0}
 
 svg text{fill:var(--fg);font-family:var(--font-mono);font-size:12px}
 svg .tb{font:600 14px var(--font-body)}
@@ -92,14 +75,14 @@ svg .cable{fill:none;stroke:var(--w-black);stroke-width:3;stroke-linecap:round}
 svg .hole{fill:var(--bg);stroke:var(--block-stroke);stroke-width:1.5}
 svg .cross{stroke:var(--muted);stroke-width:.8}
 
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
 .legend li{display:flex;align-items:center;gap:6px;margin:0}
 .sw{width:22px;height:6px;border-radius:3px;border:1.5px solid var(--casing);display:inline-block}
 
-.tbl{overflow-x:auto;margin:8px 0 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font:600 11.5px var(--font-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--code-bg)}
+.tbl{overflow-x:auto;margin:8px 0 6px;border:1px solid var(--line);border-radius:1.15rem;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--font-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--code-bg)}
 tr:last-child td{border-bottom:0}
 td.c{text-align:center;white-space:nowrap}
 td .dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--casing);margin-right:6px;vertical-align:-1px}
@@ -111,20 +94,22 @@ td .dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5
 .step{display:grid;grid-template-columns:52px 1fr;gap:4px 14px;padding:14px 0;border-bottom:1px dashed var(--line)}
 .step:last-child{border-bottom:0}
 .step>.badge{grid-row:span 3;width:44px;height:44px;border-radius:50%;border:2px solid var(--accent);color:var(--accent);display:grid;place-items:center;font:600 18px var(--font-mono)}
+@media screen{.step>.badge{background:var(--s-honey);border-color:var(--s-honey);color:var(--s-honey-ink)}}
 .step>*{min-width:0}
 .step>*:not(.badge){grid-column:2}
 .step>.badge{grid-column:1;grid-row:1 / span 2;align-self:start}
-.step h3{margin:0;font-size:17px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
-.step h3 .t{font:500 12px var(--font-mono);color:var(--muted)}
-.step .done{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center;margin-top:6px}
+.step h3{margin:0;font-size:20px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.step h3 .t{font:500 13px var(--font-mono);letter-spacing:0;color:var(--muted)}
+.step .done{font-size:15px;color:var(--muted);display:flex;gap:8px;align-items:center;margin-top:6px}
 .step ol,.step ul{margin:4px 0}
 
 .record td{height:30px}
-footer{margin-top:40px;border-top:1px solid var(--line);padding-top:12px;font-size:13px;color:var(--muted)}
-a{color:var(--accent)}
+.wrap>footer{margin-top:48px;border-top:1px solid var(--line);padding-top:14px;font-size:15px;color:var(--muted)}
+a{color:var(--accent);text-underline-offset:.22em}
+a:hover{text-decoration-thickness:2px}
 
 /* ---------- black & white variant (class "bw" on <html>): wires told apart by pattern, not colour ---------- */
-html.bw:root,html.bw:root[data-theme="dark"]{
+html.bw:root{
   --bg:#fff; --panel:#fff; --fg:#000; --muted:#3d3d3d; --line:#b5b5b5; --line-strong:#8c8c8c;
   --accent:#000; --accent-soft:#ececec; --warn:#000; --warn-soft:#ececec; --ok:#000; --code-bg:#ececec;
   --block:#fff; --block-stroke:#1e1e1e; --gland:#cfcfcf; --terminal:#9a9a9a; --casing:#8c8c8c;
@@ -148,13 +133,16 @@ html.bw .bw-only{display:inline}
 @page{size:A4;margin:13mm 13mm 15mm 13mm}
 @page wide{size:A4 landscape;margin:10mm 12mm 13mm 12mm}
 @media print{
-  :root,:root[data-theme="dark"]{
-    --bg:#ffffff; --panel:#ffffff; --fg:#1b1f23; --muted:#555c64; --line:#cfc8b8; --line-strong:#9b9384;
-    --accent:#9a5e0b; --accent-soft:#f6ecd6; --warn:#a33a1f; --warn-soft:#f9e6de; --ok:#2f7a45; --code-bg:#f1eee6;
+  :root{
+    --bg:#ffffff; --panel:#ffffff; --fg:#182f26; --muted:#526357; --line:#cfc8b8; --line-strong:#9b9384;
+    --accent:#174535; --accent-soft:#f6ecd6; --warn:#a33a1f; --warn-soft:#f9e6de; --ok:#2f7a45; --code-bg:#f1eee6;
     --block:#ffffff; --block-stroke:#4a4f55; --gland:#cfc8b7; --terminal:#7a8a5a; --casing:#878d95;
     --sky:#eef3f6; --soil:#c9bb9f; --wood:#e2bf8b; --wood-dark:#a7824e; color-scheme:light}
   body{font-size:10pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .wrap{max-width:none;padding:0}
+  .wrap{width:auto;padding:0}
+  .wrap>*{max-width:none}
+  h1,h2,h3{letter-spacing:normal}
+  .diagram,.tbl{border-radius:8px}
   h1{font-size:26pt}
   h2{font-size:15pt;margin:18px 0 8px}
   h3{font-size:11.5pt}
@@ -173,14 +161,44 @@ html.bw .bw-only{display:inline}
   .note,.tbl,.grid2>div{break-inside:avoid}
   tr{break-inside:avoid}
   h2,h3{break-after:avoid}
-  footer{margin-top:16px}
+  .wrap>footer{margin-top:16px;font-size:13px}
+  .cap,.step .done{font-size:13px}
+  .legend{font-size:12.5px}
+  .facts{font-size:14px}
+  h2 .n{font-size:13px}
+  .step h3 .t{font-size:12px}
   a{color:inherit;text-decoration:none}
 }
 </style>
 </head>
 <body>
-<nav class="sitebar" aria-label="Web projektu"><a href="/">← Úloskop</a><span class="sp"></span><a href="navod-sestaveni-ulove-vahy.pdf" download>Stáhnout PDF</a><a href="/flash/">Nastavení váhy</a></nav>
-<div class="wrap">
+<a class="skip" href="#obsah">Přejít na obsah</a>
+<header class="site-head">
+  <div class="shell site-head-in">
+    <a class="wordmark" href="/">Úloskop</a>
+    <nav class="site-nav" aria-label="Hlavní navigace">
+      <a href="/#funkce">Jak to funguje</a>
+      <a href="/navod/" aria-current="page">Návod</a>
+      <a href="/flash/">Nastavení váhy</a>
+      <a href="/#ukazka">Ukázka</a>
+      <a href="/#otazky">Časté otázky</a>
+    </nav>
+    <div class="site-actions">
+      <a class="button" href="/prihlaseni">Přihlásit se</a>
+      <details class="site-menu">
+        <summary>Nabídka</summary>
+        <nav aria-label="Hlavní navigace">
+          <a href="/#funkce">Jak to funguje</a>
+          <a href="/navod/" aria-current="page">Návod</a>
+          <a href="/flash/">Nastavení váhy</a>
+          <a href="/#ukazka">Ukázka</a>
+          <a href="/#otazky">Časté otázky</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="obsah" tabindex="-1">
 
 <header class="cover">
   <div class="kicker">Úloskop · montážní návod · verze 12. 12. 2026<span class="bw-only"> · černobílá verze</span></div>
@@ -192,6 +210,7 @@ html.bw .bw-only{display:inline}
     <li><b>Potřebné znalosti</b>multimetr, nahrání firmwaru přes USB</li>
     <li><b>Schéma zapojení</b>na samostatné straně (kap. 05)</li>
   </ul>
+  <p class="actions screen-only"><a class="button honey" href="navod-sestaveni-ulove-vahy.pdf" download>Stáhnout PDF</a></p>
 </header>
 
 <div class="note"><p><strong>Tři pravidla, která chrání desku:</strong> 1) Před prvním zasunutím baterie i panelu změřte polaritu multimetrem proti potisku „+“ na desce. U levných kabelů JST není červený vodič vždy plus. 2) Převodník Load Cell 2 Click nikdy nepřipojujte na 5 V (pin 10 mikroBUS). 3) Akumulátor nezkratujte a nepropichujte. Na stole s ním pracujte až jako s posledním dílem.</p></div>
@@ -775,7 +794,22 @@ html.bw .bw-only{display:inline}
 <footer>
 Podklady: dokumentace LaskaKit Meteo Mini, MIKROE Load Cell 2 Click, knihovna SparkFun NAU7802 a zkušenosti komunity HoneyPi.
 </footer>
-</div>
+</main>
+
+<footer class="site-foot">
+  <div class="shell site-foot-in">
+    <div>
+      <a class="wordmark" href="/">Úloskop</a>
+      <p>Otevřený projekt pod licencí MIT.</p>
+    </div>
+    <nav aria-label="Zápatí">
+      <a href="https://github.com/uloskop/uloskop" target="_blank" rel="noopener">Zdrojový kód</a>
+      <a href="/navod/">Návod</a>
+      <a href="/flash/">Nastavení váhy</a>
+      <a href="/soukromi">Ochrana údajů</a>
+    </nav>
+  </div>
+</footer>
 
 <script>
 document.querySelectorAll('#wires path, #wires2 path').forEach(function(p){
