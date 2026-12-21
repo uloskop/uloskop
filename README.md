@@ -28,6 +28,8 @@ PUBLIC_URL=https://vaha.example.cz RESEND_API_KEY=re_... docker compose up -d --
 |---|---|---|
 | `PUBLIC_URL` | povinná | adresa webu bez lomítka na konci |
 | `SITE_NAME` | `Úloskop` | název v e-mailech a na webu |
+| `OPERATOR_NAME`, `OPERATOR_EMAIL` | prázdné | kdo server provozuje; zobrazí se na stránce Ochrana údajů (povinné podle GDPR, nastavte před zveřejněním) |
+| `REPO_URL` | `https://github.com/uloskop/uloskop` | odkaz na zdrojový kód v patičce |
 | `RESEND_API_KEY` | prázdné | klíč služby [Resend](https://resend.com) pro ověřovací e-maily; bez něj se e-maily jen vypisují do logu |
 | `MAIL_FROM` | `Úloskop <uloskop@jan-kadlec.cz>` | odesílatel, doména musí být v Resendu ověřená |
 | `MAX_SCALES_PER_USER` | `10` | limit vah na účet |

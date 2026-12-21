@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const config = useRuntimeConfig()
 const siteName = computed(() => config.public.siteName)
+const operatorName = config.public.operatorName
+const operatorEmail = config.public.operatorEmail
 
 useHead(() => ({
   title: `Ochrana údajů – ${siteName.value}`,
@@ -17,8 +19,13 @@ useHead(() => ({
       <h2 class="text-2xl">
         Provozovatel služby
       </h2>
-      <p class="notice">
-        TODO(provozovatel): doplnit jméno / název provozovatele a kontaktní e-mail.
+      <p v-if="operatorName">
+        Službu provozuje {{ operatorName }}<template v-if="operatorEmail">, kontakt:
+          <a :href="`mailto:${operatorEmail}`" class="font-bold underline underline-offset-4">{{ operatorEmail }}</a></template>.
+      </p>
+      <!-- set OPERATOR_NAME / OPERATOR_EMAIL at build time (GDPR: the controller must be named) -->
+      <p v-else class="notice">
+        Provozovatel tohoto serveru zatím nevyplnil své jméno a kontakt.
       </p>
     </section>
 

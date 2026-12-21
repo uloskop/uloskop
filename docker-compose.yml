@@ -5,7 +5,9 @@ services:
       context: .
       args:
         NUXT_PUBLIC_SITE_NAME: ${SITE_NAME:-Úloskop}
-        NUXT_PUBLIC_REPO_URL: ${REPO_URL:-}
+        NUXT_PUBLIC_REPO_URL: ${REPO_URL:-https://github.com/uloskop/uloskop}
+        NUXT_PUBLIC_OPERATOR_NAME: ${OPERATOR_NAME:-}
+        NUXT_PUBLIC_OPERATOR_EMAIL: ${OPERATOR_EMAIL:-}
     restart: unless-stopped
     expose:
       - "8000"

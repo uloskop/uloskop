@@ -26,6 +26,8 @@ export default defineNuxtConfig({
     public: {
       siteName: 'Úloskop',
       repoUrl: 'https://github.com/uloskop/uloskop',
+      operatorName: '',
+      operatorEmail: '',
     },
   },
 

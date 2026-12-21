@@ -152,8 +152,7 @@ onMounted(async () => {
           rel="noopener"
           class="inline-flex min-h-11 items-center gap-1.5 font-bold text-primary underline-offset-2 hover:underline"
         >
-          <BeeMark class="size-6" />
-          <span>{{ siteName }}</span>
+          {{ siteName }}
         </a>
         <span class="tabular-nums">{{ days === 1 ? '24 h' : `${days} dní` }}</span>
       </div>
