@@ -53,6 +53,19 @@
   </section>
   <div class="err" id="gateerr" role="alert" hidden>Nepodařilo se ověřit přihlášení. Zkontrolujte připojení k internetu a načtěte stránku znovu.</div>
 
+  <section class="sec" id="selfhost">
+    <details class="adv">
+      <summary>Chci mít data na vlastním serveru</summary>
+      <p>Úloskop si můžete zdarma spustit celý u sebe, i s účty, grafy a touto stránkou. Potřebujete server s Dockerem a vlastní adresu s HTTPS.</p>
+      <ol>
+        <li>Spusťte server podle <a href="https://github.com/uloskop/uloskop#spuštění-na-vlastním-serveru" target="_blank" rel="noopener">návodu ve zdrojovém kódu</a>.</li>
+        <li>Založte si na něm účet.</li>
+        <li>Otevřete Nastavení váhy na svém serveru, třeba <b>https://vaha.example.cz/flash/</b>, a váhu nastavte tam. Adresa serveru se do ní uloží sama.</li>
+      </ol>
+      <p class="note">Stejně přesunete i váhu, která už posílá data sem. Kalibrace v ní zůstane, dosavadní měření se nepřenesou, stáhněte si je předtím jako CSV.</p>
+    </details>
+  </section>
+
   <div class="setup" id="setup" hidden>
 
       <section class="sec">

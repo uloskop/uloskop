@@ -78,7 +78,7 @@ const faqs = [
   {
     value: 'faq-4',
     q: 'Můžu si data posílat na vlastní server?',
-    a: 'Ano. Server je otevřený stejně jako firmware. Spustíte ho na vlastním počítači nebo serveru podle návodu ve zdrojovém kódu a adresu serveru si ve váze nastavíte sami. Náš server používat nemusíte.',
+    a: 'Ano. Server je otevřený stejně jako firmware. Spustíte ho na vlastním počítači nebo serveru podle návodu ve zdrojovém kódu a váhu pak nastavíte na jeho stránce Nastavení váhy. Náš server používat nemusíte.',
   },
   {
     value: 'faq-5',
