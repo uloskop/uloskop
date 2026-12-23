@@ -1,0 +1,25 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - run: go vet ./... && go test ./...
+        working-directory: backend
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t uloskop .
+      - name: Start the image and wait until it is healthy
+        run: |
+          docker run -d --name u -p 8000:8000 -e PUBLIC_URL=http://localhost:8000 uloskop
+          for i in $(seq 20); do curl -fsS localhost:8000/healthz && break; sleep 1; done
+          for p in /healthz / /soukromi/ /navod/ /flash/; do curl -fsS -o /dev/null "localhost:8000$p" || { docker logs u; exit 1; }; done
