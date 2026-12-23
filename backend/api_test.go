@@ -752,7 +752,7 @@ func TestStaticHeadersAndTraversal(t *testing.T) {
 	env := newTestEnv(t)
 
 	// / has frame-ancestors 'none' and Cache-Control: no-cache
-	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	req := httptest.NewRequest(http.MethodGet, "https://vahy.example.cz/", nil)
 	rr := httptest.NewRecorder()
 	env.handler.ServeHTTP(rr, req)
 	if rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), "home") {
@@ -769,7 +769,7 @@ func TestStaticHeadersAndTraversal(t *testing.T) {
 	}
 
 	// /embed/x serves SPA 200.html with frame-ancestors *
-	req = httptest.NewRequest(http.MethodGet, "/embed/x", nil)
+	req = httptest.NewRequest(http.MethodGet, "https://vahy.example.cz/embed/x", nil)
 	rr = httptest.NewRecorder()
 	env.handler.ServeHTTP(rr, req)
 	if rr.Code != http.StatusOK || !strings.Contains(rr.Body.String(), "spa") {
@@ -780,7 +780,7 @@ func TestStaticHeadersAndTraversal(t *testing.T) {
 	}
 
 	// /_nuxt/app.js gets immutable cache header
-	req = httptest.NewRequest(http.MethodGet, "/_nuxt/app.js", nil)
+	req = httptest.NewRequest(http.MethodGet, "https://vahy.example.cz/_nuxt/app.js", nil)
 	rr = httptest.NewRecorder()
 	env.handler.ServeHTTP(rr, req)
 	if rr.Code != http.StatusOK || rr.Header().Get("Cache-Control") != "public, max-age=31536000, immutable" {
@@ -789,7 +789,7 @@ func TestStaticHeadersAndTraversal(t *testing.T) {
 
 	// Path traversal attempts do not escape WEB_DIR
 	for _, p := range []string{"/../../etc/passwd", "/%2e%2e/%2e%2e/etc/passwd", "/embed/../../etc/passwd"} {
-		req = httptest.NewRequest(http.MethodGet, p, nil)
+		req = httptest.NewRequest(http.MethodGet, "https://vahy.example.cz"+p, nil)
 		rr = httptest.NewRecorder()
 		env.handler.ServeHTTP(rr, req)
 		if strings.Contains(rr.Body.String(), "root:") {
@@ -1074,7 +1074,7 @@ func TestGateAndEmbedHardening(t *testing.T) {
 	// only /embed/<one segment> may be framed
 	for p, want := range map[string]string{"/embed/abc": "frame-ancestors *", "/embed/a/b": "frame-ancestors 'none'", "/embed/": "frame-ancestors 'none'"} {
 		rr = httptest.NewRecorder()
-		env.handler.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, p, nil))
+		env.handler.ServeHTTP(rr, httptest.NewRequest(http.MethodGet, "https://vahy.example.cz"+p, nil))
 		if !strings.Contains(rr.Header().Get("Content-Security-Policy"), want) {
 			t.Fatalf("%s: CSP %q, want %s", p, rr.Header().Get("Content-Security-Policy"), want)
 		}
@@ -1087,7 +1087,7 @@ func TestGateAndEmbedHardening(t *testing.T) {
 		}
 	}
 	// two proxies in front: the address is the second entry from the right
-	r2 := httptest.NewRequest(http.MethodGet, "/", nil)
+	r2 := httptest.NewRequest(http.MethodGet, "https://vahy.example.cz/", nil)
 	r2.Header.Set("X-Forwarded-For", "9.9.9.9, 1.2.3.4, 10.0.0.2")
 	if got := clientIP(r2, 2); got != "1.2.3.4" {
 		t.Fatalf("clientIP with 2 proxies = %q", got)

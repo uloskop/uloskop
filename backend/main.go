@@ -98,7 +98,23 @@ func (a *App) routes() http.Handler {
 	// Static front end + SPA fallback.
 	mux.HandleFunc("/", a.handleStatic)
 
-	return a.withSecurityHeaders(a.withAPIMiddleware(mux))
+	return a.withSecurityHeaders(a.withCanonicalHost(a.withAPIMiddleware(mux)))
+}
+
+// withCanonicalHost sends pages opened at another address of this server (www, an old domain)
+// to PUBLIC_URL, the only one where login works. The API stays reachable everywhere, because
+// scales keep the address they were set up with.
+func (a *App) withCanonicalHost(next http.Handler) http.Handler {
+	_, host, _ := strings.Cut(a.cfg.PublicURL, "://")
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		page := (r.Method == http.MethodGet || r.Method == http.MethodHead) &&
+			r.URL.Path != "/healthz" && !strings.HasPrefix(r.URL.Path, "/api/")
+		if a.cfg.isHTTPS() && page && !strings.EqualFold(r.Host, host) {
+			http.Redirect(w, r, a.cfg.PublicURL+r.URL.RequestURI(), http.StatusFound)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 func (a *App) handleStatic(w http.ResponseWriter, r *http.Request) {
