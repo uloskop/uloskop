@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"os"
 	"os/signal"
 	"path"
@@ -110,7 +111,8 @@ func (a *App) handleStatic(w http.ResponseWriter, r *http.Request) {
 			_ = f.Close()
 			if !strings.HasSuffix(r.URL.Path, "/") {
 				// relative links inside /navod/ and /flash/ need the trailing slash
-				http.Redirect(w, r, cleanPath+"/", http.StatusMovedPermanently)
+				target := url.URL{Path: cleanPath + "/", RawQuery: r.URL.RawQuery}
+				http.Redirect(w, r, target.String(), http.StatusMovedPermanently)
 				return
 			}
 			indexPath := path.Join(cleanPath, "index.html")

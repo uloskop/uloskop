@@ -44,7 +44,7 @@ const steps = [
   {
     icon: Cpu,
     title: 'Nahrajte firmware',
-    text: 'Připojte váhu k počítači kabelem USB. V prohlížeči Chrome nebo Edge nahrajete firmware, nastavíte Wi-Fi a váhu zkalibrujete.',
+    text: 'Přihlaste se a připojte váhu k počítači kabelem USB. V prohlížeči Chrome nebo Edge nahrajete firmware, nastavíte Wi-Fi a váhu zkalibrujete. Do vašeho účtu se přidá sama.',
     linkLabel: 'Nastavení váhy',
     href: '/flash/',
     external: true,

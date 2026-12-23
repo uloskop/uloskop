@@ -11,7 +11,8 @@ p{text-wrap:pretty}
 
 main{flex:1}
 .page{padding-block:clamp(2rem,5vw,3.5rem) 4rem}
-.page>*{max-width:52rem}
+.setup{display:contents}
+:is(.page,.setup)>*{max-width:52rem}
 .head{display:grid;gap:.75rem}
 h1{font-size:clamp(2.2rem,4vw,3.25rem)}
 .sub{color:var(--s-muted);font-size:1.125rem;max-width:62ch}
@@ -42,6 +43,10 @@ input:disabled{background:#eff1e8;cursor:not-allowed}
 .form{display:grid;gap:1rem 1.2rem}
 .form.cols{grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));align-items:end}
 .form .wide{grid-column:1/-1}
+.adv summary{display:flex;align-items:center;min-height:2.75rem;color:var(--s-primary);font-weight:700;text-decoration:underline;text-underline-offset:.22em;cursor:pointer}
+.adv .form{margin-top:1rem}
+.sec a.button{color:var(--s-primary-fg)}
+.sec a.button.outline{color:var(--s-primary)}
 fieldset{display:contents;border:0;margin:0;padding:0}
 
 .err{padding:.8rem 1rem;border-left:4px solid;border-radius:var(--s-radius);background:#fff0ec;color:var(--s-danger);font-weight:700;font-size:1rem}
@@ -59,7 +64,8 @@ pre{margin:0;font:400 .85rem/1.5 var(--s-mono);white-space:pre-wrap;word-break:b
 /* wide screens: steps on the left, the console stays in view on the right */
 @media (min-width:72rem){
   .page{display:grid;grid-template-columns:minmax(0,1fr) 25rem;column-gap:1.5rem;align-content:start}
-  .page>*{grid-column:1;max-width:none}
-  .page>.console{grid-column:2;grid-row:2/span 9;position:sticky;top:1.5rem;align-self:start}
+  .page>*,.setup>*{grid-column:1;max-width:none}
+  .page>#gate{max-width:52rem}
+  .setup>.console{grid-column:2;grid-row:2/span 9;position:sticky;top:1.5rem;align-self:start}
   .console #log{height:clamp(14rem,calc(100vh - 16rem),34rem)}
 }

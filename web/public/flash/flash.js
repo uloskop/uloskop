@@ -22,14 +22,26 @@
   document.querySelector("esp-web-install-button").setAttribute("manifest", manifestUrl);
   fetch(manifestUrl).then((r) => r.json()).then((m) => { $("fwver").textContent = `verze firmwaru ${m.version}`; }).catch(() => {});
   if (!$("url").value) $("url").value = `${location.origin}/api/v1/ingest`;
+  // Setup needs an account: a new scale is saved into it. This is guidance, the API enforces ownership.
+  const myScales = new Set();
+  fetch("/api/v1/scales", { credentials: "same-origin" }).then(async (r) => {
+    const list = await r.json();
+    if (r.status === 401) { $("gate").hidden = false; return; }
+    if (!r.ok) throw new Error();
+    list.forEach((s) => myScales.add(s.id));
+    takeHandoff();
+    $("setup").hidden = false;
+  }).catch(() => { $("gateerr").hidden = false; });
+
   // ID and token handed over from the "Moje váhy" page; the fragment never reaches the server
-  const handoff = new URLSearchParams(location.hash.slice(1));
-  if (handoff.get("token")) {
-    $("scale_id").value = handoff.get("id") || "";
-    $("token").value = handoff.get("token");
-    // say so, in case the link came from someone else and would attach this device to their account
-    $("handoffnote").hidden = false;
+  function takeHandoff() {
+    const handoff = new URLSearchParams(location.hash.slice(1));
+    if (!handoff.get("token")) return;
     history.replaceState(null, "", location.pathname);  // keep the token out of history
+    // a link from someone else would attach this device to their account
+    if (!myScales.has(handoff.get("id"))) { $("handoffnote").hidden = false; return; }
+    $("scale_id").value = handoff.get("id");
+    $("token").value = handoff.get("token");
   }
   // Wi-Fi settings remembered in this browser only, so the next scale needs just ID and token
   const WIFI_KEYS = ["wifitype", "ssid", "pass", "eap_user", "eap_pass", "eap_ca"];
@@ -181,7 +193,14 @@
   function fillForm(c) {
     for (const k of ["url", "ssid", "eap_user"]) if (c[k]) $(k).value = c[k];
     if (c.ssid) $("wifitype").value = c.eap_user ? "eap" : "psk";
-    if (c.scale_id && !$("token").value) $("scale_id").value = c.scale_id;  // a new token comes with its own ID
+    if (c.scale_id && !$("token").value) {  // a new token comes with its own ID
+      const mine = myScales.has(c.scale_id);
+      $("scale_id").value = mine ? c.scale_id : "";
+      if (!mine) {
+        $("url").value = `${location.origin}/api/v1/ingest`;
+        log(`[Váha je nastavená jako ${c.scale_id}, ale ve vašem účtu není. Uložit do váhy ji do něj přidá jako novou.]`);
+      }
+    }
     $("tls").value = c.tls || "verify";
     if (c.interval) $("interval").value = c.interval;
     $("token").placeholder = c.token ? "uloženo – vyplňte jen pro změnu" : "prázdné = vytvořit nový";
@@ -212,12 +231,13 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name: "Nová váha", location: "" }),
     });
-    if (r.status === 401) throw new Error("pro automatické ID a token se nejdřív přihlaste (odkaz Moje váhy nahoře) a zkuste to znovu");
+    if (r.status === 401) throw new Error("přihlášení vypršelo. Přihlaste se v nové záložce a zkuste to znovu");
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(data.error || `server vrátil ${r.status}`);
+    myScales.add(data.id);
     $("scale_id").value = data.id;
     $("token").value = data.token;
-    log(`[Na serveru vytvořena nová váha ${data.id}, název změníte v Moje váhy.]`);
+    log(`[Ve vašem účtu je nová váha ${data.id}, název změníte v Moje váhy.]`);
   }
 
   $("save").addEventListener("click", () => run($("save"), async () => {

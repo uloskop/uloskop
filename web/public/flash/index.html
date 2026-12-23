@@ -43,6 +43,18 @@
 
   <div class="err" id="nosupport" hidden>Tento prohlížeč neumí Web Serial. Otevřete stránku v Chrome nebo Edge na počítači (ne v telefonu).</div>
 
+  <section class="sec" id="gate" hidden>
+    <h2>Nejdřív se přihlaste</h2>
+    <p>Váha se při nastavení sama uloží do vašeho účtu, takže její data hned uvidíte v Moje váhy. Účet je zdarma.</p>
+    <div class="row">
+      <a class="button" href="/prihlaseni?dal=/flash/">Přihlásit se</a>
+      <a class="button outline" href="/registrace">Založit účet</a>
+    </div>
+  </section>
+  <div class="err" id="gateerr" role="alert" hidden>Nepodařilo se ověřit přihlášení. Zkontrolujte připojení k internetu a načtěte stránku znovu.</div>
+
+  <div class="setup" id="setup" hidden>
+
       <section class="sec">
       <h2><span class="hexn">1</span>Nahrát firmware</h2>
       <p>Připojte Meteo Mini kabelem k počítači a klikněte na tlačítko. Prohlížeč se zeptá na sériový port, vyberte ten s ESP32-C3 (USB JTAG/serial). Při první instalaci zvolte smazání paměti, při aktualizaci ho nezaškrtávejte, jinak se smaže i nastavení a kalibrace.</p>
@@ -69,13 +81,10 @@
     </section>
 
     <section class="sec">
-      <h2><span class="hexn">3</span>Wi-Fi a server</h2>
-      <p>Pro novou váhu nechte ID a token prázdné: když jste <a href="/prihlaseni">přihlášení</a>, <b>Uložit do váhy</b> ji ve vašem účtu založí sama (název změníte později v Moje váhy). Token je tajné heslo, kterým se váha prokazuje serveru; nikam ho nepište veřejně.</p>
-      <p class="err" id="handoffnote" hidden>ID a token váhy jsou předvyplněné z odkazu, kterým jste tuto stránku otevřeli. Pokud jste na něj neklikli ve svém účtu na stránce Moje váhy, obě pole smažte: váha by jinak posílala data do cizího účtu.</p>
+      <h2><span class="hexn">3</span>Wi-Fi a uložení do účtu</h2>
+      <p>Vyplňte Wi-Fi a klikněte na <b>Uložit do váhy</b>. Nová váha se tím sama přidá do vašeho účtu, název jí dáte v <a href="/app">Moje váhy</a>.</p>
+      <p class="err" id="handoffnote" hidden>Odkaz, kterým jste stránku otevřeli, patří k váze z jiného účtu, proto jsme ho nepoužili. Váha se uloží do vašeho účtu.</p>
       <form class="form cols" id="cfg" autocomplete="off">
-        <label>ID váhy<input id="scale_id" placeholder="prázdné = vytvořit novou" autocomplete="off"></label>
-        <label>Token<input id="token" type="password" placeholder="prázdné = vytvořit nový" autocomplete="new-password"></label>
-        <label class="wide">Adresa serveru<input id="url" placeholder="https://…/api/v1/ingest"></label>
         <label>Typ Wi-Fi
           <select id="wifitype">
             <option value="psk">s heslem (domácí, WPA2)</option>
@@ -87,10 +96,19 @@
         <label data-eap hidden>Uživatel<input id="eap_user"></label>
         <label data-eap hidden>Heslo<input id="eap_pass" type="password" autocomplete="new-password"></label>
         <label data-eap hidden class="wide">CA certifikát serveru RADIUS (PEM). Bez něj váha neověří, že se hlásí do pravé sítě, a heslo může získat falešný přístupový bod.<textarea id="eap_ca" placeholder="-----BEGIN CERTIFICATE-----"></textarea></label>
+        <details class="wide adv">
+        <summary>Pokročilé nastavení</summary>
+        <p class="note">Běžně tu není potřeba nic měnit. Token je tajné heslo, kterým se váha prokazuje serveru; nikam ho nepište veřejně.</p>
+        <div class="form cols">
+        <label>ID váhy<input id="scale_id" placeholder="prázdné = vytvořit novou" autocomplete="off"></label>
+        <label>Token<input id="token" type="password" placeholder="prázdné = vytvořit nový" autocomplete="new-password"></label>
+        <label class="wide">Adresa serveru<input id="url" placeholder="https://…/api/v1/ingest"></label>
         <label>Ověřování HTTPS
           <select id="tls"><option value="verify">ověřovat (Let's Encrypt)</option><option value="insecure">neověřovat (jen pro test)</option></select>
         </label>
         <label>Interval měření (s)<input id="interval" type="number" min="60" step="60" value="900"></label>
+        </div>
+        </details>
       </form>
       <label class="check"><input type="checkbox" id="showpw"> Zobrazit hesla a token</label>
       <label class="check"><input type="checkbox" id="remember" checked> Zapamatovat Wi-Fi v tomto prohlížeči (i s heslem, nepoužívejte na cizím počítači)</label>
@@ -139,6 +157,7 @@
         <button class="btn" id="send" type="button" disabled>Odeslat</button>
       </div>
     </section>
+  </div>
     <p class="note">Instalátor používá <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>.</p>
 </main>
 <footer class="site-foot">
@@ -157,6 +176,6 @@
 </footer>
 <script src="/site-chrome.js"></script>
 <script type="module" src="vendor/esp-web-tools/install-button.js"></script>
-<script src="flash.js?v=12"></script>
+<script src="flash.js?v=13"></script>
 </body>
 </html>

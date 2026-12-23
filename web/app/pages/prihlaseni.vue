@@ -5,6 +5,7 @@ import { Label } from '~/components/ui/label'
 
 const config = useRuntimeConfig()
 const { login } = useAuth()
+const route = useRoute()
 
 useHead(() => ({
   title: `Přihlášení – ${config.public.siteName}`,
@@ -20,7 +21,9 @@ async function onSubmit() {
   submitting.value = true
   try {
     await login(email.value.trim(), password.value)
-    await navigateTo('/app')
+    // Only this one known page may be returned to, never an address from the link.
+    if (route.query.dal === '/flash/') await navigateTo('/flash/', { external: true })
+    else await navigateTo('/app')
   }
   catch (err) {
     errorMessage.value = err instanceof Error ? err.message : 'Přihlášení se nezdařilo.'
