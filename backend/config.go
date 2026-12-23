@@ -19,6 +19,7 @@ type Config struct {
 	GoogleClientID     string
 	GoogleClientSecret string
 	GoogleTokenURL     string
+	WeatherURL         string // empty turns weather off
 	WebDir             string
 	MaxScalesPerUser   int
 	TrustProxy         int // number of our own reverse proxies in front (0 = none)
@@ -46,6 +47,7 @@ func loadConfig() (Config, error) {
 		GoogleClientID:     os.Getenv("GOOGLE_CLIENT_ID"),
 		GoogleClientSecret: os.Getenv("GOOGLE_CLIENT_SECRET"),
 		GoogleTokenURL:     "https://oauth2.googleapis.com/token",
+		WeatherURL:         "https://opendata.chmi.cz/meteorology/climate",
 		WebDir:             envOr("WEB_DIR", "../web/.output/public"),
 		MaxScalesPerUser:   10,
 		StaleAfterS:        10800,

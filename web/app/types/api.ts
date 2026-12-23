@@ -111,3 +111,13 @@ export interface AuthUser {
   email: string
   has_password: boolean
 }
+
+export interface Weather {
+  station: string | null
+  distance_km: number
+  pending: boolean
+  now: { ts: number, t: number | null, hum: number | null, wind: number | null, rain_24h: number | null } | null
+  ts: number[]
+  t: (number | null)[]
+  rain: (number | null)[]
+}

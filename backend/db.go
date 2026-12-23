@@ -69,6 +69,32 @@ CREATE TABLE IF NOT EXISTS apiaries(
 	created_at INTEGER NOT NULL
 );
 
+-- hourly weather of the stations nearest to apiaries
+CREATE TABLE IF NOT EXISTS weather_stations(
+	id TEXT PRIMARY KEY,
+	name TEXT NOT NULL,
+	lat REAL NOT NULL,
+	lon REAL NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS weather(
+	station TEXT NOT NULL,
+	ts INTEGER NOT NULL,
+	obs INTEGER NOT NULL,
+	t REAL,
+	hum REAL,
+	wind REAL,
+	rain REAL,
+	PRIMARY KEY(station, ts)
+) WITHOUT ROWID;
+
+-- days whose history is already loaded
+CREATE TABLE IF NOT EXISTS weather_days(
+	station TEXT NOT NULL,
+	day TEXT NOT NULL,
+	PRIMARY KEY(station, day)
+) WITHOUT ROWID;
+
 CREATE INDEX IF NOT EXISTS idx_apiaries_user_id ON apiaries(user_id);
 CREATE INDEX IF NOT EXISTS idx_scales_user_id ON scales(user_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);

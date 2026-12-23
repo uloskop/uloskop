@@ -17,6 +17,7 @@ export interface ChartSeriesSpec {
   dash?: number[]
   unit: string
   decimals?: 1 | 2
+  bars?: boolean // columns from zero instead of a line
 }
 
 const props = withDefaults(defineProps<{
@@ -93,7 +94,9 @@ function buildPlot() {
     ...props.series.map((s): uPlot.Series => ({
       label: legendLabel(s.label),
       stroke: s.color,
-      width: s.width ?? 2,
+      width: s.bars ? 0 : s.width ?? 2,
+      fill: s.bars ? s.color : undefined,
+      paths: s.bars ? uPlot.paths.bars!({ size: [0.75, 40], align: 1 }) : undefined,
       dash: s.dash,
       spanGaps: false,
       points: { show: false },
@@ -167,7 +170,10 @@ function buildPlot() {
     legend: {
       show: !props.compact,
     },
-    scales: props.rangeDays ? { x: { time: true, range: () => [endTs - spanSec, endTs] } } : undefined,
+    scales: {
+      ...(props.rangeDays && { x: { time: true, range: () => [endTs - spanSec, endTs] as [number, number] } }),
+      ...(props.series[0]?.bars && { y: { range: (_u: uPlot, _min: number, max: number) => [0, Math.max(1, max * 1.1)] as [number, number] } }),
+    },
     hooks: {
       ready: [showLatest],
       setCursor: [showLatest],

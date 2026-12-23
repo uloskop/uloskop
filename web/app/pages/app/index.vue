@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ChevronRight, MapPin, Pencil, Plus, User } from 'lucide-vue-next'
-import type { Apiary, CreateScaleResponse, MapApiary, ScaleSummary } from '~/types/api'
+import type { Apiary, CreateScaleResponse, MapApiary, ScaleSummary, Weather } from '~/types/api'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent } from '~/components/ui/card'
 import {
@@ -42,6 +42,7 @@ useHead(() => ({
 
 const scales = ref<ScaleSummary[]>([])
 const apiaries = ref<Apiary[]>([])
+const weather = ref<Record<number, Weather>>({})
 const loading = ref(true)
 const errorMessage = ref('')
 
@@ -91,6 +92,7 @@ async function loadScales() {
     ])
     scales.value = s
     apiaries.value = a
+    a.filter(x => x.lat !== null).forEach(x => void loadWeather(x.id))
   }
   catch (err) {
     errorMessage.value = err instanceof Error ? err.message : 'Nepodařilo se načíst seznam vah.'
@@ -98,6 +100,14 @@ async function loadScales() {
   finally {
     loading.value = false
   }
+}
+
+// Weather is an extra: when it fails, the page works without it.
+async function loadWeather(id: number) {
+  try {
+    weather.value[id] = await request<Weather>(`/apiaries/${id}/weather`, { query: { days: 1 } })
+  }
+  catch {}
 }
 
 function openCreateDialog() {
@@ -186,7 +196,7 @@ onMounted(() => {
       <CardContent class="flex flex-col items-center gap-4 py-10 text-center">
         <FeatureIcon name="weight" class="w-16" />
         <h2 class="text-2xl">Zatím tu nemáte žádnou váhu.</h2>
-        <p class="max-w-md text-muted-foreground">Přidejte svou první váhu. Dostanete ID a tajný token, které budete potřebovat při nastavení.</p>
+        <p class="max-w-md text-muted-foreground">Přidejte svou první váhu a hned ji nastavíte přes USB z prohlížeče.</p>
         <Button @click="openCreateDialog">
           <Plus class="size-4" aria-hidden="true" />
           <span>Přidat váhu</span>
@@ -220,6 +230,7 @@ onMounted(() => {
             <Pencil class="size-4" aria-hidden="true" /> Upravit<span class="sr-only"> stanoviště {{ group.apiary.name }}</span>
           </Button>
         </div>
+        <WeatherNow v-if="group.apiary" :apiary="group.apiary" :weather="weather[group.apiary.id] ?? null" />
         <p v-if="!group.scales.length" class="text-base text-muted-foreground">
           Na tomto stanovišti zatím nejsou žádné váhy. Přiřadíte je při přidání váhy nebo v jejím nastavení.
         </p>

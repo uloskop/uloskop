@@ -41,7 +41,6 @@
       <p class="sub">Firmware nahrajete a váhu nastavíte přímo z prohlížeče. Potřebujete Chrome nebo Edge na počítači a kabel USB-C, který umí přenášet data.</p>
     </div>
 
-  <div class="setting" id="scalenote" role="status" hidden>Nastavujete váhu <b id="scalename"></b>. Ve vašem účtu už je uložená. Nastavení můžete dokončit i později, otevřete ho z její stránky v <a href="/app">Moje váhy</a>.</div>
   <div class="err" id="nosupport" hidden>Tento prohlížeč neumí Web Serial. Otevřete stránku v Chrome nebo Edge na počítači (ne v telefonu).</div>
 
   <section class="sec" id="gate" hidden>
@@ -55,6 +54,14 @@
   <div class="err" id="gateerr" role="alert" hidden>Nepodařilo se ověřit přihlášení. Zkontrolujte připojení k internetu a načtěte stránku znovu.</div>
 
   <div class="setup" id="setup" hidden>
+
+      <section class="sec">
+      <h2>Kterou váhu nastavujete?</h2>
+      <label>Váha
+        <select id="which"><option value="">Novou, nebo tu, kterou připojím</option></select>
+      </label>
+      <p class="note" id="whichnote"></p>
+    </section>
 
       <section class="sec">
       <h2><span class="hexn">1</span>Nahrát firmware</h2>
@@ -83,7 +90,7 @@
 
     <section class="sec">
       <h2><span class="hexn">3</span>Wi-Fi a uložení do účtu</h2>
-      <p>Vyplňte Wi-Fi a klikněte na <b>Uložit do váhy</b>. Nová váha se tím sama přidá do vašeho účtu, název jí dáte v <a href="/app">Moje váhy</a>.</p>
+      <p>Vyplňte Wi-Fi a klikněte na <b>Uložit do váhy</b>. Nová váha se tím sama přidá do vašeho účtu, název jí změníte v <a href="/app">Moje váhy</a>.</p>
       <p class="err" id="handoffnote" hidden>Odkaz, kterým jste stránku otevřeli, patří k váze z jiného účtu, proto jsme ho nepoužili. Váha se uloží do vašeho účtu.</p>
       <form class="form cols" id="cfg" autocomplete="off">
         <label>Typ Wi-Fi
@@ -99,10 +106,8 @@
         <label data-eap hidden class="wide">CA certifikát serveru RADIUS (PEM). Bez něj váha neověří, že se hlásí do pravé sítě, a heslo může získat falešný přístupový bod.<textarea id="eap_ca" placeholder="-----BEGIN CERTIFICATE-----"></textarea></label>
         <details class="wide adv">
         <summary>Pokročilé nastavení</summary>
-        <p class="note">Běžně tu není potřeba nic měnit. Token je tajné heslo, kterým se váha prokazuje serveru; nikam ho nepište veřejně.</p>
+        <p class="note">Běžně tu není potřeba nic měnit.</p>
         <div class="form cols">
-        <label>ID váhy<input id="scale_id" placeholder="prázdné = vytvořit novou" autocomplete="off"></label>
-        <label>Token<input id="token" type="password" placeholder="prázdné = vytvořit nový" autocomplete="new-password"></label>
         <label class="wide">Adresa serveru<input id="url" placeholder="https://…/api/v1/ingest"></label>
         <label>Ověřování HTTPS
           <select id="tls"><option value="verify">ověřovat (Let's Encrypt)</option><option value="insecure">neověřovat (jen pro test)</option></select>
@@ -110,10 +115,11 @@
         <label>Interval měření (s)<input id="interval" type="number" min="60" step="60" value="900"></label>
         </div>
         </details>
+        <input type="hidden" id="scale_id"><input type="hidden" id="token">
       </form>
-      <label class="check"><input type="checkbox" id="showpw"> Zobrazit hesla a token</label>
+      <label class="check"><input type="checkbox" id="showpw"> Zobrazit heslo</label>
       <label class="check"><input type="checkbox" id="remember" checked> Zapamatovat Wi-Fi v tomto prohlížeči (i s heslem, nepoužívejte na cizím počítači)</label>
-      <p class="note">Prázdné pole s heslem nebo tokenem se neuloží, váha si ponechá předchozí hodnotu.</p>
+      <p class="note">Prázdné pole s heslem se neuloží, váha si ponechá předchozí hodnotu.</p>
       <div class="row">
         <button class="btn primary" id="save" type="button" disabled>Uložit do váhy</button>
         <button class="btn" id="wifitest" type="button" disabled>Test Wi-Fi</button>
@@ -177,6 +183,6 @@
 </footer>
 <script src="/site-chrome.js"></script>
 <script type="module" src="vendor/esp-web-tools/install-button.js"></script>
-<script src="flash.js?v=14"></script>
+<script src="flash.js?v=15"></script>
 </body>
 </html>

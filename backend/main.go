@@ -21,6 +21,7 @@ type App struct {
 	mailer   *Mailer
 	limiter  *rateLimiter
 	argonSem chan struct{}
+	weather  *weatherSync
 	now      func() time.Time
 }
 
@@ -32,6 +33,7 @@ func newApp(cfg Config, db *sql.DB) *App {
 		mailer:   newMailer(cfg),
 		limiter:  newRateLimiter(nowFn),
 		argonSem: make(chan struct{}, 4),
+		weather:  newWeatherSync(),
 		now:      nowFn,
 	}
 }
@@ -79,6 +81,7 @@ func (a *App) routes() http.Handler {
 	mux.HandleFunc("POST /api/v1/apiaries", a.handleCreateApiary)
 	mux.HandleFunc("PATCH /api/v1/apiaries/{id}", a.handlePatchApiary)
 	mux.HandleFunc("DELETE /api/v1/apiaries/{id}", a.handleDeleteApiary)
+	mux.HandleFunc("GET /api/v1/apiaries/{id}/weather", a.handleApiaryWeather)
 
 	// Public share
 	mux.HandleFunc("GET /api/v1/public/{share_id}", a.handlePublicScale)
@@ -199,6 +202,7 @@ func main() {
 	defer stop()
 
 	app.startBackgroundCleanup(ctx)
+	app.startWeather(ctx)
 
 	srv := &http.Server{
 		Addr:              cfg.Addr,

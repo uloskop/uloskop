@@ -60,6 +60,9 @@ useHead(() => ({
         Transakční e-maily (ověření registrace a obnova zapomenutého hesla) odesíláme prostřednictvím služby Resend.
       </p>
       <p>
+        Počasí u stanovišť bereme z otevřených dat Českého hydrometeorologického ústavu. Náš server si stahuje měření stanic a nejbližší z nich vybírá sám, poloha vašeho stanoviště se nikam neposílá.
+      </p>
+      <p>
         Mapa stanovišť načítá mapové podklady ze serverů projektu OpenStreetMap. Při zobrazení mapy proto OpenStreetMap uvidí IP adresu vašeho zařízení a které části mapy se načítají, ne však vaše údaje z této služby. Poloha z telefonu se zjišťuje jen po stisknutí tlačítka „Použít moji polohu“ a s vaším svolením v prohlížeči.
       </p>
     </section>

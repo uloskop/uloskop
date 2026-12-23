@@ -29,7 +29,7 @@
     const list = await r.json();
     if (r.status === 401) { $("gate").hidden = false; return; }
     if (!r.ok) throw new Error();
-    list.forEach((s) => myScales.add(s.id));
+    list.forEach((s) => { myScales.add(s.id); $("which").add(new Option(s.name, s.id)); });
     takeHandoff(list);
     $("setup").hidden = false;
   }).catch(() => { $("gateerr").hidden = false; });
@@ -41,9 +41,22 @@
     if (!scale) { $("handoffnote").hidden = false; return; }
     setupId = id;
     $("scale_id").value = id;
-    $("scalename").textContent = scale.name;
-    $("scalenote").hidden = false;
+    $("which").value = id;
+    describeChoice();
   }
+  function describeChoice() {
+    $("whichnote").textContent = $("which").value
+      ? "Deska, kterou připojíte, se nastaví jako tato váha. Naměřená data zůstanou; původní deska přestane data posílat."
+      : "Nová váha se do vašeho účtu přidá sama. Už nastavená váha zůstane pod svým názvem.";
+  }
+  $("which").addEventListener("change", () => {
+    setupId = $("scale_id").value = $("which").value;
+    $("token").value = "";
+    history.replaceState(null, "", setupId ? `#id=${setupId}` : location.pathname);
+    describeChoice();
+    if (writer) cmd("show", /^@config /, 3000).catch(() => {});  // re-read whose board is connected
+  });
+  describeChoice();
   // Wi-Fi settings remembered in this browser only, so the next scale does not need them typed again
   const WIFI_KEYS = ["wifitype", "ssid", "pass", "eap_user", "eap_pass", "eap_ca"];
   try {
@@ -206,7 +219,6 @@
     }
     $("tls").value = c.tls || "verify";
     if (c.interval) $("interval").value = c.interval;
-    $("token").placeholder = c.token ? "uloženo – vyplňte jen pro změnu" : "prázdné = vytvořit nový";
     $("pass").placeholder = c.pass ? "uloženo – vyplňte jen pro změnu" : "";
     $("eap_pass").placeholder = c.eap_pass ? "uloženo – vyplňte jen pro změnu" : "";
     if (!c.url) $("url").value = `${location.origin}/api/v1/ingest`;
@@ -243,6 +255,7 @@
   async function registerScale() {
     const data = await post("/api/v1/scales", { name: "Nová váha", location: "" });
     myScales.add(data.id);
+    $("which").add(new Option("Nová váha", data.id));
     $("scale_id").value = data.id;
     $("token").value = data.token;
     log(`[Ve vašem účtu je nová váha ${data.id}, název změníte v Moje váhy.]`);
@@ -253,7 +266,7 @@
     const add = (k, v) => sets.push(`set ${k} ${v}`);
     if (!$("scale_id").value.trim()) await registerScale();  // a token without an ID is useless (usually browser autofill)
     const id = $("scale_id").value.trim();
-    if (!/^[a-z0-9][a-z0-9-]{0,31}$/.test(id)) throw new Error(`ID váhy „${id}“ není platné (jen malá písmena, číslice a pomlčky). Smažte ho a nové se vytvoří samo.`);
+    if (!/^[a-z0-9][a-z0-9-]{0,31}$/.test(id)) throw new Error(`ID váhy „${id}“ není platné (jen malá písmena, číslice a pomlčky). Vyberte váhu nahoře na stránce.`);
     // stays in the field until everything is written, so a retry reuses it
     if (id === setupId && !$("token").value.trim()) $("token").value = (await post(`/api/v1/scales/${id}/token`, {})).token;
     add("scale_id", id);
@@ -279,8 +292,8 @@
       else localStorage.removeItem("vahy-wifi");
     } catch {}
     $("token").value = "";
-    setupId = "";  // the next board connected on this page is a different scale
-    $("scalenote").hidden = true;
+    setupId = $("which").value = "";  // the next board connected on this page is a different scale
+    describeChoice();
     history.replaceState(null, "", location.pathname);
     await cmd("show", /^@config /);
     log("[Nastavení uloženo do váhy.]");
@@ -308,12 +321,12 @@
   }));
 
   $("showpw").addEventListener("change", (e) => {
-    ["token", "pass", "eap_pass"].forEach((k) => { $(k).type = e.target.checked ? "text" : "password"; });
+    ["pass", "eap_pass"].forEach((k) => { $(k).type = e.target.checked ? "text" : "password"; });
   });
 
   $("upload").addEventListener("click", () => run($("upload"), async () => {
     const r = await cmd("upload", /^(OK server|ERR)/, 60000);
-    log(r.startsWith("OK") ? "[Data dorazila na server. Váha je vidět na přehledu.]" : "[Odeslání selhalo, viz řádek výše. 401/403 = špatné ID nebo token.]");
+    log(r.startsWith("OK") ? "[Data dorazila na server. Váha je vidět na přehledu.]" : "[Odeslání selhalo, viz řádek výše. 401/403 = váha není spárovaná s účtem, vyberte ji nahoře a znovu uložte.]");
   }));
 
   // ---------- calibration ----------

@@ -161,6 +161,7 @@ func (a *App) handleCreateApiary(w http.ResponseWriter, r *http.Request) {
 		writeServerError(w, "create apiary commit failed", err)
 		return
 	}
+	a.kickWeather()
 	writeJSON(w, http.StatusCreated, apiaryJSON{ID: id, Name: name, Lat: nullFloat64Ptr(lat), Lon: nullFloat64Ptr(lon)})
 }
 
@@ -218,6 +219,7 @@ func (a *App) handlePatchApiary(w http.ResponseWriter, r *http.Request) {
 		writeServerError(w, "patch apiary update failed", err)
 		return
 	}
+	a.kickWeather()
 	writeJSON(w, http.StatusOK, cur)
 }
 

@@ -6,6 +6,7 @@ import type {
   PatchScaleResponse,
   ScaleSummary,
   SeriesResponse,
+  Weather,
 } from '~/types/api'
 import {
   AlertDialog,
@@ -45,6 +46,7 @@ const scaleId = computed(() => String(route.params.id ?? ''))
 
 const scale = ref<ScaleSummary | null>(null)
 const seriesData = ref<SeriesResponse | null>(null)
+const weather = ref<Weather | null>(null)
 const loadingScale = ref(true)
 const loadingSeries = ref(true)
 const notFound = ref(false)
@@ -115,6 +117,21 @@ async function loadScale() {
   }
   finally {
     loadingScale.value = false
+  }
+}
+
+// Weather is an extra: when it fails, the page works without it.
+async function loadWeather() {
+  const id = scale.value?.apiary?.id
+  if (!id || scale.value?.apiary?.lat == null) {
+    weather.value = null
+    return
+  }
+  try {
+    weather.value = await request<Weather>(`/apiaries/${id}/weather`, { query: { days: days.value } })
+  }
+  catch {
+    weather.value = null
   }
 }
 
@@ -190,6 +207,7 @@ async function onSaveSettings() {
     }
     editName.value = updated.name
     editApiaryId.value = updated.apiary?.id ?? null
+    void loadWeather()
     toast.success('Změny byly uloženy.')
   }
   catch (err) {
@@ -235,7 +253,7 @@ onMounted(async () => {
   }
   await loadScale()
   if (!notFound.value) {
-    await loadSeries()
+    await Promise.all([loadSeries(), loadWeather()])
   }
   else {
     loadingSeries.value = false
@@ -245,6 +263,7 @@ onMounted(async () => {
 watch(days, () => {
   if (!notFound.value) {
     void loadSeries()
+    void loadWeather()
   }
 })
 </script>
@@ -313,6 +332,8 @@ watch(days, () => {
         </Card>
       </ScaleOverview>
 
+      <WeatherNow v-if="scale.apiary" :apiary="scale.apiary" :weather="weather" />
+
       <p
         v-if="errorMessage"
         role="alert"
@@ -322,8 +343,10 @@ watch(days, () => {
       </p>
 
       <ScaleCharts
-        v-if="scale.status !== 'ceka'"
+        v-if="scale.status !== 'ceka' || weather?.ts.length"
         v-model:days="days"
+        :weather="weather"
+        :weather-only="scale.status === 'ceka'"
         :series-data="seriesData"
         :loading="loadingSeries"
       />
