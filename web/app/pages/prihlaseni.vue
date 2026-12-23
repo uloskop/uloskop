@@ -15,6 +15,12 @@ const email = ref('')
 const password = ref('')
 const submitting = ref(false)
 const errorMessage = ref('')
+const toFlash = computed(() => route.query.dal === '/flash/')
+
+onMounted(() => {
+  if (route.query.chyba === 'google') errorMessage.value = 'Přihlášení přes Google se nezdařilo. Zkuste to znovu.'
+  if (route.query.chyba === 'google-heslo') errorMessage.value = 'Účet s tímto e-mailem už existuje. Přihlaste se k němu heslem.'
+})
 
 async function onSubmit() {
   errorMessage.value = ''
@@ -22,7 +28,7 @@ async function onSubmit() {
   try {
     await login(email.value.trim(), password.value)
     // Only this one known page may be returned to, never an address from the link.
-    if (route.query.dal === '/flash/') await navigateTo('/flash/', { external: true })
+    if (toFlash.value) await navigateTo('/flash/', { external: true })
     else await navigateTo('/app')
   }
   catch (err) {
@@ -84,5 +90,6 @@ async function onSubmit() {
         </NuxtLink>
       </div>
     </form>
+    <GoogleLogin :to-flash="toFlash" />
   </AuthPanel>
 </template>

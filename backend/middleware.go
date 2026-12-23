@@ -209,6 +209,8 @@ func (a *App) withAPIMiddleware(next http.Handler) http.Handler {
 			allowed = a.limiter.allow("forgot:"+ip, 5, time.Hour)
 		case isPost && cleanPath == "/api/v1/auth/login":
 			allowed = a.limiter.allow("login:"+ip, 10, 5*time.Minute)
+		case strings.HasPrefix(cleanPath, "/api/v1/auth/google"):
+			allowed = a.limiter.allow("google:"+ip, 30, 5*time.Minute)
 		case isPost && (cleanPath == "/api/v1/auth/verify" || cleanPath == "/api/v1/auth/reset"):
 			allowed = a.limiter.allow("verres:"+ip, 20, 5*time.Minute)
 		case r.Method == http.MethodGet && (cleanPath == "/api/v1/scales" || strings.HasPrefix(cleanPath, "/api/v1/public/") ||

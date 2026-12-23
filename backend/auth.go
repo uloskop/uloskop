@@ -488,15 +488,16 @@ func (a *App) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if !verifiedAt.Valid {
-		pwHash = dummyArgonHash // no password yet; still spend the same time
+	hasPassword := verifiedAt.Valid && pwHash != "" // an account made through Google has none
+	if !hasPassword {
+		pwHash = dummyArgonHash // still spend the same time
 	}
 	match, err := a.verifyPassword(ctx, req.Password, pwHash)
 	if err != nil {
 		writeServerError(w, "login verify password failed", err)
 		return
 	}
-	if !match || !verifiedAt.Valid {
+	if !match || !hasPassword {
 		writeError(w, http.StatusUnauthorized, loginErrMsg)
 		return
 	}
@@ -598,11 +599,16 @@ func (a *App) handleReset(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) handleMe(w http.ResponseWriter, r *http.Request) {
-	_, email, ok := a.requireAuth(w, r)
+	userID, email, ok := a.requireAuth(w, r)
 	if !ok {
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]string{"email": email})
+	var hasPassword bool
+	if err := a.db.QueryRowContext(r.Context(), `SELECT pw_hash <> '' FROM users WHERE id = ?`, userID).Scan(&hasPassword); err != nil {
+		writeServerError(w, "me lookup failed", err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"email": email, "has_password": hasPassword})
 }
 
 func (a *App) handleMeDelete(w http.ResponseWriter, r *http.Request) {
@@ -636,14 +642,16 @@ func (a *App) handleMeDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	match, err := a.verifyPassword(ctx, req.Password, pwHash)
-	if err != nil {
-		writeServerError(w, "me delete verify password failed", err)
-		return
-	}
-	if !match {
-		writeError(w, http.StatusForbidden, "Nesprávné heslo.")
-		return
+	if pwHash != "" { // an account made through Google has no password to ask for
+		match, err := a.verifyPassword(ctx, req.Password, pwHash)
+		if err != nil {
+			writeServerError(w, "me delete verify password failed", err)
+			return
+		}
+		if !match {
+			writeError(w, http.StatusForbidden, "Nesprávné heslo.")
+			return
+		}
 	}
 
 	if _, err := a.db.ExecContext(ctx, `DELETE FROM users WHERE id = ?`, userID); err != nil {

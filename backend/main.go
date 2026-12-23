@@ -46,9 +46,10 @@ func (a *App) routes() http.Handler {
 	})
 
 	mux.HandleFunc("GET /api/v1/config", func(w http.ResponseWriter, r *http.Request) {
-		writeJSON(w, http.StatusOK, map[string]string{
+		writeJSON(w, http.StatusOK, map[string]any{
 			"site":       a.cfg.SiteName,
 			"public_url": a.cfg.PublicURL,
+			"google":     a.cfg.googleEnabled(),
 		})
 	})
 
@@ -59,6 +60,8 @@ func (a *App) routes() http.Handler {
 	mux.HandleFunc("POST /api/v1/auth/logout", a.handleLogout)
 	mux.HandleFunc("POST /api/v1/auth/forgot", a.handleForgot)
 	mux.HandleFunc("POST /api/v1/auth/reset", a.handleReset)
+	mux.HandleFunc("GET /api/v1/auth/google", a.handleGoogleStart)
+	mux.HandleFunc("GET /api/v1/auth/google/callback", a.handleGoogleCallback)
 	mux.HandleFunc("GET /api/v1/me", a.handleMe)
 	mux.HandleFunc("POST /api/v1/me/delete", a.handleMeDelete)
 

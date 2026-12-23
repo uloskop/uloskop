@@ -53,7 +53,7 @@ function openDeleteDialog() {
 
 async function onDeleteAccount() {
   deleteError.value = ''
-  if (!deletePassword.value) {
+  if (user.value?.has_password && !deletePassword.value) {
     deleteError.value = 'Zadejte své aktuální heslo.'
     return
   }
@@ -146,7 +146,7 @@ async function onDeleteAccount() {
             Smazat účet?
           </AlertDialogTitle>
           <AlertDialogDescription class="text-base text-foreground/90">
-            Všechny vaše váhy a všechna naměřená data budou nenávratně smazána. Pro potvrzení zadejte své heslo.
+            Všechny vaše váhy a všechna naměřená data budou nenávratně smazána.<template v-if="user?.has_password"> Pro potvrzení zadejte své heslo.</template>
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -159,7 +159,7 @@ async function onDeleteAccount() {
             {{ deleteError }}
           </p>
 
-          <div class="space-y-1.5">
+          <div v-if="user?.has_password" class="space-y-1.5">
             <Label for="delete-account-password">Heslo</Label>
             <Input
               id="delete-account-password"

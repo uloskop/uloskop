@@ -32,6 +32,7 @@ PUBLIC_URL=https://vaha.example.cz RESEND_API_KEY=re_... docker compose up -d --
 | `REPO_URL` | `https://github.com/uloskop/uloskop` | odkaz na zdrojový kód v patičce |
 | `RESEND_API_KEY` | prázdné | klíč služby [Resend](https://resend.com) pro ověřovací e-maily; bez něj se e-maily jen vypisují do logu |
 | `MAIL_FROM` | `Úloskop <uloskop@jan-kadlec.cz>` | odesílatel, doména musí být v Resendu ověřená |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | prázdné | zapne přihlášení přes Google; OAuth klient typu Web application s návratovou adresou `PUBLIC_URL` + `/api/v1/auth/google/callback` |
 | `MAX_SCALES_PER_USER` | `10` | limit vah na účet |
 | `TRUST_PROXY` | `1` v Dockeru | počet vlastních proxy před serverem; IP adresa klienta je tolikátý záznam `X-Forwarded-For` zprava (s Cloudflare před Traefikem nastavte `2`) |
 

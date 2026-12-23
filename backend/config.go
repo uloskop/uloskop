@@ -9,19 +9,22 @@ import (
 )
 
 type Config struct {
-	Addr             string
-	DBPath           string
-	PublicURL        string
-	SiteName         string
-	ResendAPIKey     string
-	ResendBaseURL    string
-	MailFrom         string
-	WebDir           string
-	MaxScalesPerUser int
-	TrustProxy       int // number of our own reverse proxies in front (0 = none)
-	StaleAfterS      int64
-	TZName           string
-	Location         *time.Location
+	Addr               string
+	DBPath             string
+	PublicURL          string
+	SiteName           string
+	ResendAPIKey       string
+	ResendBaseURL      string
+	MailFrom           string
+	GoogleClientID     string
+	GoogleClientSecret string
+	GoogleTokenURL     string
+	WebDir             string
+	MaxScalesPerUser   int
+	TrustProxy         int // number of our own reverse proxies in front (0 = none)
+	StaleAfterS        int64
+	TZName             string
+	Location           *time.Location
 }
 
 func envOr(key, def string) string {
@@ -33,17 +36,20 @@ func envOr(key, def string) string {
 
 func loadConfig() (Config, error) {
 	cfg := Config{
-		Addr:             envOr("ADDR", ":8000"),
-		DBPath:           envOr("DB_PATH", "data/uloskop.db"),
-		PublicURL:        strings.TrimRight(envOr("PUBLIC_URL", "http://localhost:8000"), "/"),
-		SiteName:         envOr("SITE_NAME", "Úloskop"),
-		ResendAPIKey:     os.Getenv("RESEND_API_KEY"),
-		ResendBaseURL:    "https://api.resend.com",
-		MailFrom:         envOr("MAIL_FROM", "Úloskop <uloskop@jan-kadlec.cz>"),
-		WebDir:           envOr("WEB_DIR", "../web/.output/public"),
-		MaxScalesPerUser: 10,
-		StaleAfterS:      10800,
-		TZName:           envOr("TZ_NAME", "Europe/Prague"),
+		Addr:               envOr("ADDR", ":8000"),
+		DBPath:             envOr("DB_PATH", "data/uloskop.db"),
+		PublicURL:          strings.TrimRight(envOr("PUBLIC_URL", "http://localhost:8000"), "/"),
+		SiteName:           envOr("SITE_NAME", "Úloskop"),
+		ResendAPIKey:       os.Getenv("RESEND_API_KEY"),
+		ResendBaseURL:      "https://api.resend.com",
+		MailFrom:           envOr("MAIL_FROM", "Úloskop <uloskop@jan-kadlec.cz>"),
+		GoogleClientID:     os.Getenv("GOOGLE_CLIENT_ID"),
+		GoogleClientSecret: os.Getenv("GOOGLE_CLIENT_SECRET"),
+		GoogleTokenURL:     "https://oauth2.googleapis.com/token",
+		WebDir:             envOr("WEB_DIR", "../web/.output/public"),
+		MaxScalesPerUser:   10,
+		StaleAfterS:        10800,
+		TZName:             envOr("TZ_NAME", "Europe/Prague"),
 	}
 
 	if v := os.Getenv("MAX_SCALES_PER_USER"); v != "" {

@@ -113,4 +113,5 @@ export interface RotateTokenResponse {
 
 export interface AuthUser {
   email: string
+  has_password: boolean
 }

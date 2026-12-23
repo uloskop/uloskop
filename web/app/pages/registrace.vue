@@ -54,7 +54,8 @@ async function onSubmit() {
       </p>
     </div>
 
-    <form v-else class="space-y-5" @submit.prevent="onSubmit">
+    <template v-else>
+    <form class="space-y-5" @submit.prevent="onSubmit">
       <p
         v-if="errorMessage"
         role="alert"
@@ -91,5 +92,7 @@ async function onSubmit() {
         </NuxtLink>
       </p>
     </form>
+    <GoogleLogin />
+    </template>
   </AuthPanel>
 </template>

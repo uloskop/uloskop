@@ -39,6 +39,7 @@ useHead(() => ({
       <ul class="list-disc space-y-2 pl-6 marker:text-primary">
         <li>vaši e-mailovou adresu (pro přihlášení, ověření účtu a obnovu hesla),</li>
         <li>kryptografický otisk (hash) vašeho hesla — samotné heslo neukládáme,</li>
+        <li>pokud se přihlašujete přes Google, trvalý identifikátor vašeho účtu Google; jméno, fotku ani heslo od Googlu nedostáváme,</li>
         <li>naměřená data z vašich vah (hmotnost, případně teplota a napětí baterie),</li>
         <li>technické údaje ze zařízení: MAC adresu váhy, verzi firmwaru a sílu signálu Wi-Fi,</li>
         <li>názvy vašich stanovišť a jejich zeměpisné souřadnice, pokud je zadáte.</li>

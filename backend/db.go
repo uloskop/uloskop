@@ -118,6 +118,10 @@ func openDB(dbPath string) (*sql.DB, error) {
 		_ = db.Close()
 		return nil, fmt.Errorf("migrate apiaries: %w", err)
 	}
+	if err := migrateGoogle(db); err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("migrate google: %w", err)
+	}
 
 	return db, nil
 }
@@ -152,6 +156,21 @@ func migrateApiaries(db *sql.DB) error {
 		}
 	}
 	_, err := db.Exec(`CREATE INDEX IF NOT EXISTS idx_scales_apiary_id ON scales(apiary_id)`)
+	return err
+}
+
+// migrateGoogle adds users.google_sub, the permanent id of a linked Google account.
+func migrateGoogle(db *sql.DB) error {
+	var has int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM pragma_table_info('users') WHERE name = 'google_sub'`).Scan(&has); err != nil {
+		return err
+	}
+	if has == 0 {
+		if _, err := db.Exec(`ALTER TABLE users ADD COLUMN google_sub TEXT`); err != nil {
+			return err
+		}
+	}
+	_, err := db.Exec(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub)`)
 	return err
 }
 
