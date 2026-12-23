@@ -24,26 +24,27 @@
   if (!$("url").value) $("url").value = `${location.origin}/api/v1/ingest`;
   // Setup needs an account: a new scale is saved into it. This is guidance, the API enforces ownership.
   const myScales = new Set();
+  let setupId = "";  // scale chosen in "Moje váhy"; saving gives it a new token
   fetch("/api/v1/scales", { credentials: "same-origin" }).then(async (r) => {
     const list = await r.json();
     if (r.status === 401) { $("gate").hidden = false; return; }
     if (!r.ok) throw new Error();
     list.forEach((s) => myScales.add(s.id));
-    takeHandoff();
+    takeHandoff(list);
     $("setup").hidden = false;
   }).catch(() => { $("gateerr").hidden = false; });
 
-  // ID and token handed over from the "Moje váhy" page; the fragment never reaches the server
-  function takeHandoff() {
-    const handoff = new URLSearchParams(location.hash.slice(1));
-    if (!handoff.get("token")) return;
-    history.replaceState(null, "", location.pathname);  // keep the token out of history
-    // a link from someone else would attach this device to their account
-    if (!myScales.has(handoff.get("id"))) { $("handoffnote").hidden = false; return; }
-    $("scale_id").value = handoff.get("id");
-    $("token").value = handoff.get("token");
+  function takeHandoff(list) {
+    const id = new URLSearchParams(location.hash.slice(1)).get("id");
+    if (!id) return;
+    const scale = list.find((s) => s.id === id);
+    if (!scale) { $("handoffnote").hidden = false; return; }
+    setupId = id;
+    $("scale_id").value = id;
+    $("scalename").textContent = scale.name;
+    $("scalenote").hidden = false;
   }
-  // Wi-Fi settings remembered in this browser only, so the next scale needs just ID and token
+  // Wi-Fi settings remembered in this browser only, so the next scale does not need them typed again
   const WIFI_KEYS = ["wifitype", "ssid", "pass", "eap_user", "eap_pass", "eap_ca"];
   try {
     const saved = JSON.parse(localStorage.getItem("vahy-wifi") || "null");
@@ -193,10 +194,12 @@
   function fillForm(c) {
     for (const k of ["url", "ssid", "eap_user"]) if (c[k]) $(k).value = c[k];
     if (c.ssid) $("wifitype").value = c.eap_user ? "eap" : "psk";
-    if (c.scale_id && !$("token").value) {  // a new token comes with its own ID
+    if (setupId) {
+      $("url").value = `${location.origin}/api/v1/ingest`;  // the board may still point to another server
+    } else if (!$("token").value) {  // a new token comes with its own ID
       const mine = myScales.has(c.scale_id);
       $("scale_id").value = mine ? c.scale_id : "";
-      if (!mine) {
+      if (c.scale_id && !mine) {
         $("url").value = `${location.origin}/api/v1/ingest`;
         log(`[Váha je nastavená jako ${c.scale_id}, ale ve vašem účtu není. Uložit do váhy ji do něj přidá jako novou.]`);
       }
@@ -223,17 +226,22 @@
     try { await fn(); } catch (e) { log(`[chyba: ${e.message}]`); } finally { if (writer) button.disabled = false; }
   }
 
-  // New scale: register it under the logged-in account; the server picks the ID (rename later in "Moje váhy")
-  async function registerScale() {
-    const r = await fetch("/api/v1/scales", {
+  async function post(path, body) {
+    const r = await fetch(path, {
       method: "POST",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name: "Nová váha", location: "" }),
+      body: JSON.stringify(body),
     });
     if (r.status === 401) throw new Error("přihlášení vypršelo. Přihlaste se v nové záložce a zkuste to znovu");
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(data.error || `server vrátil ${r.status}`);
+    return data;
+  }
+
+  // New scale: register it under the logged-in account; the server picks the ID (rename later in "Moje váhy")
+  async function registerScale() {
+    const data = await post("/api/v1/scales", { name: "Nová váha", location: "" });
     myScales.add(data.id);
     $("scale_id").value = data.id;
     $("token").value = data.token;
@@ -246,6 +254,8 @@
     if (!$("scale_id").value.trim()) await registerScale();  // a token without an ID is useless (usually browser autofill)
     const id = $("scale_id").value.trim();
     if (!/^[a-z0-9][a-z0-9-]{0,31}$/.test(id)) throw new Error(`ID váhy „${id}“ není platné (jen malá písmena, číslice a pomlčky). Smažte ho a nové se vytvoří samo.`);
+    // stays in the field until everything is written, so a retry reuses it
+    if (id === setupId && !$("token").value.trim()) $("token").value = (await post(`/api/v1/scales/${id}/token`, {})).token;
     add("scale_id", id);
     add("url", $("url").value.trim());
     add("ssid", $("ssid").value.trim());
@@ -269,6 +279,9 @@
       else localStorage.removeItem("vahy-wifi");
     } catch {}
     $("token").value = "";
+    setupId = "";  // the next board connected on this page is a different scale
+    $("scalenote").hidden = true;
+    history.replaceState(null, "", location.pathname);
     await cmd("show", /^@config /);
     log("[Nastavení uloženo do váhy.]");
   }));

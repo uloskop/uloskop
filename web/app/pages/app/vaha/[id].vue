@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { ArrowLeft, ArrowRight, Code, Copy, Cpu, Download, KeyRound, Settings, Share2, Trash2 } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, Code, Copy, Cpu, Download, Settings, Share2, Trash2 } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import type {
   Apiary,
   PatchScaleResponse,
-  RotateTokenResponse,
   ScaleSummary,
   SeriesResponse,
 } from '~/types/api'
@@ -21,14 +20,6 @@ import {
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '~/components/ui/accordion'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '~/components/ui/dialog'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import {
@@ -72,9 +63,6 @@ const togglingShare = ref(false)
 const showEmbed = ref(false)
 const origin = ref('')
 
-const rotateConfirmOpen = ref(false)
-const rotatingToken = ref(false)
-const rotatedToken = ref<string | null>(null)
 
 const deleteConfirmOpen = ref(false)
 const deletingScale = ref(false)
@@ -100,10 +88,7 @@ const embedCode = computed(() => {
   return `<iframe src="${origin.value}/embed/${scale.value.share_id}" width="100%" height="460" style="border:0" loading="lazy" title="Váha úlu"></iframe>`
 })
 
-const rotatedFlashHref = computed(() => {
-  if (!rotatedToken.value) return '/flash/'
-  return `/flash/#id=${encodeURIComponent(scaleId.value)}&token=${encodeURIComponent(rotatedToken.value)}`
-})
+const setupHref = computed(() => `/flash/#id=${encodeURIComponent(scaleId.value)}`)
 
 async function loadScale() {
   loadingScale.value = true
@@ -215,25 +200,6 @@ async function onSaveSettings() {
   }
 }
 
-async function onConfirmRotateToken() {
-  rotatingToken.value = true
-  try {
-    const res = await request<RotateTokenResponse>(
-      `/scales/${encodeURIComponent(scaleId.value)}/token`,
-      { method: 'POST' },
-    )
-    rotateConfirmOpen.value = false
-    rotatedToken.value = res.token
-    toast.success('Nový token byl vytvořen.')
-  }
-  catch (err) {
-    toast.error(err instanceof Error ? err.message : 'Nepodařilo se vytvořit nový token.')
-  }
-  finally {
-    rotatingToken.value = false
-  }
-}
-
 async function onConfirmDelete() {
   deletingScale.value = true
   try {
@@ -323,10 +289,7 @@ watch(days, () => {
             </ol>
             <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
               <Button as-child size="lg">
-                <a :href="rotatedFlashHref"><Cpu class="size-5" aria-hidden="true" />Otevřít Nastavení váhy</a>
-              </Button>
-              <Button type="button" variant="link" class="px-0" @click="rotateConfirmOpen = true">
-                Nemáte token? Znovu spárovat váhu
+                <a :href="setupHref"><Cpu class="size-5" aria-hidden="true" />Otevřít Nastavení váhy</a>
               </Button>
             </div>
           </CardContent>
@@ -523,19 +486,14 @@ watch(days, () => {
 
               <AccordionItem value="pair">
                 <AccordionTrigger class="text-xl">
-                  <span class="flex items-center gap-3"><KeyRound class="size-6 text-muted-foreground" aria-hidden="true" />Znovu spárovat váhu</span>
+                  <span class="flex items-center gap-3"><Cpu class="size-6 text-muted-foreground" aria-hidden="true" />Nastavit váhu znovu</span>
                 </AccordionTrigger>
                 <AccordionContent class="space-y-4">
                   <p class="max-w-prose text-base">
-                    Token je tajné heslo, kterým se váha prokazuje serveru. Nový vytvořte, když jste ho ztratili nebo měníte desku ve váze; starý tím přestane platit.
+                    Když měníte desku ve váze nebo Wi-Fi. Naměřená data zůstanou. Původní deska přestane data posílat, jakmile nastavení uložíte do nové.
                   </p>
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    @click="rotateConfirmOpen = true"
-                  >
-                    <KeyRound class="size-4" aria-hidden="true" />
-                    <span>Znovu spárovat váhu</span>
+                  <Button as-child variant="secondary">
+                    <a :href="setupHref"><Cpu class="size-4" aria-hidden="true" />Otevřít Nastavení váhy</a>
                   </Button>
                 </AccordionContent>
               </AccordionItem>
@@ -556,100 +514,6 @@ watch(days, () => {
         </div>
       </section>
     </template>
-
-    <!-- Rotate token confirm -->
-    <AlertDialog :open="rotateConfirmOpen" @update:open="rotateConfirmOpen = $event">
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle class="text-xl font-bold">
-            Znovu spárovat váhu?
-          </AlertDialogTitle>
-          <AlertDialogDescription class="text-base text-foreground/90">
-            Vytvoříme nový token. Starý přestane platit a váha přestane posílat data, dokud do ní nový neuložíte v Nastavení váhy.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter class="gap-2">
-          <AlertDialogCancel :disabled="rotatingToken">
-            Zrušit
-          </AlertDialogCancel>
-          <AlertDialogAction :disabled="rotatingToken" @click.prevent="onConfirmRotateToken">
-            {{ rotatingToken ? 'Vytvářím…' : 'Vytvořit nový token' }}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-
-    <!-- Show rotated token once -->
-    <Dialog :open="rotatedToken !== null" @update:open="open => { if (!open) rotatedToken = null }">
-      <DialogContent class="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle class="text-xl font-bold">
-            Nový token váhy
-          </DialogTitle>
-          <DialogDescription>Do váhy uložte nový token místo původního.</DialogDescription>
-        </DialogHeader>
-
-        <div v-if="rotatedToken" class="space-y-4">
-          <p
-            role="alert"
-            class="notice font-bold"
-          >
-            Token je tajný a už ho znovu neukážeme. Uložte ho do váhy hned teď.
-          </p>
-
-          <div class="space-y-1.5">
-            <Label for="rotated-scale-id">ID váhy</Label>
-            <div class="flex gap-2">
-              <Input
-                id="rotated-scale-id"
-                :model-value="scaleId"
-                readonly
-                class="font-mono"
-              />
-              <Button
-                type="button"
-                variant="secondary"
-                aria-label="Kopírovat ID váhy"
-                @click="copyText(scaleId, 'ID váhy')"
-              >
-                <Copy class="size-4" aria-hidden="true" />
-                <span>Kopírovat</span>
-              </Button>
-            </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <Label for="rotated-scale-token">Nový token</Label>
-            <div class="flex gap-2">
-              <Input
-                id="rotated-scale-token"
-                :model-value="rotatedToken"
-                readonly
-                class="font-mono"
-              />
-              <Button
-                type="button"
-                variant="secondary"
-                aria-label="Kopírovat nový token"
-                @click="copyText(rotatedToken, 'Nový token')"
-              >
-                <Copy class="size-4" aria-hidden="true" />
-                <span>Kopírovat</span>
-              </Button>
-            </div>
-          </div>
-
-          <DialogFooter class="flex-col gap-2 pt-2 sm:flex-row sm:justify-between">
-            <Button type="button" variant="secondary" @click="rotatedToken = null">
-              Zavřít
-            </Button>
-            <Button as-child>
-              <a :href="rotatedFlashHref">Pokračovat k nastavení váhy</a>
-            </Button>
-          </DialogFooter>
-        </div>
-      </DialogContent>
-    </Dialog>
 
     <!-- Delete scale confirm -->
     <AlertDialog :open="deleteConfirmOpen" @update:open="deleteConfirmOpen = $event">

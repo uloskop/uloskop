@@ -222,16 +222,10 @@ footer a:focus-visible { outline-color: #ffba32; box-shadow: none; }
 :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) {
   border: none;
   border-radius: 1.25rem;
-  grid-template-columns: minmax(0, 1fr);
-  max-height: calc(100dvh - 2rem);
-  overflow-y: auto;
   box-shadow: 0 20px 70px #112c2340;
 }
 [data-slot="dialog-title"] { padding-right: 1.75rem; }
 :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) {
-  margin: 0;
-  background: transparent;
-  padding: 1rem 0 0;
   flex-wrap: wrap;
 }
 @media (prefers-reduced-motion: reduce) {

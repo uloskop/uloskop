@@ -34,9 +34,11 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
     <DialogContent
       data-slot="dialog-content"
       v-bind="{ ...$attrs, ...forwarded }"
-      :class="cn('bg-popover text-popover-foreground border-foreground grid max-w-[calc(100%-2rem)] gap-4 rounded-md border-2 p-6 text-base sm:max-w-lg fixed top-1/2 left-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2 outline-none', props.class)"
+      :class="cn('bg-popover text-popover-foreground border-foreground max-w-[calc(100%-2rem)] overflow-hidden rounded-md border-2 text-base sm:max-w-lg fixed top-1/2 left-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2 outline-none', props.class)"
     >
-      <slot />
+      <div class="grid grid-cols-1 max-h-[calc(100dvh-2rem)] gap-4 overflow-y-auto overscroll-contain p-6">
+        <slot />
+      </div>
 
       <DialogClose
         v-if="showCloseButton"

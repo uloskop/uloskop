@@ -107,10 +107,6 @@ export interface PatchScaleResponse {
   share_id: string | null
 }
 
-export interface RotateTokenResponse {
-  token: string
-}
-
 export interface AuthUser {
   email: string
   has_password: boolean

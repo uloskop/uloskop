@@ -146,7 +146,7 @@ async function onConfirmDelete() {
 
 <template>
   <Dialog v-model:open="open">
-    <DialogContent class="max-h-[92dvh] overflow-y-auto sm:max-w-xl">
+    <DialogContent class="sm:max-w-xl">
       <DialogHeader>
         <DialogTitle class="text-xl font-bold">
           {{ apiary ? 'Upravit stanoviště' : 'Nové stanoviště' }}
@@ -157,10 +157,6 @@ async function onConfirmDelete() {
       </DialogHeader>
 
       <form class="space-y-5" novalidate @submit.prevent="onSubmit">
-        <p v-if="error" role="alert" class="form-error">
-          {{ error }}
-        </p>
-
         <div class="space-y-1.5">
           <Label for="apiary-name">Název</Label>
           <Input
@@ -220,17 +216,21 @@ async function onConfirmDelete() {
           </Button>
         </fieldset>
 
-        <DialogFooter class="flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
+        <DialogFooter class="flex-row flex-wrap items-center justify-end gap-2">
+          <p v-if="error" role="alert" class="form-error basis-full">
+            {{ error }}
+          </p>
           <Button
             v-if="apiary"
             type="button"
             variant="destructive-outline"
+            class="mr-auto"
             :disabled="saving"
             @click="deleteOpen = true"
           >
             <Trash2 class="size-4" aria-hidden="true" /> Smazat stanoviště
           </Button>
-          <div class="flex flex-col-reverse gap-2 sm:ml-auto sm:flex-row">
+          <div class="flex gap-2">
             <Button type="button" variant="secondary" :disabled="saving" @click="open = false">
               Zrušit
             </Button>

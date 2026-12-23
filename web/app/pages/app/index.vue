@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight, Copy, MapPin, Pencil, Plus, User } from 'lucide-vue-next'
-import { toast } from 'vue-sonner'
+import { ChevronRight, MapPin, Pencil, Plus, User } from 'lucide-vue-next'
 import type { Apiary, CreateScaleResponse, MapApiary, ScaleSummary } from '~/types/api'
 import { Button } from '~/components/ui/button'
 import { Card, CardContent } from '~/components/ui/card'
@@ -82,13 +81,6 @@ function openApiaryDialog(a: Apiary | null) {
 }
 const creating = ref(false)
 const createError = ref('')
-const createdScale = ref<CreateScaleResponse | null>(null)
-
-const flashHref = computed(() => {
-  if (!createdScale.value) return '/flash/'
-  return `/flash/#id=${encodeURIComponent(createdScale.value.id)}&token=${encodeURIComponent(createdScale.value.token)}`
-})
-
 async function loadScales() {
   loading.value = true
   errorMessage.value = ''
@@ -112,15 +104,7 @@ function openCreateDialog() {
   newName.value = ''
   newApiaryId.value = null
   createError.value = ''
-  createdScale.value = null
   createOpen.value = true
-}
-
-function onDialogOpenChange(open: boolean) {
-  createOpen.value = open
-  if (!open) {
-    createdScale.value = null
-  }
 }
 
 async function onCreateSubmit() {
@@ -140,25 +124,14 @@ async function onCreateSubmit() {
         apiary_id: newApiaryId.value,
       },
     })
-    createdScale.value = res
-    toast.success('Váha byla přidána.')
-    await loadScales()
+    // the setup page writes the ID and a fresh token into the scale by itself
+    await navigateTo(`/flash/#id=${encodeURIComponent(res.id)}`, { external: true })
   }
   catch (err) {
     createError.value = err instanceof Error ? err.message : 'Váhu se nepodařilo přidat.'
   }
   finally {
     creating.value = false
-  }
-}
-
-async function copyText(value: string, label: string) {
-  try {
-    await navigator.clipboard.writeText(value)
-    toast.success(`${label} bylo zkopírováno.`)
-  }
-  catch {
-    toast.error('Nepodařilo se zkopírovat do schránky.')
   }
 }
 
@@ -321,127 +294,56 @@ onMounted(() => {
       </section>
     </template>
 
-    <Dialog :open="createOpen" @update:open="onDialogOpenChange">
+    <Dialog v-model:open="createOpen">
       <DialogContent class="sm:max-w-lg">
-        <template v-if="!createdScale">
-          <DialogHeader>
-            <DialogTitle class="text-xl font-bold">
-              Přidat váhu
-            </DialogTitle>
-            <DialogDescription>
-              Pojmenujte váhu tak, abyste ji snadno poznali. Stanoviště můžete kdykoli změnit později.
-            </DialogDescription>
-          </DialogHeader>
+        <DialogHeader>
+          <DialogTitle class="text-xl font-bold">
+            Přidat váhu
+          </DialogTitle>
+          <DialogDescription>
+            Pojmenujte váhu tak, abyste ji snadno poznali. Stanoviště můžete kdykoli změnit později.
+          </DialogDescription>
+        </DialogHeader>
 
-          <form class="space-y-4" @submit.prevent="onCreateSubmit">
-            <p
-              v-if="createError"
-              role="alert"
-              class="form-error"
-            >
-              {{ createError }}
-            </p>
+        <form class="space-y-4" @submit.prevent="onCreateSubmit">
+          <p
+            v-if="createError"
+            role="alert"
+            class="form-error"
+          >
+            {{ createError }}
+          </p>
 
-            <div class="space-y-1.5">
-              <Label for="scale-name">Název</Label>
-              <Input
-                id="scale-name"
-                v-model="newName"
-                type="text"
-                maxlength="60"
-                required
-                placeholder="Např. Úl č. 3"
-                :disabled="creating"
-              />
-            </div>
-
-            <ApiaryPicker
-              id="scale-apiary"
-              v-model="newApiaryId"
-              :apiaries="apiaries"
+          <div class="space-y-1.5">
+            <Label for="scale-name">Název</Label>
+            <Input
+              id="scale-name"
+              v-model="newName"
+              type="text"
+              maxlength="60"
+              required
+              placeholder="Např. Úl č. 3"
               :disabled="creating"
-              @created="a => apiaries.push(a)"
             />
-
-            <DialogFooter class="gap-2 pt-2">
-              <Button type="button" variant="secondary" :disabled="creating" @click="createOpen = false">
-                Zrušit
-              </Button>
-              <Button type="submit" :disabled="creating">
-                {{ creating ? 'Vytvářím…' : 'Vytvořit váhu' }}
-              </Button>
-            </DialogFooter>
-          </form>
-        </template>
-
-        <template v-else>
-          <DialogHeader>
-            <DialogTitle class="text-xl font-bold">
-              Váha je připravena
-            </DialogTitle>
-            <DialogDescription>Do váhy uložte ID a token.</DialogDescription>
-          </DialogHeader>
-
-          <div class="space-y-4">
-            <p
-              role="alert"
-              class="notice font-bold"
-            >
-              Token je tajný a už ho znovu neukážeme. Uložte ho do váhy hned teď.
-            </p>
-
-            <div class="space-y-1.5">
-              <Label for="created-scale-id">ID váhy</Label>
-              <div class="flex gap-2">
-                <Input
-                  id="created-scale-id"
-                  :model-value="createdScale.id"
-                  readonly
-                  class="font-mono text-sm"
-                />
-                <Button
-                  type="button"
-                  variant="secondary"
-                  aria-label="Kopírovat ID váhy"
-                  @click="copyText(createdScale.id, 'ID váhy')"
-                >
-                  <Copy class="size-4" aria-hidden="true" />
-                  <span>Kopírovat</span>
-                </Button>
-              </div>
-            </div>
-
-            <div class="space-y-1.5">
-              <Label for="created-scale-token">Token váhy</Label>
-              <div class="flex gap-2">
-                <Input
-                  id="created-scale-token"
-                  :model-value="createdScale.token"
-                  readonly
-                  class="font-mono text-sm"
-                />
-                <Button
-                  type="button"
-                  variant="secondary"
-                  aria-label="Kopírovat token váhy"
-                  @click="copyText(createdScale.token, 'Token')"
-                >
-                  <Copy class="size-4" aria-hidden="true" />
-                  <span>Kopírovat</span>
-                </Button>
-              </div>
-            </div>
-
-            <DialogFooter class="flex-col gap-2 pt-2 sm:flex-row sm:justify-between">
-              <Button type="button" variant="secondary" @click="onDialogOpenChange(false)">
-                Zavřít
-              </Button>
-              <Button as-child>
-                <a :href="flashHref">Pokračovat k nastavení váhy</a>
-              </Button>
-            </DialogFooter>
           </div>
-        </template>
+
+          <ApiaryPicker
+            id="scale-apiary"
+            v-model="newApiaryId"
+            :apiaries="apiaries"
+            :disabled="creating"
+            @created="a => apiaries.push(a)"
+          />
+
+          <DialogFooter class="gap-2">
+            <Button type="button" variant="secondary" :disabled="creating" @click="createOpen = false">
+              Zrušit
+            </Button>
+            <Button type="submit" :disabled="creating">
+              {{ creating ? 'Vytvářím…' : 'Pokračovat k nastavení' }}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
 
