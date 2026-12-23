@@ -55,3 +55,11 @@ main>.err,main>.note{margin-top:1.5rem}
 .status.off{color:var(--s-muted)}
 pre{margin:0;font:400 .85rem/1.5 var(--s-mono);white-space:pre-wrap;word-break:break-all}
 #log{height:14rem;overflow:auto;padding:.8rem 1rem;background:var(--s-fg);color:var(--s-primary-fg);border-radius:var(--s-radius);word-break:normal;scrollbar-color:var(--s-input) var(--s-fg)}
+
+/* wide screens: steps on the left, the console stays in view on the right */
+@media (min-width:72rem){
+  .page{display:grid;grid-template-columns:minmax(0,1fr) 25rem;column-gap:1.5rem;align-content:start}
+  .page>*{grid-column:1;max-width:none}
+  .page>.console{grid-column:2;grid-row:2/span 9;position:sticky;top:1.5rem;align-self:start}
+  .console #log{height:clamp(14rem,calc(100vh - 16rem),34rem)}
+}
