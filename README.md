@@ -12,6 +12,7 @@ přes Wi-Fi na server, kde uvidíte graf a data si stáhnete jako CSV.
 | Složka | Obsah |
 |---|---|
 | `web/public/navod/` | montážní návod (HTML a PDF) |
+| `scripts/stavebnice/` | zdroj obrázkového návodu `/navod/stavebnice/`: kroky a 3D modely. Po úpravě `bun install` ve `web/`, `bun scripts/stavebnice/build.ts` a `bash scripts/build-manual-pdf.sh`. |
 | `firmware/` | firmware pro desku LaskaKit Meteo Mini (ESP32-C3) |
 | `web/public/flash/` | instalátor firmwaru a nastavení váhy z prohlížeče |
 | `backend/` | server v Go: účty, příjem měření, grafy, export CSV, sdílení |
@@ -54,4 +55,4 @@ firmware/build.sh                              # přeloží firmware (arduino-cl
 
 MIT.
 
-Výjimka: `web/public/navod/meteo-mini-*.svg` jsou kresby z [chiptron.cz](https://chiptron.cz/pinouty/laskakit-meteo-mini-pinout/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.cs), upraveno.
+Výjimka: `web/public/navod/meteo-mini-*.svg` (a deska Meteo Mini na obrázcích ve `web/public/navod/stavebnice/img/`) jsou kresby z [chiptron.cz](https://chiptron.cz/pinouty/laskakit-meteo-mini-pinout/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.cs), upraveno.

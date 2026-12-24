@@ -1,0 +1,3 @@
+<!DOCTYPE html><meta charset="utf-8"><link rel="stylesheet" href="/site-chrome.css">
+<script type="importmap">{"imports":{"three":"/web/node_modules/three/build/three.module.js","three/addons/":"/web/node_modules/three/examples/jsm/"}}</script>
+<script type="module">import('./render.js').catch(e => fetch('/save/error', { method: 'POST', body: String(e.stack || e) }))</script>

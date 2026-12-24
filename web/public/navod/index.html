@@ -211,7 +211,7 @@ html.bw .bw-only{display:inline}
     <li><b>Potřebné znalosti</b>pájení, multimetr, nahrání firmwaru přes USB</li>
     <li><b>Schéma zapojení</b>na samostatné straně (kap. 05)</li>
   </ul>
-  <p class="actions screen-only"><a class="button honey" href="navod-sestaveni-ulove-vahy.pdf" download>Stáhnout PDF</a></p>
+  <p class="actions screen-only"><a class="button honey" href="stavebnice/">Návod v obrázcích</a><a class="button outline" href="navod-sestaveni-ulove-vahy.pdf" download>Stáhnout PDF</a></p>
 </header>
 
 <div class="note info"><p><strong>Váha je v rané fázi vývoje.</strong> Zatím jsme ji zkoušeli krátce a jen uvnitř. Dlouhodobý provoz venku se solárním panelem a teploměry ještě ověřený není, proto počítejte s možnými chybami. Stavíte a používáte ji na vlastní odpovědnost. Za případné škody neodpovídáme v rozsahu, v jakém to zákon dovoluje.</p></div>
@@ -309,7 +309,7 @@ html.bw .bw-only{display:inline}
 
 <h3 style="margin-top:4px">A · Příprava váhy, krabice a panelu</h3>
 
-<section class="step">
+<section class="step" id="krok-1">
   <div class="badge">1</div>
   <h3>Rozebrání váhy <span class="t">≈ 15 min</span></h3>
   <ul>
@@ -320,7 +320,7 @@ html.bw .bw-only{display:inline}
   <div class="done"><span class="box"></span> fotky pořízeny, kabel odstřižen</div>
 </section>
 
-<section class="step">
+<section class="step" id="krok-2">
   <div class="badge">2</div>
   <h3>Kontrola tenzometru multimetrem <span class="t">≈ 5 min</span></h3>
   <ul>
@@ -331,7 +331,7 @@ html.bw .bw-only{display:inline}
   <div class="done"><span class="box"></span> odpory sedí, napájecí pár určen</div>
 </section>
 
-<section class="step">
+<section class="step" id="krok-3">
   <div class="badge">3</div>
   <h3>Vrtání krabice <span class="t">≈ 20 min</span></h3>
   <p>Krabici upevníte tak, aby jedna dlouhá úzká stěna (158 × 60 mm) mířila dolů. Do ní přijdou tři zásuvky SP13: pro tenzometr, teploměr a panel. Všechno, co vede ven, tak půjde odpojit a krabici nebo váhu přenesete zvlášť. Voda po kabelech steče pryč a dovnitř nezateče. Každá zásuvka má jiný počet pinů, takže je nejde zaměnit. Před vrtáním se podívejte dovnitř, kde jsou sloupky na šrouby víka a žebra, a otvory k nim nedávejte.</p>
@@ -369,7 +369,7 @@ html.bw .bw-only{display:inline}
   <div class="done"><span class="box"></span> 3 otvory dole, 4 otvory vzadu</div>
 </section>
 
-<section class="step">
+<section class="step" id="krok-4">
   <div class="badge">4</div>
   <h3>Kabel panelu a dvoupinová vidlice SP13 <span class="t">≈ 25 min · pájení</span></h3>
   <ul>
@@ -415,7 +415,7 @@ html.bw .bw-only{display:inline}
   <div class="done"><span class="box"></span> + označeno · vidlice zapájena a sešroubována</div>
 </section>
 
-<section class="step">
+<section class="step" id="krok-5">
   <div class="badge">5</div>
   <h3>Dvoupinová zásuvka SP13 v krabici <span class="t">≈ 15 min · pájení</span></h3>
   <ul>
@@ -431,7 +431,7 @@ html.bw .bw-only{display:inline}
 <div class="diagram"><img src="meteo-mini-pinout.svg" width="1557" height="849" style="display:block;width:100%;min-width:560px;height:auto" alt="Deska Meteo Mini s popsanými konektory: baterie, solární panel, µŠup I2C, µŠup SPI, µŠup IO1 a µŠup IO10 pro teploměry. IO10 má pin 1 GND, pin 2 VSENSOR a pin 3 GPIO10."></div>
 <p class="cap">Pinout: <a href="https://chiptron.cz/pinouty/laskakit-meteo-mini-pinout/">chiptron.cz</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.cs">CC BY 4.0</a>, upraveno.</p>
 
-<section class="step">
+<section class="step" id="krok-6">
   <div class="badge">6</div>
   <h3>Tenzometr: čtyřpinový SP13 a Click <span class="t">≈ 40 min · pájení</span></h3>
   <ul>
@@ -444,7 +444,7 @@ html.bw .bw-only{display:inline}
   <div class="done"><span class="box"></span> konektor zapájen · odpory sedí i přes konektor · 4 vodiče ve svorkách</div>
 </section>
 
-<section class="step">
+<section class="step" id="krok-7">
   <div class="badge">7</div>
   <h3>Click → Meteo Mini <span class="t">≈ 5 min</span></h3>
   <ul>
@@ -454,7 +454,7 @@ html.bw .bw-only{display:inline}
   <div class="done"><span class="box"></span> 4 Dupont konce na správných pinech</div>
 </section>
 
-<section class="step">
+<section class="step" id="krok-8">
   <div class="badge">8</div>
   <h3>Teploměry: propojka JP1 a třípinový SP13 <span class="t">≈ 45 min · pájení</span></h3>
   <p><strong>Propojka JP1:</strong> bez ní váha teploměry často nenajde nebo je čte nespolehlivě. Odpojte od desky USB i baterii. Obě plošky JP1 krátce prohřejte tenkým hrotem a spojte je jednou kapkou cínu. Cín se nesmí dotknout rezistoru R15 ani modulu.</p>
@@ -526,7 +526,7 @@ html.bw .bw-only{display:inline}
   <div class="done"><span class="box"></span> JP1 spojená · sondy otestovány · třípinový konektor zapájen</div>
 </section>
 
-<section class="step">
+<section class="step" id="krok-9">
   <div class="badge">9</div>
   <h3>Oživení na stole <span class="t">≈ 30 min · počítač</span></h3>
   <ol>
@@ -541,7 +541,7 @@ html.bw .bw-only{display:inline}
   <div class="done"><span class="box"></span> 0x2A · 2 sondy · váha reaguje · baterie se nabíjí</div>
 </section>
 
-<section class="step">
+<section class="step" id="krok-10">
   <div class="badge">10</div>
   <h3>Kalibrace závažím <span class="t">≈ 15 min</span></h3>
   <ul>
@@ -555,7 +555,7 @@ html.bw .bw-only{display:inline}
 
 <h3>C · Montáž a instalace</h3>
 
-<section class="step">
+<section class="step" id="krok-11">
   <div class="badge">11</div>
   <h3>Lak a uzavření krabice <span class="t">≈ 30 min + schnutí</span></h3>
   <ul>
@@ -568,7 +568,7 @@ html.bw .bw-only{display:inline}
   <div class="done"><span class="box"></span> lak · zásuvky dotažené · silikagel · víko</div>
 </section>
 
-<section class="step">
+<section class="step" id="krok-12">
   <div class="badge">12</div>
   <h3>Krabice a sonda na váze <span class="t">≈ 20 min</span></h3>
   <ul>
@@ -583,7 +583,7 @@ html.bw .bw-only{display:inline}
   <div class="done"><span class="box"></span> krabice přišroubovaná · sonda #1 nalepená</div>
 </section>
 
-<section class="step">
+<section class="step" id="krok-13">
   <div class="badge">13</div>
   <h3>Instalace pod úl <span class="t">≈ 30 min · s včelařem</span></h3>
   <ul>

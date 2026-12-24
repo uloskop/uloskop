@@ -201,7 +201,7 @@ const demo = buildDemoData()
           </p>
           <div class="flex flex-wrap gap-3">
             <Button as-child size="lg" class="honey">
-              <a href="/navod/">
+              <a href="/navod/stavebnice/">
                 <BookOpen class="size-5" aria-hidden="true" />
                 Otevřít návod
               </a>
@@ -252,7 +252,7 @@ const demo = buildDemoData()
                     {{ step.linkLabel }} <ArrowRight class="size-5" aria-hidden="true" />
                   </NuxtLink>
                   <NuxtLink v-if="i === 0" to="/dily" class="text-link">Koupit díly</NuxtLink>
-                  <a v-if="i === 0" class="text-link" href="/navod/navod-sestaveni-ulove-vahy.pdf" download aria-label="Stáhnout návod v PDF">
+                  <a v-if="i === 0" class="text-link" href="/navod/stavebnice/ulova-vaha-v-obrazcich.pdf" download aria-label="Stáhnout návod v PDF">
                     <Download class="size-4" aria-hidden="true" /> PDF
                   </a>
                 </div>
