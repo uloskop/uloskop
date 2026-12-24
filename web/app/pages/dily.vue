@@ -2,7 +2,7 @@
 import { Copy } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import { Button } from '~/components/ui/button'
-import { hasAffiliate, parts, tools } from '~/data/parts'
+import { hasAffiliate, parts, pricesChecked, priceText, tools } from '~/data/parts'
 
 const config = useRuntimeConfig()
 const description = 'Seznam dílů na jednu solární úlovou váhu s odkazy do obchodů.'
@@ -12,7 +12,7 @@ useHead({
   meta: [{ name: 'description', content: description }],
 })
 
-const line = (p: typeof parts[number]) => `- ${p.qty} ks: ${p.name} (${p.use})${(p.links ?? []).map(l => `\n  ${l.label ?? l.shop}: ${l.url}${l.affiliate ? ' (affiliate odkaz)' : ''}`).join('')}`
+const line = (p: typeof parts[number]) => `- ${p.qty} ks: ${p.name} (${p.use})${(p.links ?? []).map(l => `\n  ${l.shop}${l.label ? `, ${l.label}` : ''}${l.price ? `, ${priceText(l)}` : ''}: ${l.url}${l.affiliate ? ' (affiliate odkaz)' : ''}`).join('')}`
 const prompt = `Stavím solární úlovou váhu podle návodu https://uloskop.cz/navod/ a potřebuji nakoupit díly s doručením do Česka.
 
 Díly na jednu váhu:
@@ -26,6 +26,8 @@ Udělej pro mě prosím toto:
 2. Co chybí nebo nemá odkaz, najdi jinde a dej mi přímý odkaz a obrázek nebo stránku s obrázkem. Náhrada musí mít stejné napětí, rozměry, typ konektoru a počet pinů. Pokud si nejsi jistý, napiš to.
 3. Sestav nákupní seznam podle obchodů s cenami, poštovným a součtem.
 Nic neobjednávej, nákup dokončím sám.`
+
+const checked = pricesChecked.split('-').reverse().map(Number).join('. ')
 
 async function copyPrompt() {
   try {
@@ -47,6 +49,12 @@ async function copyPrompt() {
         <strong>Reklama:</strong> odkazy označené „Affiliate“ jsou partnerské. Když přes ně nakoupíte, obchod nám zaplatí provizi a tím projekt podpoří. Vás to nestojí nic navíc.
       </p>
       <p v-else class="text-base text-muted-foreground">Některé odkazy mohou být partnerské (affiliate). Každý, ze kterého máme provizi, u tlačítka označíme.</p>
+      <p class="text-base text-muted-foreground">
+        Obchody s uvedenou cenou řadíme od nejlevnějšího. Provize pořadí neovlivňuje. Ceny jsou s&nbsp;DPH a bez poštovného, naposledy jsme je kontrolovali {{ checked }}. Většinu dílů má LaskaKit, takže kvůli poštovnému může vyjít levněji jedna větší objednávka.
+      </p>
+      <p class="text-base text-muted-foreground">
+        AliExpress otevře výsledky hledání. Prodejce vybírejte podle hodnocení a počtu prodejů, zkontrolujte počet pinů a počítejte s&nbsp;delším dodáním a dovozním poplatkem.
+      </p>
       <p class="notice">
         <strong>Váha je v rané fázi vývoje.</strong> Zatím jsme ji zkoušeli krátce a jen uvnitř. Dlouhodobý provoz venku se solárním panelem a teploměry ještě ověřený není, proto počítejte s možnými chybami. Stavíte a používáte ji na vlastní odpovědnost. Za případné škody neodpovídáme v rozsahu, v jakém to zákon dovoluje.
       </p>

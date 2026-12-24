@@ -2,7 +2,7 @@
 import { ExternalLink } from 'lucide-vue-next'
 import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
-import type { Part } from '~/data/parts'
+import { type Part, priceText } from '~/data/parts'
 
 defineProps<{ items: Part[] }>()
 </script>
@@ -12,20 +12,22 @@ defineProps<{ items: Part[] }>()
     <li v-for="part in items" :id="part.id" :key="part.id"
       class="flex scroll-mt-6 flex-wrap items-center gap-x-6 gap-y-3 py-5 target:bg-accent sm:flex-nowrap">
       <img :src="`/img/dily/${part.id}.svg`" alt="" width="112" height="84" loading="lazy" class="shrink-0">
-      <div class="min-w-0 flex-1 basis-48">
-        <h3 class="text-lg leading-snug">{{ part.name }}</h3>
-        <p class="text-base text-muted-foreground">{{ part.qty }} ks · {{ part.use }}</p>
-      </div>
-      <div v-if="part.links" class="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
-        <template v-for="link in part.links" :key="link.url">
-          <Badge v-if="link.affiliate" variant="secondary">Affiliate</Badge>
-          <Button as-child :variant="link.label ? 'outline' : 'default'">
-            <a :href="link.url" target="_blank" :rel="link.affiliate ? 'sponsored noopener' : 'noopener'"
-              :aria-label="`${part.name}${link.label ? `, ${link.label.toLowerCase()}` : ''}: otevřít obchod ${link.shop}`">
-              {{ link.label ?? link.shop }} <ExternalLink class="size-4" aria-hidden="true" />
+      <div class="min-w-0 flex-1 basis-48 space-y-3">
+        <div>
+          <h3 class="text-lg leading-snug">{{ part.name }}</h3>
+          <p class="text-base text-muted-foreground">{{ part.qty }} ks · {{ part.use }}</p>
+        </div>
+        <div v-if="part.links" class="flex flex-wrap gap-2">
+          <Button v-for="link in part.links" :key="link.url" as-child class="h-auto min-h-11 max-w-full whitespace-normal"
+            :variant="link.shop === part.links[0]!.shop ? 'default' : 'outline'">
+            <a :href="link.url" target="_blank" :rel="link.affiliate ? 'sponsored noopener' : 'noopener'">
+              <span class="sr-only">{{ part.name }}: </span>
+              <span>{{ link.shop }}{{ link.label ? `: ${link.label}` : '' }}<template v-if="link.price"> · {{ priceText(link) }}</template></span>
+              <Badge v-if="link.affiliate" variant="secondary">Affiliate</Badge>
+              <ExternalLink class="size-4" aria-hidden="true" />
             </a>
           </Button>
-        </template>
+        </div>
       </div>
     </li>
   </ul>
