@@ -19,7 +19,7 @@ RUN go mod download
 COPY backend/ ./
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /server .
 
-FROM alpine:3.23
+FROM alpine:3.25
 RUN apk add --no-cache tzdata ca-certificates wget && adduser -D -u 10001 app && mkdir /data && chown app /data
 COPY --from=api /server /server
 COPY --from=web /src/web/.output/public /web
