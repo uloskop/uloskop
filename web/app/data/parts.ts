@@ -3,7 +3,7 @@
 // At most three shops per part, cheapest first; commission never changes the order.
 // `en` is for the English page: shops that sell abroad in Europe, no US shops yet.
 // Prices are with VAT, without postage. `bun scripts/check-prices.ts` compares them with the shops.
-export const pricesChecked = '2026-12-24'
+export const pricesChecked = '2026-12-25'
 export interface ShopLink { shop: string, url: string, label?: string, price?: number, currency?: 'Kč' | 'USD' | 'EUR', affiliate?: boolean }
 interface Text { name: string, use: string, links?: ShopLink[] }
 export interface Part extends Text { id: string, img?: string, qty: string, en: Text }
@@ -91,7 +91,7 @@ export const cheapTools: Part[] = [
     { shop: 'LaskaKit', label: '0.5 mm', url: 'https://www.laskakit.cz/en/trubickova-pajka-sn-99-3-cu-0-7-0-5mm-50g/', price: 8.09, currency: 'EUR' },
   ] } },
   { id: 'multimetr', name: 'Multimetr s prozváněčkou, například XL830L', qty: '1', use: 'Kontrola polarity a spojů', links: [{ shop: 'Hadex', url: 'https://www.hadex.cz/p/r119-multimetr-xl830l', price: 140 }], en: { name: 'Multimeter with a continuity buzzer, such as the XL830L', use: 'Checking polarity and joints' } },
-  { id: 'kleste', name: 'Odizolovací kleště ProsKit CP-3001D (30–20 AWG)', qty: '1', use: 'Stažení izolace z tenkých kabelů. Výrobce je uvádí pro pevné dráty, na lanku je nejdřív vyzkoušejte na odřezku.', links: [{ shop: 'GME', url: 'https://www.gme.cz/v/1505107/proskit-cp-3001d-odizolovacie-klieste-169mm', price: 199 }], en: { name: 'Wire strippers for thin wires, such as the ProsKit CP-3001D (30–20 AWG)', use: 'Stripping thin cables. The maker lists them for solid wire, so try them on a scrap of stranded wire first.' } },
+  { id: 'kleste', name: 'Automatické odizolovací kleště YATO YT-22753 (0,03–10 mm²)', qty: '1', use: 'Vodič vložíte, zmáčknete a izolace je dole. První pokusy udělejte na odřezku, tenkému lanku můžou uštípnout drátky.', links: [{ shop: 'Alza', url: 'https://www.alza.cz/yato-kleste-odizolovaci-automaticke-195-mm-0-03-10-mm2-yt-22753-d13055530.htm', price: 349 }], en: { name: 'Automatic wire strippers, such as the YATO YT-22753 (0.03–10 mm²)', use: 'Insert the wire and squeeze. Practice on a scrap first, because they can nick the strands of very thin wire.' } },
 ]
 
 export const proTools: Part[] = [
@@ -105,7 +105,7 @@ export const proTools: Part[] = [
   { id: 'multimetr-pro', img: 'multimetr', name: 'Multimetr UNI-T UT161D', qty: '1', use: 'Změří i mikroampéry, takže ověříte odběr váhy ve spánku, a má teplotní sondu.', links: [{ shop: 'Heureka', label: 'srovnání cen, od', url: 'https://ampermetry-a-voltmetry.heureka.cz/uni-t-ut161d/', price: 1499 }], en: { name: 'UNI-T UT161D multimeter', use: 'Also measures microamps, so you can check the sleep current of the scale, and has a temperature probe.', links: [
     { shop: 'AliExpress', label: 'search', url: 'https://www.aliexpress.com/w/wholesale-UNI-T-UT161D.html' },
   ] } },
-  { id: 'kleste-pro', img: 'kleste', name: 'Odizolovací kleště iFixit Mandible (30–10 AWG)', qty: '1', use: 'Zvládnou tenké vodiče konektorů JST i kabel panelu.', links: [{ shop: 'Alza', url: 'https://www.alza.cz/hobby/ifixit-mandible-wire-strippers-d13073391.htm', price: 469 }], en: { name: 'iFixit Mandible wire strippers (30–10 AWG)', use: 'For both the thin wires of JST connectors and the panel cable.' } },
+  { id: 'kleste-pro', img: 'kleste', name: 'Odizolovací kleště iFixit Mandible (30–10 AWG)', qty: '1', use: 'Mají otvor pro každou tloušťku vodiče, takže jsou k tenkým lankům šetrnější. Práce s nimi je pomalejší.', links: [{ shop: 'Alza', url: 'https://www.alza.cz/hobby/ifixit-mandible-wire-strippers-d13073391.htm', price: 469 }], en: { name: 'iFixit Mandible wire strippers (30–10 AWG)', use: 'A separate hole for each wire size makes them gentler on thin stranded wire, but slower to work with.' } },
 ]
 
 export const sharedTools: Part[] = [
