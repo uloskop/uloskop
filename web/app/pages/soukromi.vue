@@ -42,10 +42,11 @@ useHead(() => ({
         <li>pokud se přihlašujete přes Google, trvalý identifikátor vašeho účtu Google; jméno, fotku ani heslo od Googlu nedostáváme,</li>
         <li>naměřená data z vašich vah (hmotnost, případně teplota a napětí baterie),</li>
         <li>technické údaje ze zařízení: MAC adresu váhy, verzi firmwaru a sílu signálu Wi-Fi,</li>
-        <li>názvy vašich stanovišť a jejich zeměpisné souřadnice, pokud je zadáte.</li>
+        <li>názvy vašich stanovišť a jejich zeměpisné souřadnice, pokud je zadáte,</li>
+        <li>historii polohy vah: kdy a na kterých souřadnicích váha stála, aby starší měření šlo přiřadit ke správnému místu a počasí. Smaže se spolu s váhou nebo účtem, ne se stanovištěm.</li>
       </ul>
       <p>
-        Souřadnice stanovišť vidíte jen vy po přihlášení. Ve sdíleném grafu ani v grafu vloženém na jiný web se nikdy nezobrazují, nejvýše název stanoviště.
+        Souřadnice stanovišť vidíte jen vy po přihlášení, historie polohy se na webu nezobrazuje. Ve sdíleném grafu ani v grafu vloženém na jiný web se nikdy nezobrazují, nejvýše název stanoviště.
       </p>
     </section>
 

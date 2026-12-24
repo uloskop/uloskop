@@ -103,6 +103,44 @@ CREATE INDEX IF NOT EXISTS idx_email_tokens_user_id ON email_tokens(user_id);
 CREATE INDEX IF NOT EXISTS idx_email_tokens_expires_at ON email_tokens(expires_at);
 `
 
+// scale_locations keeps where each scale stood and since when (NULL = unknown), so old
+// readings stay matched to the right weather. Triggers catch every way a location changes,
+// including ON DELETE SET NULL when an apiary is removed.
+const locationsSQL = `
+CREATE TABLE IF NOT EXISTS scale_locations(
+	scale_id TEXT NOT NULL REFERENCES scales(id) ON DELETE CASCADE,
+	since INTEGER NOT NULL,
+	lat REAL,
+	lon REAL,
+	PRIMARY KEY(scale_id, since)
+) WITHOUT ROWID;
+
+CREATE TRIGGER IF NOT EXISTS scale_location_created AFTER INSERT ON scales WHEN NEW.apiary_id IS NOT NULL BEGIN
+	INSERT INTO scale_locations SELECT NEW.id, unixepoch(), lat, lon FROM apiaries WHERE id = NEW.apiary_id
+		ON CONFLICT DO UPDATE SET lat = excluded.lat, lon = excluded.lon;
+END;
+
+CREATE TRIGGER IF NOT EXISTS scale_location_moved AFTER UPDATE OF apiary_id ON scales WHEN OLD.apiary_id IS NOT NEW.apiary_id BEGIN
+	INSERT INTO scale_locations VALUES (NEW.id, unixepoch(),
+		(SELECT lat FROM apiaries WHERE id = NEW.apiary_id), (SELECT lon FROM apiaries WHERE id = NEW.apiary_id))
+		ON CONFLICT DO UPDATE SET lat = excluded.lat, lon = excluded.lon;
+END;
+
+CREATE TRIGGER IF NOT EXISTS scale_location_apiary_moved AFTER UPDATE OF lat, lon ON apiaries
+WHEN OLD.lat IS NOT NEW.lat OR OLD.lon IS NOT NEW.lon BEGIN
+	INSERT INTO scale_locations SELECT id, unixepoch(), NEW.lat, NEW.lon FROM scales WHERE apiary_id = NEW.id
+		ON CONFLICT DO UPDATE SET lat = excluded.lat, lon = excluded.lon;
+END;
+
+-- (changes within one second overwrite each other: ON CONFLICT, because a foreign key
+-- action ignores INSERT OR REPLACE)
+
+-- scales from before this table: assume they always stood where they are now
+INSERT INTO scale_locations
+SELECT s.id, s.created_at, a.lat, a.lon FROM scales s JOIN apiaries a ON a.id = s.apiary_id
+WHERE a.lat IS NOT NULL AND NOT EXISTS (SELECT 1 FROM scale_locations l WHERE l.scale_id = s.id);
+`
+
 func openDB(dbPath string) (*sql.DB, error) {
 	if dbPath != ":memory:" && !strings.HasPrefix(dbPath, "file:") {
 		dir := filepath.Dir(dbPath)
@@ -143,6 +181,10 @@ func openDB(dbPath string) (*sql.DB, error) {
 	if err := migrateApiaries(db); err != nil {
 		_ = db.Close()
 		return nil, fmt.Errorf("migrate apiaries: %w", err)
+	}
+	if _, err := db.Exec(locationsSQL); err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("init scale locations: %w", err)
 	}
 	if err := migrateGoogle(db); err != nil {
 		_ = db.Close()
