@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ExternalLink } from 'lucide-vue-next'
-import { Badge } from '~/components/ui/badge'
+import { Copy } from 'lucide-vue-next'
+import { toast } from 'vue-sonner'
 import { Button } from '~/components/ui/button'
-import { hasAffiliate, parts } from '~/data/parts'
+import { hasAffiliate, parts, tools } from '~/data/parts'
 
 const config = useRuntimeConfig()
 const description = 'Seznam dílů na jednu solární úlovou váhu s odkazy do obchodů.'
@@ -11,6 +11,29 @@ useHead({
   title: `Díly na váhu – ${config.public.siteName}`,
   meta: [{ name: 'description', content: description }],
 })
+
+const line = (p: typeof parts[number]) => `- ${p.qty} ks: ${p.name} (${p.use})${(p.links ?? []).map(l => `\n  ${l.label ?? l.shop}: ${l.url}${l.affiliate ? ' (affiliate odkaz)' : ''}`).join('')}`
+const prompt = `Stavím solární úlovou váhu podle návodu https://uloskop.cz/navod/ a potřebuji nakoupit díly s doručením do Česka.
+
+Díly na jednu váhu:
+${parts.map(line).join('\n')}
+
+Nářadí (zeptej se mě, co už mám):
+${tools.map(line).join('\n')}
+
+Udělej pro mě prosím toto:
+1. Otevři odkazy a ověř cenu a dostupnost.
+2. Co chybí nebo nemá odkaz, najdi jinde a dej mi přímý odkaz a obrázek nebo stránku s obrázkem. Náhrada musí mít stejné napětí, rozměry, typ konektoru a počet pinů. Pokud si nejsi jistý, napiš to.
+3. Sestav nákupní seznam podle obchodů s cenami, poštovným a součtem.
+Nic neobjednávej, nákup dokončím sám.`
+
+async function copyPrompt() {
+  try {
+    await navigator.clipboard.writeText(prompt)
+    toast.success('Zadání je zkopírované.')
+  }
+  catch { toast.error('Kopírování nefunguje. Označte text zadání a zkopírujte ho ručně.') }
+}
 </script>
 
 <template>
@@ -25,29 +48,26 @@ useHead({
       </p>
     </header>
 
-    <ul class="divide-y border-y">
-      <li v-for="part in parts" :id="part.id" :key="part.id"
-        class="flex scroll-mt-6 flex-wrap items-center justify-between gap-x-8 gap-y-3 py-5 target:bg-accent sm:flex-nowrap">
-        <div>
-          <h2 class="text-lg leading-snug">{{ part.name }}</h2>
-          <p class="text-base text-muted-foreground">{{ part.qty }} ks · {{ part.use }}</p>
-        </div>
-        <div class="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">
-          <template v-for="link in part.links" :key="link.url">
-            <Badge v-if="link.affiliate" variant="secondary">Affiliate</Badge>
-            <Button as-child :variant="link.label ? 'outline' : 'default'">
-              <a :href="link.url" target="_blank" :rel="link.affiliate ? 'sponsored noopener' : 'noopener'"
-                :aria-label="`${part.name}${link.label ? `, ${link.label.toLowerCase()}` : ''}: otevřít obchod ${link.shop}`">
-                {{ link.label ?? link.shop }} <ExternalLink class="size-4" aria-hidden="true" />
-              </a>
-            </Button>
-          </template>
-          <span v-if="!part.links" class="text-base text-muted-foreground">{{ part.hint ?? 'Hledejte podle názvu' }}</span>
-        </div>
-      </li>
-    </ul>
+    <section class="space-y-4">
+      <h2>Díly</h2>
+      <PartList :items="parts" />
+    </section>
+    <section class="space-y-4">
+      <h2>Nářadí, bez kterého to nepůjde</h2>
+      <PartList :items="tools" />
+      <p class="text-base text-muted-foreground">Drobné nářadí, jako kleště a šroubováky, je vypsané v&nbsp;<a href="/navod/" class="font-bold underline underline-offset-4">návodu</a>.</p>
+    </section>
+    <section class="space-y-4">
+      <h2>Nechte si nákup připravit od Claude</h2>
+      <p class="max-w-prose">Zkopírujte zadání a vložte ho do Claude nebo jiného AI asistenta s&nbsp;přístupem na web. Ověří dostupnost, najde náhrady a sestaví nákupní seznam.</p>
+      <Button type="button" @click="copyPrompt"><Copy class="size-4" aria-hidden="true" /> Zkopírovat zadání</Button>
+      <details>
+        <summary class="cursor-pointer font-bold">Zobrazit text zadání</summary>
+        <pre class="mt-3 max-h-96 overflow-auto rounded-lg border bg-card p-4 text-sm whitespace-pre-wrap break-words">{{ prompt }}</pre>
+      </details>
+    </section>
     <p class="text-base text-muted-foreground">
-      Před nákupem porovnejte typ a rozměry s&nbsp;názvem v&nbsp;seznamu, obchody nabídku mění.
+      Obrázky jsou ilustrační kresby. Před nákupem porovnejte typ a rozměry s&nbsp;názvem v&nbsp;seznamu, obchody nabídku mění.
     </p>
   </div>
 </template>

@@ -37,7 +37,7 @@ const steps = [
   {
     icon: Hammer,
     title: 'Postavte váhu',
-    text: 'Běžnou plošinovou váhu přestavíte za 3 až 4 hodiny. Stačí zapájet čtyři spoje. V návodu najdete seznam dílů i schéma zapojení.',
+    text: 'Běžnou plošinovou váhu přestavíte za 4 až 5 hodin. Budete potřebovat páječku a multimetr. V návodu najdete seznam dílů i schéma zapojení.',
     linkLabel: 'Návod k sestavení',
     href: '/navod/',
     external: true,

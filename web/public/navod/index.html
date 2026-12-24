@@ -202,13 +202,13 @@ html.bw .bw-only{display:inline}
 <main class="wrap" id="obsah" tabindex="-1">
 
 <header class="cover">
-  <div class="kicker">Úloskop · montážní návod · verze 12. 12. 2026<span class="bw-only"> · černobílá verze</span></div>
+  <div class="kicker">Úloskop · montážní návod · verze 24. 12. 2026<span class="bw-only"> · černobílá verze</span></div>
   <h1>Sestavení úlové váhy</h1>
   <p class="sub">Postup od krabice s díly po váhu, která stojí pod úlem a každých 15 minut posílá hmotnost a teplotu přes Wi-Fi. Návod platí pro jednu váhu. Jde o přestavbu nerezové plošinové váhy Steinberg: původní elektroniku nahrazuje deska LaskaKit Meteo Mini (ESP32-C3) s 24bitovým převodníkem NAU7802, napájení obstarává Li-Ion akumulátor dobíjený solárním panelem 6 W.</p>
   <ul class="facts">
-    <li><b>Čas</b>první váha asi 3–4 h, další asi 2 h</li>
-    <li><b>Pájení</b>4 spoje (konektor panelu)</li>
-    <li><b>Potřebné znalosti</b>multimetr, nahrání firmwaru přes USB</li>
+    <li><b>Čas</b>první váha asi 4–5 h, další asi 3 h</li>
+    <li><b>Pájení</b>3 konektory a 1 propojka na desce</li>
+    <li><b>Potřebné znalosti</b>pájení, multimetr, nahrání firmwaru přes USB</li>
     <li><b>Schéma zapojení</b>na samostatné straně (kap. 05)</li>
   </ul>
   <p class="actions screen-only"><a class="button honey" href="navod-sestaveni-ulove-vahy.pdf" download>Stáhnout PDF</a></p>
@@ -218,7 +218,7 @@ html.bw .bw-only{display:inline}
 
 <h2><span class="n">01</span>Jak vypadá hotová váha</h2>
 <div class="diagram">
-<svg viewBox="0 0 900 360" role="img" aria-label="Boční pohled: úl stojí celou plochou na plošinové váze, ta na vyrovnaných dlaždicích. Pod plošinou ve stínu je krabice s elektronikou, průchodky míří dolů. Kabel vede k solárnímu panelu na kolíku vedle úlu, panel míří na jih se sklonem 60°.">
+<svg viewBox="0 0 900 360" role="img" aria-label="Boční pohled: úl stojí celou plochou na plošinové váze, ta na vyrovnaných dlaždicích. Pod plošinou ve stínu je krabice s elektronikou, konektory míří dolů. Kabel vede k solárnímu panelu na kolíku vedle úlu, panel míří na jih se sklonem 60°.">
   <rect class="sky" x="0" y="0" width="900" height="310"/>
   <rect class="soil" x="0" y="310" width="900" height="50"/>
   <!-- slabs -->
@@ -240,7 +240,7 @@ html.bw .bw-only{display:inline}
   <text x="275" y="58" text-anchor="middle" class="ts">víko · sem při kontrole položíte 10 kg cukru</text>
   <!-- enclosure under platform -->
   <rect class="blk" x="168" y="264" width="66" height="26" rx="3"/>
-  <rect class="gland" x="176" y="290" width="9" height="6"/><rect class="gland" x="194" y="290" width="9" height="6"/><rect class="hous" x="214" y="290" width="11" height="7"/>
+  <rect class="hous" x="176" y="290" width="11" height="7"/><rect class="hous" x="195" y="290" width="11" height="7"/><rect class="hous" x="214" y="290" width="11" height="7"/>
   <!-- cable to panel -->
   <path class="cable" d="M219 297 C 230 330, 420 335, 560 322 S 690 300, 700 230"/>
   <!-- stake + panel -->
@@ -255,7 +255,7 @@ html.bw .bw-only{display:inline}
   <text x="770" y="166" class="ts">panel míří na jih</text>
   <text x="700" y="345" text-anchor="middle" class="ts">kolík nebo stojan, ne víko úlu</text>
   <!-- callouts -->
-  <path class="dim" d="M168 277 L60 225"/><text x="20" y="200" class="tb">krabice</text><text x="20" y="216" class="ts">ve stínu, průchodky dolů</text>
+  <path class="dim" d="M168 277 L60 225"/><text x="20" y="200" class="tb">krabice</text><text x="20" y="216" class="ts">ve stínu, konektory dolů</text>
   <path class="dim" d="M300 275 L470 228"/><text x="476" y="222" class="tb">DS18B20 #1</text><text x="476" y="238" class="ts">přilepené na tělo tenzometru</text>
   <path class="dim" d="M400 160 L470 140"/><text x="476" y="134" class="tb">úl stojí celou plochou</text><text x="476" y="150" class="ts">a ničeho jiného se nedotýká</text>
   <text x="430" y="292" class="ts">kabel panelu 4,9 m · konektor SP13 u krabice</text>
@@ -270,15 +270,15 @@ html.bw .bw-only{display:inline}
 <tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/dily/#deska">LaskaKit Meteo Mini v4.1</a> (ESP32-C3)</td><td class="c">1</td><td>Řídicí deska s Wi-Fi a solární nabíječkou</td></tr>
 <tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/dily/#prevodnik">MIKROE Load Cell 2 Click</a> (NAU7802)</td><td class="c">1</td><td>24bitový převodník pro tenzometr</td></tr>
 <tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/dily/#kabel-i2c">Kabel µŠup / STEMMA QT → Dupont samice, 4 piny</a></td><td class="c">1</td><td>Propojení Click → deska (I²C)</td></tr>
-<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/dily/#kabel-teplomery">Kabel JST-SH 3pin, 10 cm, oboustranný</a></td><td class="c">1</td><td>Přívod teploměrů do desky; přestřihne se v půlce</td></tr>
-<tr><td><span class="box"></span></td><td>Kabel JST-PH 2pin, 20 cm, konektor jen na jednom konci (GME 899-643)</td><td class="c">1</td><td>Zásuvka SP13 → vstup SOLAR</td></tr>
+<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/dily/#kabel-teplomery">Kabel JST-SH 3pin, 10 cm, oboustranný</a></td><td class="c">1</td><td>Od zásuvky teploměru do desky; přestřihne se v půlce</td></tr>
+<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/dily/#kabel-solar">Kabel JST-PH 2pin, 20 cm</a>, konektor jen na jednom konci</td><td class="c">1</td><td>Zásuvka SP13 → vstup SOLAR</td></tr>
 <tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/dily/#baterie">Akumulátor LaskaKit Li-Ion 2×18650 1S2P, 6400 mAh</a>, s ochranou</td><td class="c">1</td><td>Napájení</td></tr>
-<tr><td><span class="box"></span></td><td>Solární panel SP66 6 V / 6 W s kabelem 4,9 m a držákem</td><td class="c">1</td><td>Dobíjení</td></tr>
+<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/dily/#panel">Solární panel SP66-50W, 6 V / 6 W</a>, s kabelem 4,9 m a držákem</td><td class="c">1</td><td>Dobíjení</td></tr>
 <tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/dily/#teplomery">Teplotní sonda DS18B20, vodotěsná, 100 cm</a></td><td class="c">2</td><td>#1 na tenzometr (teplotní kompenzace), #2 v krabici u baterie</td></tr>
-<tr><td><span class="box"></span></td><td>Instalační krabička Hadex SP-F2-2, 158 × 90 × 60 mm, IP65</td><td class="c">1</td><td>Kryt elektroniky</td></tr>
-<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/dily/#pruchodky">Kabelová průchodka PG7</a> (kabel 3–6,5 mm)</td><td class="c">2</td><td>G1 kabel tenzometru, G2 kabel DS18B20 #1</td></tr>
-<tr><td><span class="box"></span></td><td>Konektor SP13 IP68, 2 piny: <a href="https://uloskop.cz/dily/#konektor">zásuvka do panelu</a> + <a href="https://uloskop.cz/dily/#konektor">vidlice na kabel</a></td><td class="c">1+1</td><td>Odpojitelný přívod od solárního panelu</td></tr>
-<tr><td><span class="box"></span></td><td>Svorka WAGO 221-413 (3 vodiče)</td><td class="c">3</td><td>Spojení obou teploměrů s přívodem do desky</td></tr>
+<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/dily/#krabice">Instalační krabička Hadex SP-F2-2</a>, 158 × 90 × 60 mm, IP65</td><td class="c">1</td><td>Kryt elektroniky</td></tr>
+<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/dily/#konektor-vaha">Konektor SP13, 4 piny</a> (zásuvka + vidlice)</td><td class="c">1+1</td><td>Odpojitelný kabel tenzometru</td></tr>
+<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/dily/#konektor-teplomer">Konektor SP13, 3 piny</a> (zásuvka + vidlice)</td><td class="c">1+1</td><td>Odpojitelný teploměr #1</td></tr>
+<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/dily/#konektor-panel">Konektor SP13, 2 piny</a> (zásuvka + vidlice)</td><td class="c">1+1</td><td>Odpojitelný solární panel</td></tr>
 <tr><td><span class="box"></span></td><td>Šroub M5 × 10 nerez s půlkulatou hlavou + matice M5</td><td class="c">4+4</td><td>Upevnění krabice k rámu váhy</td></tr>
 <tr><td><span class="box"></span></td><td>Nosná destička z PETG (3D tisk)</td><td class="c">1</td><td>Podklad pro desky v krabici</td></tr>
 <tr><td><span class="box"></span></td><td>Silikagel (pohlcovač vlhkosti)</td><td class="c">1 sáček</td><td>Proti kondenzaci v krabici</td></tr>
@@ -289,22 +289,20 @@ html.bw .bw-only{display:inline}
 <h3>Nářadí</h3>
 <div class="grid2">
 <ul>
-  <li>Pájka a cín (4 spoje na konektoru SP13)</li>
+  <li><strong>Páječka s tenkým hrotem</strong>, trubičkový cín a tavidlo. Bez pájení váhu nesestavíte.</li>
   <li>Multimetr (odpor, napětí, prozvánění)</li>
   <li>Odizolovací kleště, štípačky</li>
-  <li>Malý plochý šroubovák (svorky na Clicku)</li>
-  <li>Imbusový klíč na šrouby M5</li>
+  <li>Malý plochý šroubovák, imbusový klíč na M5</li>
 </ul>
 <ul>
-  <li>Vrtačka, stupňovitý vrták do plastu (Ø 12,5 a 13 mm), vrták Ø 5,5 mm</li>
-  <li>Horkovzdušná pistole nebo zapalovač na bužírky</li>
-  <li>Malý štětec na lak</li>
-  <li>Počítač s kabelem USB-C a prohlížečem Chrome nebo Edge</li>
-  <li>Kalibrační závaží: kotouče z posilovny, ideálně 2 × 10 kg</li>
+  <li>Vrtačka, stupňovitý vrták do plastu (do Ø 13 mm), vrták Ø 5,5 mm</li>
+  <li>Zapalovač na bužírky, štětec na lak</li>
+  <li>Počítač s Chrome nebo Edge, kabel USB-C</li>
+  <li>Závaží na kalibraci, ideálně 2 × 10 kg</li>
 </ul>
 </div>
 
-<div class="note info"><p><strong>Než začnete stavět víc vah najednou:</strong> otestujte všechny teploměry DS18B20 vedle sebe ve stejné teplotě (krok 7). Jde o levné kopie a kus, který se liší o víc než asi 0,5 °C, je lepší vyřadit hned, ne až po zalepení na tenzometr.</p></div>
+<div class="note info"><p><strong>Než začnete stavět víc vah najednou:</strong> otestujte všechny teploměry DS18B20 vedle sebe ve stejné teplotě (krok 8). Jde o levné kopie a kus, který se liší o víc než asi 0,5 °C, je lepší vyřadit hned, ne až po zalepení na tenzometr.</p></div>
 
 <h2><span class="n">03</span>Postup krok za krokem</h2>
 
@@ -335,29 +333,28 @@ html.bw .bw-only{display:inline}
 <section class="step">
   <div class="badge">3</div>
   <h3>Vrtání krabice <span class="t">≈ 20 min</span></h3>
-  <p>Krabici upevníte tak, aby jedna dlouhá úzká stěna (158 × 60 mm) mířila dolů. Do ní přijdou obě průchodky a zásuvka panelu, takže voda po kabelech steče pryč a dovnitř nezateče. Před vrtáním se podívejte dovnitř, kde jsou sloupky na šrouby víka a žebra, a otvory k nim nedávejte.</p>
+  <p>Krabici upevníte tak, aby jedna dlouhá úzká stěna (158 × 60 mm) mířila dolů. Do ní přijdou tři zásuvky SP13: pro tenzometr, teploměr a panel. Všechno, co vede ven, tak půjde odpojit a krabici nebo váhu přenesete zvlášť. Voda po kabelech steče pryč a dovnitř nezateče. Každá zásuvka má jiný počet pinů, takže je nejde zaměnit. Před vrtáním se podívejte dovnitř, kde jsou sloupky na šrouby víka a žebra, a otvory k nim nedávejte.</p>
   <div class="diagram">
-  <svg viewBox="0 0 640 250" role="img" aria-label="Výkres spodní stěny krabice 158 × 60 mm: G1 a G2 průměr 12,5 mm ve vzdálenosti 32 a 64 mm od levého okraje, SP13 průměr 13 mm ve vzdálenosti 124 mm, všechny v polovině výšky spodku krabice.">
+  <svg viewBox="0 0 640 250" role="img" aria-label="Výkres spodní stěny krabice 158 × 60 mm: tři otvory o průměru 13 mm pro zásuvky SP13 ve vzdálenosti 32, 79 a 126 mm od levého okraje, zleva tenzometr, teploměr a panel, všechny v polovině výšky.">
     <rect class="blk" x="60" y="40" width="474" height="150" rx="10"/>
     <line x1="60" y1="64" x2="534" y2="64" class="dash"/>
     <text x="545" y="58" class="ts">spoj víka</text>
     <!-- holes: scale 3px/mm, x0=60 -->
-    <circle class="hole" cx="156" cy="127" r="19"/><line class="cross" x1="146" y1="127" x2="166" y2="127"/><line class="cross" x1="156" y1="117" x2="156" y2="137"/>
-    <circle class="hole" cx="252" cy="127" r="19"/><line class="cross" x1="242" y1="127" x2="262" y2="127"/><line class="cross" x1="252" y1="117" x2="252" y2="137"/>
-    <circle class="hole" cx="432" cy="127" r="20"/><line class="cross" x1="422" y1="127" x2="442" y2="127"/><line class="cross" x1="432" y1="117" x2="432" y2="137"/>
-    <text x="156" y="166" text-anchor="middle" class="ta">G1 · Ø 12,5</text>
-    <text x="252" y="166" text-anchor="middle" class="ta">G2 · Ø 12,5</text>
-    <text x="432" y="166" text-anchor="middle" class="ta">SP13 · Ø 13</text>
-    <text x="156" y="100" text-anchor="middle" class="ts">tenzometr</text>
-    <text x="252" y="100" text-anchor="middle" class="ts">DS18B20 #1</text>
-    <text x="432" y="100" text-anchor="middle" class="ts">panel</text>
-    <!-- dims -->
-    <path class="dim" d="M60 214 V200 M156 214 V150 M252 214 V150 M432 214 V150 M534 214 V200"/>
+    <circle class="hole" cx="156" cy="127" r="20"/><line class="cross" x1="146" y1="127" x2="166" y2="127"/><line class="cross" x1="156" y1="117" x2="156" y2="137"/>
+    <text x="156" y="167" text-anchor="middle" class="ta">4 piny · Ø 13</text>
+    <text x="156" y="99" text-anchor="middle" class="ts">tenzometr</text>
+    <circle class="hole" cx="297" cy="127" r="20"/><line class="cross" x1="287" y1="127" x2="307" y2="127"/><line class="cross" x1="297" y1="117" x2="297" y2="137"/>
+    <text x="297" y="167" text-anchor="middle" class="ta">3 piny · Ø 13</text>
+    <text x="297" y="99" text-anchor="middle" class="ts">DS18B20 #1</text>
+    <circle class="hole" cx="438" cy="127" r="20"/><line class="cross" x1="428" y1="127" x2="448" y2="127"/><line class="cross" x1="438" y1="117" x2="438" y2="137"/>
+    <text x="438" y="167" text-anchor="middle" class="ta">2 piny · Ø 13</text>
+    <text x="438" y="99" text-anchor="middle" class="ts">panel</text>
+    <path class="dim" d="M60 214 V200 M156 214 V172 M297 214 V172 M438 214 V172 M534 214 V200"/>
     <path class="dim" d="M60 210 H534"/>
-    <text x="108" y="230" text-anchor="middle" class="num">32</text>
-    <text x="204" y="230" text-anchor="middle">32</text>
-    <text x="342" y="230" text-anchor="middle">60</text>
-    <text x="483" y="230" text-anchor="middle">34</text>
+    <text x="108" y="230" text-anchor="middle">32</text>
+    <text x="226" y="230" text-anchor="middle">47</text>
+    <text x="367" y="230" text-anchor="middle">47</text>
+    <text x="486" y="230" text-anchor="middle">32</text>
     <path class="dim" d="M40 40 V190 M34 40 H46 M34 190 H46"/>
     <text x="30" y="120" text-anchor="end">60</text>
     <text x="297" y="28" text-anchor="middle" class="tb">Spodní stěna krabice SP-F2-2 · pohled zvenku · mm</text>
@@ -366,14 +363,14 @@ html.bw .bw-only{display:inline}
   <ul>
     <li>Otvory vrtejte stupňovitým vrtákem v polovině výšky spodku krabice, mimo drážku víka. Rozměry jsou orientační, posuňte je podle žeber uvnitř.</li>
     <li>Do zadní stěny (158 × 90 mm, ta přiléhá k rámu) vyvrtejte 4 otvory Ø 5,5 mm pro šrouby M5. Stejné rozteče přeneste na rám váhy, až budete vědět, kam přesně krabice přijde (krok 12).</li>
-    <li>Otvory začistěte nožem a PG7 zatím jen volně našroubujte.</li>
+    <li>Otvory začistěte nožem a vyzkoušejte, že zásuvky projdou a jejich matice uvnitř mají místo.</li>
   </ul>
   <div class="done"><span class="box"></span> 3 otvory dole, 4 otvory vzadu</div>
 </section>
 
 <section class="step">
   <div class="badge">4</div>
-  <h3>Kabel panelu a vidlice SP13 <span class="t">≈ 25 min · pájení</span></h3>
+  <h3>Kabel panelu a dvoupinová vidlice SP13 <span class="t">≈ 25 min · pájení</span></h3>
   <ul>
     <li>Odstřihněte z kabelu panelu původní koncovku pro lampu.</li>
     <li>Panel položte na slunce a změřte napětí na vodičích (naprázdno asi 6–7,5 V). <strong>Vodič, na kterém je +, označte červenou bužírkou</strong>, a to stejně na všech vahách.</li>
@@ -419,7 +416,7 @@ html.bw .bw-only{display:inline}
 
 <section class="step">
   <div class="badge">5</div>
-  <h3>Zásuvka SP13 v krabici <span class="t">≈ 15 min · pájení</span></h3>
+  <h3>Dvoupinová zásuvka SP13 v krabici <span class="t">≈ 15 min · pájení</span></h3>
   <ul>
     <li>Kabel JST-PH 2pin (20 cm) zkraťte na potřebnou délku a připájejte <strong>červený na pin 1, černý na pin 2</strong> zásuvky. Spoje přetáhněte bužírkou.</li>
     <li>Zásuvku zasuňte do otvoru Ø 13 mm a zevnitř dotáhněte maticí.</li>
@@ -432,13 +429,15 @@ html.bw .bw-only{display:inline}
 
 <section class="step">
   <div class="badge">6</div>
-  <h3>Tenzometr → Load Cell 2 Click <span class="t">≈ 10 min</span></h3>
+  <h3>Tenzometr: čtyřpinový SP13 a Click <span class="t">≈ 40 min · pájení</span></h3>
   <ul>
-    <li><strong>Nejdřív</strong> provlékněte kabel tenzometru maticí a tělem průchodky G1 do krabice. Po zapojení už to nepůjde.</li>
-    <li>Odizolujte 5–6 mm a vodiče zašroubujte do svorek na Clicku podle tabulky A v kap. 04 (bílý E+, černý E−, zelený A+, červený A−). Pokud má kabel stínění, dejte ho na GND Clicku.</li>
-    <li>Za každý vodič lehce zatáhněte, jestli drží.</li>
+    <li>Z volného konce kabelu tenzometru odřízněte asi 20 cm. Tento kus použijete uvnitř krabice, takže barvy vodičů zůstanou všude stejné.</li>
+    <li><strong>Vidlice na kabelu váhy:</strong> nejdřív navlékněte matici, těsnění a tělo vidlice, potom připájejte vodiče: <strong>1 bílý, 2 černý, 3 zelený, 4 červený</strong>. Na každý spoj dejte bužírku. Stínění, pokud ho kabel má, připájejte k černému na pin 2. Kabel tenčí než 4 mm pod těsněním zesilte bužírkou.</li>
+    <li><strong>Zásuvka v krabici:</strong> na stejná čísla pinů připájejte odříznutý kus kabelu, spoje přetáhněte bužírkou a zásuvku dotáhněte maticí v otvoru pro tenzometr.</li>
+    <li>Druhý konec odizolujte na 5–6 mm a zašroubujte do svorek na Clicku podle tabulky A v kap. 04 (bílý E+, černý E−, zelený A+, červený A−). Za každý vodič lehce zatáhněte.</li>
+    <li><strong>Kontrola:</strong> konektor spojte a na svorkách Clicku změřte znovu odpory z kroku 2 (Click zatím nesmí být pod napětím). Bílý–černý musí vyjít asi 400 Ω. Pak prozvoňte, že se žádné sousední piny nedotýkají.</li>
   </ul>
-  <div class="done"><span class="box"></span> G1 navlečena · 4 vodiče ve svorkách</div>
+  <div class="done"><span class="box"></span> konektor zapájen · odpory sedí i přes konektor · 4 vodiče ve svorkách</div>
 </section>
 
 <section class="step">
@@ -453,47 +452,92 @@ html.bw .bw-only{display:inline}
 
 <section class="step">
   <div class="badge">8</div>
-  <h3>Teploměry DS18B20 a svorky WAGO <span class="t">≈ 20 min</span></h3>
-  <ul>
-    <li><strong>Test sond (jednou pro všech 14):</strong> zapojte je společně na stole a nechte 10 minut vyrovnat teplotu. Kus, který se liší o víc než asi 0,5 °C, vyřaďte.</li>
-    <li>Sondu #1 provlékněte průchodkou G2 do krabice. Sonda #2 zůstane celá uvnitř a přebytečný kabel stočte.</li>
-    <li>Kabel JST-SH 3pin přestřihněte v půlce. Jedna půlka je přívod do konektoru <strong>µŠup IO</strong> (3pinový), druhá je rezerva.</li>
-    <li>Každou barvu spojte jednou svorkou WAGO 221-413: vodič sondy #1, vodič sondy #2 a vodič přívodu. Vznikne 3× svorka se 3 vodiči.</li>
-    <li><strong>Tenké vodiče:</strong> svorka drží vodiče od 0,14 mm². Vodiče JST jsou tenčí, proto je odizolujte na 20 mm, přeložte napůl, zkruťte a teprve zasuňte. Po zaklapnutí páčky zatáhněte.</li>
-    <li>Pořadí pinů na µŠup IO (3V3 / GND / IO10) ověřte multimetrem až při oživení (krok 9), ne podle barev kabelu.</li>
-  </ul>
+  <h3>Teploměry: propojka JP1 a třípinový SP13 <span class="t">≈ 45 min · pájení</span></h3>
+  <p><strong>Propojka JP1:</strong> bez ní váha teploměry často nenajde nebo je čte nespolehlivě. Odpojte od desky USB i baterii. Obě plošky JP1 krátce prohřejte tenkým hrotem a spojte je jednou kapkou cínu. Cín se nesmí dotknout rezistoru R15 ani modulu.</p>
   <div class="diagram">
-  <svg viewBox="0 0 900 230" role="img" aria-label="Tři svorky WAGO 221-413: červená spojuje VDD obou sond s 3V3, černá GND obou sond s GND, žlutá data obou sond s IO10 na konektoru µŠup IO.">
-    <rect class="blk" x="20" y="30" width="170" height="70" rx="6"/><text x="34" y="54" class="tb">DS18B20 #1</text><text x="34" y="72" class="ts">přes G2 z tenzometru</text>
-    <rect class="blk" x="20" y="140" width="170" height="70" rx="6"/><text x="34" y="164" class="tb">DS18B20 #2</text><text x="34" y="182" class="ts">v krabici u baterie</text>
+  <svg viewBox="0 0 900 420" role="img" aria-label="Kde je propojka JP1: na straně desky Meteo Mini s moduly, v pravém dolním rohu mezi modulem ESP32 a pravým konektorem µŠup IO, hned vpravo od rezistoru R15. Jsou to dvě plošky nad sebou; spojte je jednou kapkou cínu.">
+    <text x="20" y="26" class="tb">1 · Najděte roh desky</text>
+    <text x="350" y="26" class="tb">2 · Najděte JP1</text>
+    <text x="700" y="26" class="tb">3 · Spojte plošky cínem</text>
+    <!-- whole board -->
+    <path d="M30 90 q0-10 10-10 H284 q16 0 16 16 t-16 16 H268 V268 H284 q16 0 16 16 t-16 16 H40 q-10 0-10-10 Z" fill="#c0262f" stroke="#7d1219" stroke-width="1.5"/>
+    <g fill="#fff"><circle cx="44" cy="94" r="6"/><circle cx="44" cy="286" r="6"/><circle cx="284" cy="96" r="6"/><circle cx="284" cy="284" r="6"/></g>
+    <rect x="62" y="82" width="42" height="20" fill="#55585c"/>
+    <rect x="114" y="82" width="34" height="18" fill="#efe2bd"/><rect x="154" y="82" width="50" height="18" fill="#efe2bd"/>
+    <rect x="30" y="122" width="32" height="46" fill="#efe2bd"/><rect x="30" y="178" width="32" height="46" fill="#efe2bd"/>
+    <rect x="62" y="262" width="46" height="42" rx="4" fill="#b9bcc0" stroke="#6d7175"/>
+    <rect x="200" y="140" width="76" height="88" fill="#c9ccc8" stroke="#33363a" stroke-width="2"/>
+    <rect x="178" y="276" width="34" height="20" fill="#efe2bd"/><rect x="220" y="276" width="34" height="20" fill="#efe2bd"/>
+    <g style="font-size:10px"><text x="70" y="149" style="fill:#fff;font-size:10px">BATTERY</text><text x="70" y="205" style="fill:#fff;font-size:10px">SOLAR</text><text x="85" y="287" text-anchor="middle" style="fill:#182f26;font-size:10px">USB-C</text><text x="238" y="188" text-anchor="middle" style="fill:#182f26;font-size:10px">ESP32-C3</text></g>
+    <rect x="248" y="238" width="10" height="4" fill="#e9ebee"/><rect x="248" y="244" width="10" height="4" fill="#e9ebee"/>
+    <rect x="170" y="222" width="104" height="82" rx="6" fill="none" stroke="#e6a412" stroke-width="4"/>
+    <path d="M276 262 H342" class="dim"/>
+    <text x="150" y="330" text-anchor="middle" class="ts">strana se součástkami, USB-C dole vlevo</text>
+    <!-- zoom -->
+    <clipPath id="jpz"><rect x="350" y="46" width="320" height="290" rx="10"/></clipPath>
+    <g clip-path="url(#jpz)">
+      <rect x="350" y="46" width="320" height="290" fill="var(--bg)"/>
+      <path d="M340 40 H640 V206 H690 V320 H340 Z" fill="#c0262f" stroke="#7d1219" stroke-width="2"/>
+      <rect x="380" y="20" width="274" height="66" fill="#c9ccc8" stroke="#33363a" stroke-width="4"/>
+      <text x="517" y="68" text-anchor="middle" style="fill:#182f26">modul ESP32-C3</text>
+      <text x="362" y="118" style="fill:#fff">4k7 pull-up</text><text x="362" y="134" style="fill:#fff">IO10 - DS18B20</text>
+      <text x="508" y="112" style="fill:#fff">R15</text>
+      <rect x="502" y="122" width="42" height="20" fill="#e9ebee"/><rect x="513" y="122" width="20" height="20" fill="#1d1f21"/>
+      <text x="578" y="112" style="fill:#fff">JP1</text>
+      <rect x="568" y="120" width="44" height="17" fill="#e9ebee"/><rect x="568" y="141" width="44" height="17" fill="#e9ebee"/>
+      <rect x="408" y="172" width="160" height="30" rx="3" fill="#fff"/><text x="488" y="192" text-anchor="middle" style="fill:#a11c25;font-size:14px">IO  µŠup  IO</text>
+      <g fill="#efe2bd" stroke="#9c8a55" stroke-width="2"><rect x="380" y="216" width="112" height="66" rx="4"/><rect x="510" y="216" width="112" height="66" rx="4"/></g>
+      <text x="436" y="254" text-anchor="middle" style="fill:#182f26">IO1</text><text x="566" y="246" text-anchor="middle" style="fill:#182f26">IO10</text><text x="566" y="264" text-anchor="middle" style="fill:#182f26">teploměry</text>
+      <circle cx="590" cy="131" r="42" fill="none" stroke="#e6a412" stroke-width="5"/>
+    </g>
+    <rect x="350" y="46" width="320" height="290" rx="10" fill="none" stroke="var(--block-stroke)" stroke-width="1.5"/>
+    <text x="510" y="358" text-anchor="middle" class="ts">zjednodušená kresba, není v měřítku</text>
+    <!-- before / after -->
     <g>
-      <rect class="term" x="400" y="40" width="70" height="36" rx="5"/><text x="435" y="63" text-anchor="middle" style="fill:var(--block)">WAGO</text>
-      <rect class="term" x="400" y="98" width="70" height="36" rx="5"/><text x="435" y="121" text-anchor="middle" style="fill:var(--block)">WAGO</text>
-      <rect class="term" x="400" y="156" width="70" height="36" rx="5"/><text x="435" y="179" text-anchor="middle" style="fill:var(--block)">WAGO</text>
+      <rect x="700" y="46" width="180" height="136" rx="10" fill="#c0262f"/>
+      <text x="714" y="68" style="fill:#fff">z výroby: rozpojeno</text>
+      <rect x="745" y="82" width="90" height="36" fill="#e9ebee"/><rect x="745" y="128" width="90" height="36" fill="#e9ebee"/>
+      <rect x="700" y="200" width="180" height="136" rx="10" fill="#c0262f"/>
+      <text x="714" y="222" style="fill:#fff">hotovo: spojeno</text>
+      <rect x="745" y="236" width="90" height="36" fill="#e9ebee"/><rect x="745" y="282" width="90" height="36" fill="#e9ebee"/>
+      <path d="M757 252 q33-20 66 0 q9 25 0 50 q-33 20-66 0 q-9-25 0-50Z" fill="#aeb4ba" stroke="#747b82" stroke-width="1.5"/>
+      <path d="M770 258 q20-9 38-2" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
     </g>
-    <g id="wires2">
-      <path class="w r" d="M190 50 H300 V52 H400"/>
-      <path class="w k" d="M190 65 H320 V110 H400"/>
-      <path class="w y" d="M190 80 H340 V168 H400"/>
-      <path class="w r" d="M190 160 H290 V64 H400"/>
-      <path class="w k" d="M190 175 H310 V122 H400"/>
-      <path class="w y" d="M190 190 H330 V180 H400"/>
-      <path class="w r" d="M470 58 H660 V96"/>
-      <path class="w k" d="M470 116 H680 V96"/>
-      <path class="w y" d="M470 174 H700 V96"/>
-    </g>
-    <rect class="hous" x="640" y="70" width="80" height="26" rx="3"/>
-    <text x="680" y="40" text-anchor="middle" class="ts">kabel JST-SH (půlka)</text>
-    <rect class="blk" x="740" y="30" width="140" height="120" rx="6"/>
-    <text x="810" y="54" text-anchor="middle" class="tb">Meteo Mini</text>
-    <text x="810" y="76" text-anchor="middle" class="ta">µŠup IO</text>
-    <text x="810" y="98" text-anchor="middle">3V3 · GND · IO10</text>
-    <text x="810" y="118" text-anchor="middle" class="ts">pořadí ověřit</text>
-    <path class="dim" d="M720 83 H740"/>
-    <text x="435" y="216" text-anchor="middle" class="ts">červená VDD → 3V3 · černá GND → GND · žlutá DQ → IO10</text>
+    <text x="790" y="358" text-anchor="middle" class="ts">jedna kapka přes obě plošky</text>
+    <text x="450" y="398" text-anchor="middle" class="ts">JP1 připojí rezistor R15 (4,7 kΩ), který už na desce je. Samostatný rezistor nekupujte.</text>
   </svg>
   </div>
-  <div class="done"><span class="box"></span> sondy otestovány · 3 svorky WAGO, každá se 3 vodiči</div>
+  <ul>
+    <li><strong>Test sond:</strong> všechny teploměry nechte 10 minut vedle sebe ve stejné teplotě. Kus, který se liší o víc než asi 0,5 °C, vyřaďte.</li>
+    <li><strong>Vidlice sondy #1:</strong> navlékněte matici, těsnění a tělo vidlice a připájejte <strong>1 černý (GND), 2 červený (3V3), 3 žlutý (data)</strong>. Na každý spoj dejte bužírku.</li>
+    <li>Kabel JST-SH 3pin přestřihněte v půlce. Jedna půlka je přívod do desky, druhá je rezerva. Zasuňte ho do <strong>pravého</strong> konektoru µŠup IO (IO10), ne do levého (IO1).</li>
+    <li><strong>Než začnete pájet přívod, určete jeho vodiče podle desky, ne podle barev.</strong> Pořadí pinů je GND / 3V3 / IO10. Prozvoňte, který vodič je spojený s mínusem desky: to je GND. Prostřední je 3V3, zbývající IO10. Potom kabel z desky vytáhněte.</li>
+    <li><strong>Zásuvka v krabici:</strong> na každý pin připájejte dva zkroucené vodiče: jeden ze sondy #2 a jeden z přívodu. Spoje přetáhněte bužírkou a zásuvku dotáhněte maticí v prostředním otvoru. Sonda #2 zůstane celá uvnitř.</li>
+  </ul>
+  <div class="diagram">
+  <svg viewBox="0 0 900 250" role="img" aria-label="Teploměr č. 1 vede přes třípinový konektor SP13: pin 1 GND černý, pin 2 3V3 červený, pin 3 data žlutý. Uvnitř krabice jsou na stejných pinech zásuvky připájené vodiče sondy č. 2 a přívod do konektoru µŠup IO na desce v pořadí GND, 3V3, IO10.">
+    <rect class="blk" x="20" y="40" width="150" height="90" rx="6"/><text x="34" y="66" class="tb">DS18B20 #1</text><text x="34" y="84" class="ts">na tenzometru</text>
+    <rect class="hous" x="290" y="40" width="54" height="90" rx="8"/><text x="317" y="30" text-anchor="middle" class="ta">vidlice</text>
+    <rect x="368" y="24" width="8" height="122" fill="var(--accent)"/><text x="372" y="166" text-anchor="middle" class="ts">stěna krabice</text>
+    <rect class="hous" x="376" y="40" width="54" height="90" rx="8"/><text x="406" y="30" text-anchor="middle" class="ta">zásuvka</text>
+    <g><text x="317" y="64" text-anchor="middle" style="fill:var(--block)">1</text><text x="317" y="89" text-anchor="middle" style="fill:var(--block)">2</text><text x="317" y="114" text-anchor="middle" style="fill:var(--block)">3</text>
+    <text x="403" y="64" text-anchor="middle" style="fill:var(--block)">1</text><text x="403" y="89" text-anchor="middle" style="fill:var(--block)">2</text><text x="403" y="114" text-anchor="middle" style="fill:var(--block)">3</text></g>
+    <rect class="blk" x="440" y="180" width="190" height="56" rx="6"/><text x="454" y="204" class="tb">DS18B20 #2</text><text x="454" y="222" class="ts">v krabici u baterie</text>
+    <g id="wires2">
+      <path class="w k" d="M170 60 H290"/><path class="w r" d="M170 85 H290"/><path class="w y" d="M170 110 H290"/>
+      <path class="w k" d="M430 60 H700"/><path class="w r" d="M430 85 H700"/><path class="w y" d="M430 110 H700"/>
+      <path class="w k" d="M430 60 H560 V180"/><path class="w r" d="M430 85 H585 V180"/><path class="w y" d="M430 110 H610 V180"/>
+    </g>
+    <rect class="hous" x="700" y="48" width="22" height="74" rx="3"/>
+    <text x="640" y="30" text-anchor="middle" class="ts">kabel JST-SH (půlka)</text>
+    <rect class="blk" x="730" y="24" width="150" height="122" rx="6"/>
+    <text x="742" y="44" class="ta">µŠup IO (IO10)</text>
+    <text x="742" y="68">1 GND</text><text x="742" y="90">2 3V3</text><text x="742" y="112">3 IO10</text>
+    <text x="742" y="134" class="ts">Meteo Mini</text>
+    <text x="660" y="204" class="ts">vodiče sondy #2 a přívodu jsou</text><text x="660" y="220" class="ts">připájené společně na pinech zásuvky</text>
+  </svg>
+  </div>
+  <div class="done"><span class="box"></span> JP1 spojená · sondy otestovány · třípinový konektor zapájen</div>
 </section>
 
 <section class="step">
@@ -501,8 +545,8 @@ html.bw .bw-only{display:inline}
   <h3>Oživení na stole <span class="t">≈ 30 min · počítač</span></h3>
   <ol>
     <li>Připojte Meteo Mini přes USB-C (baterie a panel zatím odpojené) a nahrajte firmware váhy. Na webu projektu otevřete stránku <strong>Nastavení váhy</strong>: firmware se nahraje přímo z prohlížeče (Chrome nebo Edge na počítači) a na stejné stránce zadáte Wi-Fi a váhu přiřadíte ke svému účtu.</li>
-    <li><strong>Pořadí pinů µŠup IO:</strong> se zapnutým napájením (IO4 = HIGH) změřte piny konektoru. GND je spojený s mínusem desky, na 3V3 je 3,3 V, zbylý pin je IO10. Odpovídá tomu přívod z WAGO svorek?</li>
-    <li><strong>Pull-up IO10:</strong> bez napájení změřte odpor mezi IO10 a 3V3. Mělo by vyjít asi 4,7 kΩ. Pokud ne, přidejte rezistor 4,7 kΩ mezi DQ a VDD do WAGO svorek.</li>
+    <li><strong>Přívod teploměrů:</strong> bez napájení ho zasuňte do desky a prozvoňte, že pin 1 zásuvky SP13 vede na mínus desky. Prohozené GND a 3V3 může teploměry zničit.</li>
+    <li><strong>Pull-up IO10:</strong> bez napájení změřte odpor mezi IO10 a 3V3. Na zásuvce SP13 jsou to piny 3 a 2. Mělo by vyjít asi 4,7 kΩ. Pokud ne, propojka JP1 není dobře zapájená (krok 8).</li>
     <li>V sériové konzoli zkontrolujte: I²C najde adresu <code>0x2A</code> (Click), 1-Wire najde <strong>2 adresy</strong> (sondy) a hodnota z tenzometru roste, když na plošinu zatlačíte. Když klesá, prohoďte zelený a červený vodič (A+/A−).</li>
     <li>Sondu #1 zahřejte v dlani a zapište si, která adresa roste. To je tenzometr. Zapište ji do záznamu váhy (kap. 06).</li>
     <li><strong>Baterie:</strong> změřte polaritu jejího konektoru proti potisku „+“ u vstupu BAT. Teprve pak ji zasuňte a odpojte USB. Váha musí měřit i bez počítače.</li>
@@ -532,22 +576,24 @@ html.bw .bw-only{display:inline}
     <li>Na obě desky naneste štětcem 2 tenké vrstvy ochranného laku. Předtím zakryjte páskou konektory, tlačítko a USB-C. Tenká vrstva laku přes anténu Wi-Fi nevadí.</li>
     <li>Po zaschnutí připevněte desky na nosnou destičku a destičku do krabice. Baterii přichyťte oboustrannou páskou a stahovací páskou.</li>
     <li>Sondu #2 položte vedle baterie. Měří teplotu v krabici.</li>
-    <li>Dotáhněte obě průchodky PG7 tak, aby kabel nešel vytáhnout, a vložte silikagel.</li>
+    <li>Zkontrolujte, že všechny tři zásuvky SP13 mají těsnění a jsou dotažené, a vložte silikagel.</li>
     <li>Zkontrolujte těsnění víka a krabici zašroubujte.</li>
   </ul>
-  <div class="done"><span class="box"></span> lak · průchodky dotažené · silikagel · víko</div>
+  <div class="done"><span class="box"></span> lak · zásuvky dotažené · silikagel · víko</div>
 </section>
 
 <section class="step">
   <div class="badge">12</div>
   <h3>Krabice a sonda na váze <span class="t">≈ 20 min</span></h3>
   <ul>
-    <li>Krabici přišroubujte 4 šrouby M5 k rámu váhy <strong>ve stínu pod plošinou</strong>, stěnou s průchodkami dolů. Kabely veďte s odkapovou smyčkou dolů a teprve pak nahoru.</li>
+    <li>Krabici přišroubujte 4 šrouby M5 k rámu váhy <strong>ve stínu pod plošinou</strong>, stěnou s konektory dolů. Kabely veďte s odkapovou smyčkou dolů a teprve pak nahoru.</li>
     <li>Sondu #1 přilepte neutrálním silikonem na <strong>kovové tělo tenzometru</strong>, ne na zalitou část uprostřed, kde jsou tenzometry.</li>
     <li>Silikonem přetřete také místo, kde kabel vstupuje do tenzometru.</li>
+    <li>Připojte tenzometr (4 piny) a teploměr (3 piny) a matice konektorů dotáhněte rukou.</li>
     <li>Nic z kabeláže se nesmí opírat o plošinu, jinak by to zkreslovalo vážení.</li>
     <li>Pokud na váhu svítí ráno slunce, přidejte stínítko. Sluncem ohřátý tenzometr ujíždí.</li>
   </ul>
+  <div class="note info"><p><strong>Odpojení a přenášení:</strong> krabici i váhu můžete přenášet zvlášť. Dokud je tenzometr odpojený, údaje o hmotnosti neplatí. Rozpojené konektory chraňte před deštěm. Kalibrace patří ke konkrétní dvojici krabice a váhy, proto je mezi sebou nemíchejte.</p></div>
   <div class="done"><span class="box"></span> krabice přišroubovaná · sonda #1 nalepená</div>
 </section>
 
@@ -569,22 +615,22 @@ html.bw .bw-only{display:inline}
 <h2><span class="n">04</span>Tabulky spojů</h2>
 <div class="grid2">
 <div>
-<h3>A · Tenzometr → svorky Load Cell 2 Click (přes G1)</h3>
+<h3>A · Tenzometr → SP13 (4 piny) → Load Cell 2 Click</h3>
 <div class="tbl"><table>
-<tr><th>Vodič</th><th>Funkce</th><th>Svorka</th></tr>
-<tr><td><span class="dot" style="background:var(--w-white)"></span>bílý</td><td>E+ · napájení můstku</td><td>E+ / EXC+</td></tr>
-<tr><td><span class="dot" style="background:var(--w-black)"></span>černý</td><td>E− · napájení můstku</td><td>E− / EXC− / GND</td></tr>
-<tr><td><span class="dot" style="background:var(--w-green)"></span>zelený</td><td>A+ · signál</td><td>A+ / IN+</td></tr>
-<tr><td><span class="dot" style="background:var(--w-red)"></span>červený</td><td>A− · signál</td><td>A− / IN−</td></tr>
+<tr><th>Vodič</th><th>SP13</th><th>Funkce</th><th>Svorka</th></tr>
+<tr><td><span class="dot" style="background:var(--w-white)"></span>bílý</td><td>1</td><td>E+ · napájení můstku</td><td>E+ / EXC+</td></tr>
+<tr><td><span class="dot" style="background:var(--w-black)"></span>černý</td><td>2</td><td>E− · napájení můstku</td><td>E− / EXC− / GND</td></tr>
+<tr><td><span class="dot" style="background:var(--w-green)"></span>zelený</td><td>3</td><td>A+ · signál</td><td>A+ / IN+</td></tr>
+<tr><td><span class="dot" style="background:var(--w-red)"></span>červený</td><td>4</td><td>A− · signál</td><td>A− / IN−</td></tr>
 </table></div>
 <p class="cap">Barvy podle uživatele HoneyPi se stejnou váhou Steinberg. Rozhoduje fotka indikátoru a měření z kroku 2.</p>
 
-<h3>C · 2× DS18B20 → µŠup IO (1-Wire)</h3>
+<h3>C · 2× DS18B20 → SP13 (3 piny) → µŠup IO</h3>
 <div class="tbl"><table>
-<tr><th>Vodič sondy</th><th>Funkce</th><th>µŠup IO</th></tr>
-<tr><td><span class="dot" style="background:var(--w-red)"></span>červený</td><td>VDD</td><td>3V3</td></tr>
-<tr><td><span class="dot" style="background:var(--w-black)"></span>černý</td><td>GND</td><td>GND</td></tr>
-<tr><td><span class="dot" style="background:var(--w-yellow)"></span>žlutý</td><td>DQ (data)</td><td>IO10</td></tr>
+<tr><th>Vodič sondy</th><th>SP13</th><th>Funkce</th><th>µŠup IO</th></tr>
+<tr><td><span class="dot" style="background:var(--w-black)"></span>černý</td><td>1</td><td>GND</td><td>1 · GND</td></tr>
+<tr><td><span class="dot" style="background:var(--w-red)"></span>červený</td><td>2</td><td>VDD</td><td>2 · 3V3</td></tr>
+<tr><td><span class="dot" style="background:var(--w-yellow)"></span>žlutý</td><td>3</td><td>DQ (data)</td><td>3 · IO10</td></tr>
 </table></div>
 </div>
 <div>
@@ -602,7 +648,7 @@ html.bw .bw-only{display:inline}
 <div class="tbl"><table>
 <tr><th>Odkud</th><th>Kam</th><th>Konektor</th></tr>
 <tr><td>Baterie 2×18650, 6400 mAh</td><td>BAT</td><td>JST-PH 2</td></tr>
-<tr><td>Panel SP66 → SP13 → kabel 20 cm</td><td>SOLAR</td><td>JST-PH 2</td></tr>
+<tr><td>Panel SP66 → SP13 (2 piny) → kabel 20 cm</td><td>SOLAR</td><td>JST-PH 2</td></tr>
 <tr><td>Počítač</td><td>USB-C</td><td>jen firmware a ladění</td></tr>
 </table></div>
 <p class="cap">Polaritu obou JST-PH vždy změřte proti potisku desky. Panel dává naprázdno asi 7,2 V, v mrazu až 8,2 V; vstup SOLAR snese 5–10 V.</p>
@@ -613,15 +659,15 @@ html.bw .bw-only{display:inline}
 <section class="landscape">
 <h2><span class="n">05</span>Schéma zapojení</h2>
 <div class="diagram wide">
-<svg viewBox="0 0 1200 660" role="img" aria-label="Schéma zapojení: tenzometr do Load Cell 2 Click, Click kabelem µŠup do Meteo Mini, dva DS18B20 přes tři svorky WAGO na IO10, baterie do BAT, solární panel přes SP13 do SOLAR, vše v krabici SP-F2-2.">
+<svg viewBox="0 0 1200 660" role="img" aria-label="Schéma zapojení: tenzometr přes čtyřpinový konektor SP13 do Load Cell 2 Click, Click kabelem µŠup do Meteo Mini, dva DS18B20 přes třípinový konektor SP13 na IO10, baterie do BAT, solární panel přes SP13 do SOLAR, vše v krabici SP-F2-2.">
   <rect class="encl" x="290" y="20" width="760" height="620" rx="14"/>
   <text x="310" y="45" class="ta">KRABICE HADEX SP-F2-2 · IP65 · 158×90×60 mm</text>
-  <rect class="gland" x="282" y="96" width="16" height="104" rx="4"/>
-  <text x="290" y="218" text-anchor="middle" class="ta">G1</text>
-  <rect class="gland" x="282" y="348" width="16" height="54" rx="4"/>
-  <text x="290" y="420" text-anchor="middle" class="ta">G2</text>
+  <text x="312" y="218" class="ta">4 piny</text>
+  
+  <text x="312" y="346" class="ta">3 piny</text>
+  
   <rect class="hous" x="1036" y="438" width="28" height="54" rx="8"/>
-  <text x="1050" y="510" text-anchor="middle" class="ta">SP13</text>
+  <text x="1050" y="510" text-anchor="middle" class="ta">2 piny</text>
   <text x="1132" y="590" text-anchor="middle" class="ts">vlastní kabel</text>
   <text x="1132" y="605" text-anchor="middle" class="ts">panelu 4,9 m</text>
   <rect class="blk" x="20" y="70" width="190" height="170" rx="6"/>
@@ -638,8 +684,8 @@ html.bw .bw-only{display:inline}
   <text x="32" y="352" class="tb">DS18B20 #1</text>
   <rect class="steel" x="32" y="368" width="58" height="14" rx="7"/>
   <text x="32" y="410" class="ts">nalepit na tělo tenzometru</text>
-  <text x="200" y="364" text-anchor="end">VDD</text>
-  <text x="200" y="379" text-anchor="end">GND</text>
+  <text x="200" y="364" text-anchor="end">GND</text>
+  <text x="200" y="379" text-anchor="end">VDD</text>
   <text x="200" y="394" text-anchor="end">DQ</text>
   <rect class="blk" x="380" y="70" width="230" height="210" rx="6"/>
   <rect class="term" x="366" y="102" width="16" height="41" rx="2"/>
@@ -667,10 +713,10 @@ html.bw .bw-only{display:inline}
   <text x="772" y="179">4 SCL · IO18</text>
   <rect class="hous" x="748" y="290" width="14" height="60" rx="2"/>
   <text x="772" y="286" class="ts">µŠup IO (JST-SH 3)</text>
-  <text x="772" y="304">3V3</text>
-  <text x="772" y="324">GND</text>
-  <text x="772" y="344">IO10</text>
-  <text x="840" y="324" class="ts">← pořadí ověřit</text>
+  <text x="772" y="304">1 GND</text>
+  <text x="772" y="324">2 3V3</text>
+  <text x="772" y="344">3 IO10</text>
+  <text x="840" y="344" class="ts">← JP1 spojit cínem</text>
   <text x="890" y="200" text-anchor="middle" class="tb">LaskaKit Meteo Mini v4.1</text>
   <text x="890" y="219" text-anchor="middle" class="ts">ESP32-C3 · nabíječ BQ24074 · NTC</text>
   <text x="890" y="242" text-anchor="middle">IO4 → spíná 3,3 V µŠup</text>
@@ -681,15 +727,13 @@ html.bw .bw-only{display:inline}
   <text x="823" y="392" text-anchor="middle" class="ta">BAT</text>
   <rect class="hous" x="928" y="400" width="50" height="12" rx="2"/>
   <text x="953" y="392" text-anchor="middle" class="ta">SOLAR</text>
-  <rect class="blk" x="650" y="348" width="50" height="54" rx="10"/>
-  <text x="675" y="340" text-anchor="middle" class="ts">3× WAGO 221</text>
   <rect class="blk" x="320" y="430" width="260" height="82" rx="6"/>
   <text x="332" y="452" class="tb">DS18B20 #2</text>
   <text x="332" y="472" class="ts">uvnitř krabice u baterie</text>
   <rect class="steel" x="332" y="484" width="58" height="14" rx="7"/>
-  <text x="570" y="459" text-anchor="end">VDD</text>
-  <text x="570" y="474" text-anchor="end">GND</text>
-  <text x="570" y="489" text-anchor="end">DQ</text>
+  <text x="490" y="446" text-anchor="middle">GND</text>
+  <text x="520" y="446" text-anchor="middle">VDD</text>
+  <text x="550" y="446" text-anchor="middle">DQ</text>
   <rect class="blk" x="730" y="490" width="190" height="110" rx="6"/>
   <text x="745" y="540" class="tb">Li-Ion 2×18650 1S2P</text>
   <text x="745" y="560" class="ts">3,7 V · 6400 mAh · s ochranou</text>
@@ -698,7 +742,7 @@ html.bw .bw-only{display:inline}
   <text x="845" y="510" class="ta">−</text>
   <rect class="dash" x="330" y="548" width="150" height="40" rx="8"/>
   <text x="405" y="572" text-anchor="middle" class="ts">silikagel</text>
-  <text x="310" y="622" class="ts">Desky po oživení nalakovat (konektory, tlačítko a USB-C zakrýt) · průchodky a SP13 na spodní stěně</text>
+  <text x="310" y="622" class="ts">Desky po oživení nalakovat (konektory, tlačítko a USB-C zakrýt) · všechny tři SP13 na spodní stěně</text>
   <text x="1132" y="402" text-anchor="middle" class="tb">Panel</text>
   <text x="1132" y="418" text-anchor="middle" class="ts">6 V / 6 W</text>
   <rect class="blk" x="1080" y="428" width="105" height="140" rx="4"/>
@@ -718,20 +762,20 @@ html.bw .bw-only{display:inline}
     <path class="w r" d="M622 125 H748"/>
     <path class="w b" d="M622 150 H748"/>
     <path class="w y" d="M622 175 H748"/>
-    <path class="w r" d="M210 360 H650"/>
-    <path class="w k" d="M210 375 H650"/>
-    <path class="w y" d="M210 390 H650"/>
-    <path class="w r" d="M580 455 H660 V402"/>
-    <path class="w k" d="M580 470 H670 V402"/>
-    <path class="w y" d="M580 485 H680 V402"/>
-    <path class="w r" d="M700 360 H730 V300 H748"/>
-    <path class="w k" d="M700 375 H740 V320 H748"/>
-    <path class="w y" d="M700 390 H750 V340 H748"/>
+    <path class="w k" d="M210 360 H720 V300 H748"/>
+    <path class="w r" d="M210 375 H730 V320 H748"/>
+    <path class="w y" d="M210 390 H740 V340 H748"/>
+    <path class="w k" d="M490 360 V430"/>
+    <path class="w r" d="M520 375 V430"/>
+    <path class="w y" d="M550 390 V430"/>
     <path class="w r" d="M810 412 V490"/>
     <path class="w k" d="M835 412 V490"/>
     <path class="w r" d="M940 412 V455 H1080"/>
     <path class="w k" d="M965 412 V475 H1080"/>
   </g>
+  <circle cx="490" cy="360" r="6" fill="var(--w-black)"/><circle cx="520" cy="375" r="6" fill="var(--w-red)"/><circle cx="550" cy="390" r="6" fill="var(--w-yellow)"/>
+  <rect class="hous" x="276" y="96" width="28" height="104" rx="8"/><rect class="hous" x="276" y="348" width="28" height="54" rx="8"/>
+  <text x="290" y="114" text-anchor="middle" style="fill:var(--block)">1</text><text x="290" y="139" text-anchor="middle" style="fill:var(--block)">2</text><text x="290" y="164" text-anchor="middle" style="fill:var(--block)">3</text><text x="290" y="189" text-anchor="middle" style="fill:var(--block)">4</text><text x="290" y="364" text-anchor="middle" style="fill:var(--block)">1</text><text x="290" y="379" text-anchor="middle" style="fill:var(--block)">2</text><text x="290" y="394" text-anchor="middle" style="fill:var(--block)">3</text>
 </svg>
 </div>
 <ul class="legend">
@@ -741,8 +785,8 @@ html.bw .bw-only{display:inline}
   <li><span class="sw" style="background:var(--w-green)"></span>A+ (zelený)</li>
   <li><span class="sw" style="background:var(--w-blue)"></span>SDA</li>
   <li><span class="sw" style="background:var(--w-yellow)"></span>SCL / DQ</li>
-  <li><b class="mono" style="color:var(--accent)">G1–G2</b> průchodky PG7</li>
-  <li><b class="mono" style="color:var(--accent)">SP13</b> vodotěsný konektor panelu</li>
+  <li><b class="mono" style="color:var(--accent)">SP13</b> odpojitelné vodotěsné konektory</li>
+  <li><b class="mono">●</b> vodiče připájené společně na pin zásuvky</li>
 </ul>
 </section>
 
@@ -762,20 +806,21 @@ html.bw .bw-only{display:inline}
 <div class="tbl"><table>
 <tr><th>Příznak</th><th>Nejčastější příčina a řešení</th></tr>
 <tr><td>I²C nenajde 0x2A</td><td>Prohozené Dupont konce nebo nezapnuté napájení µŠup (IO4). Prozvoňte kabel podle tabulky B.</td></tr>
+<tr><td>Hmotnost skáče nebo je nesmyslná</td><td>Není dotažený čtyřpinový konektor tenzometru, nebo má studený spoj. Změřte odpory podle kroku 6.</td></tr>
 <tr><td>Hmotnost při zatížení klesá</td><td>Prohoďte A+ a A− (zelený a červený) na svorkách Clicku.</td></tr>
-<tr><td>Najde se jen 1 sonda nebo žádná</td><td>Vodič vyklouzl z WAGO (tenký vodič nepřeložený napůl), chybí pull-up 4,7 kΩ nebo je prohozené pořadí pinů µŠup IO.</td></tr>
+<tr><td>Najde se jen 1 sonda nebo žádná</td><td>Nespojená propojka JP1 (krok 8), studený spoj v třípinovém konektoru, přívod v levém konektoru IO1 místo IO10 nebo prohozené vodiče.</td></tr>
 <tr><td>V zimě se baterie nenabíjí</td><td>Je to v pořádku. Pod 0 °C nabíjení blokuje čidlo NTC, aby se Li-Ion nepoškodil. Váha jede z baterie.</td></tr>
 <tr><td>V létě se baterie nenabíjí</td><td>Krabice je na slunci a uvnitř je přes 50 °C. Přesuňte ji do stínu.</td></tr>
 <tr><td>Ráno hmotnost poskočí</td><td>Slunce ohřívá tenzometr. Přidejte stínítko.</td></tr>
 <tr><td>Po dešti hmotnost stoupne</td><td>Mokrý úl je opravdu těžší. Za sucha se hodnota vrátí.</td></tr>
 <tr><td>Skok o 5–20 kg během pár minut</td><td>Přidaný nebo odebraný nástavek, kontrola včelstva nebo krmení. Pokles o 1–3 kg kolem poledne v květnu a červnu může být roj.</td></tr>
 <tr><td>Hmotnost se postupně „ztrácí“</td><td>Úl se něčeho dotýká (sousední úl, stojan, tráva) nebo se váha naklonila. Zkontrolujte vodováhou.</td></tr>
-<tr><td>Vlhko nebo kapky v krabici</td><td>Dotáhněte průchodky, zkontrolujte těsnění víka a vyměňte silikagel.</td></tr>
+<tr><td>Vlhko nebo kapky v krabici</td><td>Dotáhněte zásuvky a vidlice SP13, zkontrolujte těsnění víka a vyměňte silikagel.</td></tr>
 </table></div>
 
 <h3>Údržba</h3>
 <ul>
-  <li>Při jarní a podzimní kontrole vyměňte silikagel, zkontrolujte těsnění a dotažení průchodek.</li>
+  <li>Při jarní a podzimní kontrole vyměňte silikagel, zkontrolujte těsnění a dotažení konektorů.</li>
   <li>Očistěte panel od prachu a pylu a zkontrolujte, že mu nic nestíní.</li>
   <li>Jednou za sezonu udělejte kontrolu cukrem.</li>
 </ul>
