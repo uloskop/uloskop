@@ -21,7 +21,7 @@ import (
 const (
 	weatherMaxKm      = 60
 	weatherInterval   = 20 * time.Minute
-	weatherMaxHistory = 365 * 86400
+	weatherMaxHistory = 365 * 86400 // how far back a new apiary is filled in; stored weather is never deleted
 	weatherMinHistory = 30 * 86400
 	weatherNowMaxAge  = 6 * 3600
 	weatherFileLimit  = 32 << 20
@@ -282,9 +282,6 @@ func (a *App) syncWeather(ctx context.Context) error {
 	}
 	for id, from := range since {
 		errs = append(errs, a.backfillWeather(ctx, id, from))
-	}
-	if _, err := a.db.ExecContext(ctx, `DELETE FROM weather WHERE ts < ?`, now-weatherMaxHistory-86400); err != nil {
-		errs = append(errs, err)
 	}
 	return errors.Join(errs...)
 }
