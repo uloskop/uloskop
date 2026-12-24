@@ -5,6 +5,8 @@ přes Wi-Fi na server, kde uvidíte graf a data si stáhnete jako CSV.
 
 ![Úl na váze se solárním panelem](web/public/img/hero.webp)
 
+> **Váha je v rané fázi vývoje.** Zatím jsme ji zkoušeli krátce a jen uvnitř. Dlouhodobý provoz venku se solárním panelem a teploměry ještě ověřený není, proto počítejte s možnými chybami. Stavíte a používáte ji na vlastní odpovědnost. Za případné škody neodpovídáme v rozsahu, v jakém to zákon dovoluje.
+
 ## Co je v repozitáři
 
 | Složka | Obsah |

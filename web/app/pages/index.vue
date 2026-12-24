@@ -28,7 +28,7 @@ useHead(() => ({
 
 const features = [
   { icon: 'weight', title: 'Váží až 150 kg', text: 'Každých 15 minut změří hmotnost úlu s rozlišením v desítkách gramů.' },
-  { icon: 'sun', title: 'Energie ze slunce', text: 'Solární panel o výkonu 6 W dobíjí baterii i přes zimu.' },
+  { icon: 'sun', title: 'Energie ze slunce', text: 'Baterii dobíjí solární panel o výkonu 6 W.' },
   { icon: 'wifi', title: 'Přenos přes Wi-Fi', text: 'Stačí síť 2,4 GHz. Po výpadku váha odešle uložená měření.' },
   { icon: 'chart', title: 'Přehled o snůšce', text: 'V grafu rozlišíte práci včel od přidání nástavku nebo medobraní.' },
 ]
@@ -61,6 +61,11 @@ const steps = [
 ]
 
 const faqs = [
+  {
+    value: 'faq-0',
+    q: 'Je váha už hotová a vyzkoušená?',
+    a: 'Ještě ne, je v rané fázi vývoje. Zatím jsme ji zkoušeli krátce a jen uvnitř. Dlouhodobý provoz venku se solárním panelem a teploměry ještě ověřený není, proto počítejte s možnými chybami. Stavíte a používáte ji na vlastní odpovědnost. Za případné škody neodpovídáme v rozsahu, v jakém to zákon dovoluje.',
+  },
   {
     value: 'faq-1',
     q: 'Musím umět programovat?',
@@ -230,7 +235,8 @@ const demo = buildDemoData()
 
     <section class="bg-secondary/75 py-14 md:py-20">
       <div class="shell">
-        <h2 class="mb-8">Od součástek k prvnímu měření</h2>
+        <h2 class="mb-4">Od součástek k prvnímu měření</h2>
+        <p class="mb-8 max-w-prose"><strong>Váha je v rané fázi vývoje.</strong> Než začnete stavět, přečtěte si, <a href="#otazky" class="font-bold underline underline-offset-4">co zatím není ověřené</a>.</p>
         <ol class="grid gap-5 md:grid-cols-3">
           <li v-for="(step, i) in steps" :key="step.href">
             <Card class="h-full py-7">

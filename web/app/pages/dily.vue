@@ -46,6 +46,9 @@ async function copyPrompt() {
       <p v-if="hasAffiliate" id="affiliate" class="notice">
         <strong>Reklama:</strong> odkazy označené „Affiliate“ jsou partnerské. Když přes ně nakoupíte, obchod nám zaplatí provizi a tím projekt podpoří. Vás to nestojí nic navíc.
       </p>
+      <p class="notice">
+        <strong>Váha je v rané fázi vývoje.</strong> Zatím jsme ji zkoušeli krátce a jen uvnitř. Dlouhodobý provoz venku se solárním panelem a teploměry ještě ověřený není, proto počítejte s možnými chybami. Stavíte a používáte ji na vlastní odpovědnost. Za případné škody neodpovídáme v rozsahu, v jakém to zákon dovoluje.
+      </p>
     </header>
 
     <section class="space-y-4">
