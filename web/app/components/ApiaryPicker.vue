@@ -11,6 +11,8 @@ import {
   SelectValue,
 } from '~/components/ui/select'
 
+const { t } = useLang()
+
 const props = defineProps<{ apiaries: Apiary[], id: string, disabled?: boolean }>()
 const model = defineModel<number | null>({ required: true })
 const emit = defineEmits<{ created: [Apiary] }>()
@@ -34,21 +36,21 @@ function onCreated(a: Apiary) {
 
 <template>
   <div class="space-y-1.5">
-    <Label :for="props.id">Stanoviště</Label>
+    <Label :for="props.id">{{ t('Stanoviště', 'Apiary') }}</Label>
     <Select v-model="selected" :disabled="disabled">
       <SelectTrigger :id="props.id" class="w-full">
-        <SelectValue placeholder="Vyberte stanoviště" />
+        <SelectValue :placeholder="t('Vyberte stanoviště', 'Choose an apiary')" />
       </SelectTrigger>
       <SelectContent>
         <SelectItem value="none">
-          Bez stanoviště
+          {{ t('Bez stanoviště', 'No apiary') }}
         </SelectItem>
         <SelectItem v-for="a in apiaries" :key="a.id" :value="String(a.id)">
           {{ a.name }}
         </SelectItem>
         <SelectSeparator />
         <SelectItem value="new" class="font-bold">
-          <span class="inline-flex items-center gap-2"><Plus class="size-4" aria-hidden="true" />Nové stanoviště…</span>
+          <span class="inline-flex items-center gap-2"><Plus class="size-4" aria-hidden="true" />{{ t('Nové stanoviště…', 'New apiary…') }}</span>
         </SelectItem>
       </SelectContent>
     </Select>

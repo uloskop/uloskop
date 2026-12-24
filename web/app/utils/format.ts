@@ -1,20 +1,25 @@
 import type { ScaleStatus } from '~/types/api'
+import { browserEnglish } from './lang'
 
-const num1 = new Intl.NumberFormat('cs-CZ', {
+// These run only in the browser. English readers get the date and number style of their own browser.
+const locale = !browserEnglish ? 'cs-CZ' : navigator.language.startsWith('en') ? navigator.language : 'en-GB'
+const t = (cs: string, english: string) => browserEnglish ? english : cs
+
+const num1 = new Intl.NumberFormat(locale, {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,
 })
 
-const num2 = new Intl.NumberFormat('cs-CZ', {
+const num2 = new Intl.NumberFormat(locale, {
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 })
 
-const num0 = new Intl.NumberFormat('cs-CZ', {
+const num0 = new Intl.NumberFormat(locale, {
   maximumFractionDigits: 0,
 })
 
-const dtFull = new Intl.DateTimeFormat('cs-CZ', {
+const dtFull = new Intl.DateTimeFormat(locale, {
   day: 'numeric',
   month: 'numeric',
   year: 'numeric',
@@ -22,19 +27,19 @@ const dtFull = new Intl.DateTimeFormat('cs-CZ', {
   minute: '2-digit',
 })
 
-const dtShort = new Intl.DateTimeFormat('cs-CZ', {
+const dtShort = new Intl.DateTimeFormat(locale, {
   day: 'numeric',
   month: 'numeric',
   hour: '2-digit',
   minute: '2-digit',
 })
 
-const dShort = new Intl.DateTimeFormat('cs-CZ', {
+const dShort = new Intl.DateTimeFormat(locale, {
   day: 'numeric',
   month: 'numeric',
 })
 
-const tShort = new Intl.DateTimeFormat('cs-CZ', {
+const tShort = new Intl.DateTimeFormat(locale, {
   hour: '2-digit',
   minute: '2-digit',
 })
@@ -78,7 +83,7 @@ export function formatVolts(value: number | null | undefined): string {
 
 export function formatBatteryPct(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) return '–'
-  return `${num0.format(value)} %`
+  return `${num0.format(value)}${browserEnglish ? '' : ' '}%`
 }
 
 export function formatDateTime(unixSec: number | null | undefined): string {
@@ -91,16 +96,16 @@ export function formatShortDateTime(unixSec: number | null | undefined): string 
   return dtShort.format(new Date(unixSec * 1000))
 }
 
-const relCs = new Intl.RelativeTimeFormat('cs-CZ')
+const rel = new Intl.RelativeTimeFormat(locale)
 
 // "před 5 minutami", "před 3 hodinami", "před 2 dny": Intl handles the Czech plural forms.
 export function formatTimeAgo(unixSec: number | null | undefined, nowSec = Date.now() / 1000): string {
   if (unixSec === null || unixSec === undefined || !Number.isFinite(unixSec)) return '–'
   const min = Math.max(1, Math.round((nowSec - unixSec) / 60))
-  if (min < 60) return relCs.format(-min, 'minute')
+  if (min < 60) return rel.format(-min, 'minute')
   const h = Math.round(min / 60)
-  if (h < 48) return relCs.format(-h, 'hour')
-  return relCs.format(-Math.round(h / 24), 'day')
+  if (h < 48) return rel.format(-h, 'hour')
+  return rel.format(-Math.round(h / 24), 'day')
 }
 
 // True when the two series ever differ by more than tol at a point where both have a value.
@@ -122,11 +127,11 @@ export function formatChartAxisTick(unixSec: number, spanSec: number): string {
 export function statusLabel(status: ScaleStatus): string {
   switch (status) {
     case 'ok':
-      return 'měří'
+      return t('měří', 'measuring')
     case 'nehlasi':
-      return 'nehlásí se'
+      return t('nehlásí se', 'offline')
     case 'ceka':
-      return 'čeká na první data'
+      return t('čeká na první data', 'waiting for first data')
   }
 }
 
@@ -144,11 +149,11 @@ export function statusDotClass(status: ScaleStatus): string {
 export function eventKindLabel(kind: string): string {
   switch (kind) {
     case 'manipulace+':
-      return 'přidáno'
+      return t('přidáno', 'added')
     case 'manipulace-':
-      return 'odebráno'
+      return t('odebráno', 'removed')
     case 'roj?':
-      return 'možný roj'
+      return t('možný roj', 'possible swarm')
     default:
       return kind
   }

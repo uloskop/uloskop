@@ -15,6 +15,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 
+const { t, lp } = useLang()
+
 definePageMeta({
   middleware: 'auth',
 })
@@ -24,7 +26,7 @@ const { request } = useApi()
 const { user, logout, clearUser } = useAuth()
 
 useHead(() => ({
-  title: `Můj účet – ${config.public.siteName}`,
+  title: `${t('Můj účet', 'My account')} – ${config.public.siteName}`,
   meta: [{ name: 'robots', content: 'noindex' }],
 }))
 
@@ -38,7 +40,7 @@ async function onLogout() {
   loggingOut.value = true
   try {
     await logout()
-    await navigateTo('/', { replace: true })
+    await navigateTo(lp('/'), { replace: true })
   }
   finally {
     loggingOut.value = false
@@ -54,7 +56,7 @@ function openDeleteDialog() {
 async function onDeleteAccount() {
   deleteError.value = ''
   if (user.value?.has_password && !deletePassword.value) {
-    deleteError.value = 'Zadejte své aktuální heslo.'
+    deleteError.value = t('Zadejte své aktuální heslo.', 'Enter your current password.')
     return
   }
 
@@ -66,11 +68,11 @@ async function onDeleteAccount() {
     })
     clearUser()
     deleteOpen.value = false
-    toast.success('Účet i všechna data byly smazány.')
-    await navigateTo('/', { replace: true })
+    toast.success(t('Účet i všechna data byly smazány.', 'The account and all its data have been deleted.'))
+    await navigateTo(lp('/'), { replace: true })
   }
   catch (err) {
-    deleteError.value = err instanceof Error ? err.message : 'Účet se nepodařilo smazat.'
+    deleteError.value = err instanceof Error ? err.message : t('Účet se nepodařilo smazat.', 'Could not delete the account.')
   }
   finally {
     deleting.value = false
@@ -82,26 +84,26 @@ async function onDeleteAccount() {
   <div class="shell max-w-2xl space-y-6 py-8 md:pb-16">
     <div>
       <NuxtLink
-        to="/app"
+        :to="lp('/app')"
         class="text-link inline-flex min-h-11 items-center gap-1.5 font-bold"
       >
         <ArrowLeft class="size-4" aria-hidden="true" />
-        <span>Zpět na Moje váhy</span>
+        <span>{{ t('Zpět na Moje váhy', 'Back to My scales') }}</span>
       </NuxtLink>
     </div>
 
     <h1 class="pb-2">
-      Můj účet
+      {{ t('Můj účet', 'My account') }}
     </h1>
 
     <Card>
       <CardHeader>
-        <CardTitle><h2 class="flex items-center gap-3 text-2xl"><UserRound aria-hidden="true" />Přihlášení</h2></CardTitle>
+        <CardTitle><h2 class="flex items-center gap-3 text-2xl"><UserRound aria-hidden="true" />{{ t('Přihlášení', 'Sign in') }}</h2></CardTitle>
       </CardHeader>
       <CardContent class="flex flex-wrap items-center justify-between gap-5">
         <div class="space-y-1">
           <div class="text-sm text-muted-foreground">
-            E-mail
+            {{ t('E-mail', 'E-mail') }}
           </div>
           <div class="text-lg font-bold wrap-anywhere">
             {{ user?.email }}
@@ -115,18 +117,18 @@ async function onDeleteAccount() {
           @click="onLogout"
         >
           <LogOut class="size-4" aria-hidden="true" />
-          <span>{{ loggingOut ? 'Odhlašuji…' : 'Odhlásit' }}</span>
+          <span>{{ loggingOut ? t('Odhlašuji…', 'Signing out…') : t('Odhlásit', 'Sign out') }}</span>
         </Button>
       </CardContent>
     </Card>
 
     <Card>
       <CardHeader>
-        <CardTitle><h2 class="text-2xl text-destructive">Smazání účtu</h2></CardTitle>
+        <CardTitle><h2 class="text-2xl text-destructive">{{ t('Smazání účtu', 'Delete account') }}</h2></CardTitle>
       </CardHeader>
       <CardContent class="space-y-4">
         <p class="text-base text-foreground/90">
-          Smazáním účtu nenávratně odstraníte všechny své váhy i všechna jejich naměřená data.
+          {{ t('Smazáním účtu nenávratně odstraníte všechny své váhy i všechna jejich naměřená data.', 'Deleting your account permanently removes all your scales and all their measurements.') }}
         </p>
         <Button
           type="button"
@@ -134,7 +136,7 @@ async function onDeleteAccount() {
           @click="openDeleteDialog"
         >
           <Trash2 class="size-4" aria-hidden="true" />
-          <span>Smazat účet</span>
+          <span>{{ t('Smazat účet', 'Delete account') }}</span>
         </Button>
       </CardContent>
     </Card>
@@ -143,10 +145,10 @@ async function onDeleteAccount() {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle class="text-xl font-bold">
-            Smazat účet?
+            {{ t('Smazat účet?', 'Delete account?') }}
           </AlertDialogTitle>
           <AlertDialogDescription class="text-base text-foreground/90">
-            Všechny vaše váhy a všechna naměřená data budou nenávratně smazána.<template v-if="user?.has_password"> Pro potvrzení zadejte své heslo.</template>
+            {{ t('Všechny vaše váhy a všechna naměřená data budou nenávratně smazána.', 'All your scales and all measurements will be permanently deleted.') }}<template v-if="user?.has_password"> {{ t('Pro potvrzení zadejte své heslo.', 'Enter your password to confirm.') }}</template>
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -160,7 +162,7 @@ async function onDeleteAccount() {
           </p>
 
           <div v-if="user?.has_password" class="space-y-1.5">
-            <Label for="delete-account-password">Heslo</Label>
+            <Label for="delete-account-password">{{ t('Heslo', 'Password') }}</Label>
             <Input
               id="delete-account-password"
               v-model="deletePassword"
@@ -174,10 +176,10 @@ async function onDeleteAccount() {
 
           <AlertDialogFooter class="gap-2">
             <AlertDialogCancel type="button" :disabled="deleting">
-              Zrušit
+              {{ t('Zrušit', 'Cancel') }}
             </AlertDialogCancel>
             <Button type="submit" variant="destructive" :disabled="deleting">
-              {{ deleting ? 'Mažu účet…' : 'Smazat účet' }}
+              {{ deleting ? t('Mažu účet…', 'Deleting account…') : t('Smazat účet', 'Delete account') }}
             </Button>
           </AlertDialogFooter>
         </form>

@@ -1,4 +1,9 @@
 import tailwindcss from '@tailwindcss/vite'
+import { toEnglish } from './app/utils/lang'
+
+const prerendered = ['/', '/prihlaseni', '/registrace', '/zapomenute-heslo', '/soukromi', '/dily']
+const browserOnly = ['/app', '/app/**', '/s/**', '/embed/**', '/overeni', '/nove-heslo']
+const bothLanguages = (paths: string[]) => paths.flatMap(p => [p, toEnglish(p)])
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -31,19 +36,15 @@ export default defineNuxtConfig({
     },
   },
 
-  routeRules: {
-    '/': { prerender: true },
-    '/prihlaseni': { prerender: true },
-    '/registrace': { prerender: true },
-    '/zapomenute-heslo': { prerender: true },
-    '/soukromi': { prerender: true },
-    '/dily': { prerender: true },
-    '/app': { ssr: false },
-    '/app/**': { ssr: false },
-    '/s/**': { ssr: false },
-    '/embed/**': { ssr: false },
-    '/overeni': { ssr: false },
-    '/nove-heslo': { ssr: false },
+  routeRules: Object.fromEntries([
+    ...bothLanguages(prerendered).map(p => [p, { prerender: true }]),
+    ...bothLanguages(browserOnly).map(p => [p, { ssr: false }]),
+  ]),
+
+  hooks: {
+    'pages:extend'(pages) {
+      pages.push(...pages.map(p => ({ ...p, name: `en-${p.name}`, path: toEnglish(p.path) })))
+    },
   },
 
   nitro: {
@@ -54,7 +55,7 @@ export default defineNuxtConfig({
       },
     },
     prerender: {
-      routes: ['/', '/prihlaseni', '/registrace', '/zapomenute-heslo', '/soukromi', '/dily'],
+      routes: bothLanguages(prerendered),
       crawlLinks: false,
     },
   },

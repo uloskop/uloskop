@@ -29,4 +29,4 @@ jobs:
         run: |
           docker run -d --name uloskop -p 8000:8000 -e PUBLIC_URL=http://localhost:8000 uloskop
           for i in $(seq 20); do curl -fsS localhost:8000/healthz && break; sleep 1; done
-          for p in /healthz / /soukromi/ /navod/ /flash/; do curl -fsS -o /dev/null "localhost:8000$p" || { docker logs uloskop; exit 1; }; done
+          for p in /healthz / /soukromi/ /navod/ /flash/ /en/ /en/parts/ /en/manual/ /en/manual/pictures/ /en/flash/; do curl -fsS -o /dev/null "localhost:8000$p" || { docker logs uloskop; exit 1; }; done

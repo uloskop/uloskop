@@ -9,6 +9,8 @@ import {
   formatShortDateTime,
 } from '~/utils/format'
 
+const { t } = useLang()
+
 export interface ChartSeriesSpec {
   label: string
   values: (number | null)[]
@@ -33,7 +35,6 @@ const props = withDefaults(defineProps<{
   events: () => [],
   height: 280,
   compact: false,
-  ariaLabel: 'Časový graf měření',
 })
 
 const containerRef = ref<HTMLElement | null>(null)
@@ -88,7 +89,7 @@ function buildPlot() {
 
   const uSeries: uPlot.Series[] = [
     {
-      label: 'Čas',
+      label: t('Čas', 'Time'),
       value: (_u, v) => (v == null ? '–' : formatShortDateTime(v)),
     },
     ...props.series.map((s): uPlot.Series => ({
@@ -274,7 +275,7 @@ onBeforeUnmount(() => {
       class="flex items-center justify-center rounded-md border border-border bg-secondary/50 px-4 py-10 text-center text-muted-foreground"
       :style="{ minHeight: `${Math.min(height, 180)}px` }"
     >
-      Zatím nejsou k dispozici žádná měření pro zvolené období.
+      {{ t('Zatím nejsou k dispozici žádná měření pro zvolené období.', 'There are no measurements for this period yet.') }}
     </div>
   </div>
 </template>

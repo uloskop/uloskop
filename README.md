@@ -1,5 +1,7 @@
 # Úloskop
 
+[English](README.en.md)
+
 Otevřená solární váha pod úl, kterou si postavíte sami: každých 15 minut změří hmotnost úlu a pošle ji
 přes Wi-Fi na server, kde uvidíte graf a data si stáhnete jako CSV.
 

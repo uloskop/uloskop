@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { readOffer } from '../../scripts/check-prices'
-import { parts, tools } from '../app/data/parts'
+import { localParts, parts, tools } from '../app/data/parts'
 
 test('reads price and stock from product pages', () => {
   expect(readOffer('{"price":47,"availability":"http://schema.org/InStock"}')).toEqual({ price: 47, stock: 'InStock' })
@@ -9,7 +9,7 @@ test('reads price and stock from product pages', () => {
 })
 
 test('at most three shops per part, cheapest first', () => {
-  for (const p of [...parts, ...tools]) {
+  for (const p of [...parts, ...tools, ...localParts([...parts, ...tools], true)]) {
     const sums = new Map<string, number>()
     for (const l of p.links ?? []) sums.set(l.shop, (sums.get(l.shop) ?? 0) + (l.price ?? Infinity))
     expect(sums.size).toBeLessThanOrEqual(3)

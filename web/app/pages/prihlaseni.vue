@@ -3,23 +3,25 @@ import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 
+const { t, lp } = useLang()
+
 const config = useRuntimeConfig()
 const { login } = useAuth()
 const route = useRoute()
 
 useHead(() => ({
-  title: `Přihlášení – ${config.public.siteName}`,
+  title: `${t('Přihlášení', 'Sign in')} – ${config.public.siteName}`,
 }))
 
 const email = ref('')
 const password = ref('')
 const submitting = ref(false)
 const errorMessage = ref('')
-const toFlash = computed(() => route.query.dal === '/flash/')
+const toFlash = computed(() => route.query.dal === lp('/flash/'))
 
 onMounted(() => {
-  if (route.query.chyba === 'google') errorMessage.value = 'Přihlášení přes Google se nezdařilo. Zkuste to znovu.'
-  if (route.query.chyba === 'google-heslo') errorMessage.value = 'Účet s tímto e-mailem už existuje. Přihlaste se k němu heslem.'
+  if (route.query.chyba === 'google') errorMessage.value = t('Přihlášení přes Google se nezdařilo. Zkuste to znovu.', 'Google sign-in failed. Please try again.')
+  if (route.query.chyba === 'google-heslo') errorMessage.value = t('Účet s tímto e-mailem už existuje. Přihlaste se k němu heslem.', 'An account with this e-mail already exists. Sign in with its password.')
 })
 
 async function onSubmit() {
@@ -28,11 +30,11 @@ async function onSubmit() {
   try {
     await login(email.value.trim(), password.value)
     // Only this one known page may be returned to, never an address from the link.
-    if (toFlash.value) await navigateTo('/flash/', { external: true })
-    else await navigateTo('/app')
+    if (toFlash.value) await navigateTo(lp('/flash/'), { external: true })
+    else await navigateTo(lp('/app'))
   }
   catch (err) {
-    errorMessage.value = err instanceof Error ? err.message : 'Přihlášení se nezdařilo.'
+    errorMessage.value = err instanceof Error ? err.message : t('Přihlášení se nezdařilo.', 'Sign-in failed.')
   }
   finally {
     submitting.value = false
@@ -41,7 +43,7 @@ async function onSubmit() {
 </script>
 
 <template>
-  <AuthPanel title="Přihlášení">
+  <AuthPanel :title="t('Přihlášení', 'Sign in')">
     <form class="space-y-5" @submit.prevent="onSubmit">
       <p
         v-if="errorMessage"
@@ -52,7 +54,7 @@ async function onSubmit() {
       </p>
 
       <div class="space-y-1.5">
-        <Label for="login-email">E-mail</Label>
+        <Label for="login-email">{{ t('E-mail', 'E-mail') }}</Label>
         <Input
           id="login-email"
           v-model="email"
@@ -65,7 +67,7 @@ async function onSubmit() {
       </div>
 
       <div class="space-y-1.5">
-        <Label for="login-password">Heslo</Label>
+        <Label for="login-password">{{ t('Heslo', 'Password') }}</Label>
         <Input
           id="login-password"
           v-model="password"
@@ -78,15 +80,15 @@ async function onSubmit() {
       </div>
 
       <Button type="submit" class="w-full text-lg" size="lg" :disabled="submitting">
-        {{ submitting ? 'Přihlašuji…' : 'Přihlásit' }}
+        {{ submitting ? t('Přihlašuji…', 'Signing in…') : t('Přihlásit', 'Sign in') }}
       </Button>
 
       <div class="flex flex-wrap items-center justify-between gap-x-3 border-t pt-3 text-base">
-        <NuxtLink to="/zapomenute-heslo" class="text-link inline-flex min-h-11 items-center">
-          Zapomenuté heslo
+        <NuxtLink :to="lp('/zapomenute-heslo')" class="text-link inline-flex min-h-11 items-center">
+          {{ t('Zapomenuté heslo', 'Forgot password') }}
         </NuxtLink>
-        <NuxtLink to="/registrace" class="text-link inline-flex min-h-11 items-center font-bold">
-          Založit účet
+        <NuxtLink :to="lp('/registrace')" class="text-link inline-flex min-h-11 items-center font-bold">
+          {{ t('Založit účet', 'Create account') }}
         </NuxtLink>
       </div>
     </form>

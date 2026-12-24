@@ -1,3 +1,6 @@
+import { browserEnglish } from '~/utils/lang'
+import { serverMessages } from '~/utils/serverMessages'
+
 export class ApiError extends Error {
   status: number
 
@@ -18,7 +21,9 @@ export function useApi() {
   async function request<T>(path: string, opts: ApiOptions = {}): Promise<T> {
     const method = opts.method ?? 'GET'
     const headers: Record<string, string> = {
-      Accept: 'application/json',
+      'Accept': 'application/json',
+      // The server writes its e-mails in this language.
+      'Accept-Language': browserEnglish ? 'en' : 'cs',
     }
     if (method !== 'GET') {
       // Backend enforces Content-Type: application/json on every non-GET API request.
@@ -45,9 +50,9 @@ export function useApi() {
       const status = fetchErr.status ?? fetchErr.statusCode ?? fetchErr.response?.status ?? 0
       const serverMsg = fetchErr.data?.error ?? fetchErr.response?._data?.error
       if (typeof serverMsg === 'string' && serverMsg.trim().length > 0) {
-        throw new ApiError(serverMsg, status)
+        throw new ApiError(browserEnglish ? serverMessages[serverMsg] ?? 'The server refused the request.' : serverMsg, status)
       }
-      throw new ApiError('Nepodařilo se spojit se serverem. Zkuste to prosím znovu.', status)
+      throw new ApiError(browserEnglish ? 'Could not reach the server. Please try again.' : 'Nepodařilo se spojit se serverem. Zkuste to prosím znovu.', status)
     }
   }
 

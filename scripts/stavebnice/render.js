@@ -14,6 +14,7 @@ setBoardTexture(tex)
 await Promise.all(['700 40px "Atkinson Hyperlegible"', '700 40px "IBM Plex Mono"'].map(f => document.fonts.load(f, 'Příšerně žluťoučký 12')))
 
 const { chapters, items, NAMES } = await import('./steps.js')
+const { cs, en } = await import('./en.js')
 const FONT = '"Atkinson Hyperlegible", sans-serif', HI = '#ff8a00', OK = '#17803d', BAD = '#c81e1e'
 const gl = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true })
 const hull = new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { t: { value: new THREE.Vector2() } },
@@ -113,7 +114,7 @@ function overlay({ out, ctx, P }, sc) {
       c ? wireDot(ctx, ...p, c, 14) : pill(ctx, ...p, '×', { bg: BAD, fg: '#fff', size: 24 })
       pill(ctx, tx + s * 80, ty, t, c ? {} : { bg: BAD, fg: '#fff' })
     }
-    pill(ctx, W / 2, 34, 'pohled shora · řiďte se potiskem', { size: 28 })
+    pill(ctx, W / 2, 34, sc.clickmap, { size: 28 })
   }
   if (sc.jp1) {
     ctx.clearRect(0, 0, W, H); const k = H * 0.94 / 606, ox = 60, oy = H * 0.03; ctx.drawImage(boardImg, ox, oy, 424 * k, 606 * k)
@@ -127,25 +128,42 @@ function overlay({ out, ctx, P }, sc) {
   }
   if (sc.app) {
     const [a, b] = [P([-31, 4, -63]), P([31, 4, 63])], x = a[0], w = b[0] - a[0], y = a[1], h = b[1] - a[1]; ctx.fillStyle = '#fffaf0'; ctx.fillRect(x, y, w, h)
-    ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.font = `700 ${w * 0.1}px ${FONT}`; ctx.fillText('Můj úl', x + w / 2, y + h * 0.13); ctx.font = `700 ${w * 0.21}px ${FONT}`; ctx.fillText('32,4 kg', x + w / 2, y + h * 0.29)
+    ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.font = `700 ${w * 0.1}px ${FONT}`; ctx.fillText(sc.app[0], x + w / 2, y + h * 0.13); ctx.font = `700 ${w * 0.21}px ${FONT}`; ctx.fillText(sc.app[1], x + w / 2, y + h * 0.29)
     ctx.beginPath(); [0.7, 0.68, 0.69, 0.62, 0.6, 0.55, 0.56, 0.48].forEach((v, i) => ctx.lineTo(x + w * (0.1 + i * 0.115), y + h * v)); ctx.lineWidth = 9; ctx.lineJoin = 'round'; ctx.strokeStyle = HI; ctx.stroke()
     ctx.beginPath(); ctx.arc(x + w / 2, y + h * 0.86, w * 0.09, 0, 7); ctx.fillStyle = OK; ctx.fill(); ctx.beginPath(); ctx.moveTo(x + w * 0.455, y + h * 0.862); ctx.lineTo(x + w * 0.49, y + h * 0.88); ctx.lineTo(x + w * 0.55, y + h * 0.84); ctx.strokeStyle = '#fff'; ctx.lineWidth = 7; ctx.stroke()
   }
   return out
 }
-const save = (name, c) => fetch(`/save/${name}`, { method: 'POST', body: c.toDataURL('image/webp', 0.86).split(',')[1] })
+const post = async (name, body) => { const r = await fetch(`/save/${name}`, { method: 'POST', body }); if (!r.ok) throw new Error(await r.text()) }
+const save = (name, c) => post(name, c.toDataURL('image/webp', 0.86).split(',')[1])
+// the words drawn over a picture, translated
+const deep = (v, t) => typeof v === 'string' ? t(v) : Array.isArray(v) ? v.map(x => deep(x, t)) : v
+const words = (sc, t) => Object.fromEntries(['labels', 'dims', 'card', 'pcard', 'table', 'clickmap', 'app'].filter(k => sc[k]).map(k => [k, deep(sc[k], t)]))
+const hasWords = sc => JSON.stringify(words(sc, en)) !== JSON.stringify(words(sc, cs))
+// Czech picture, and an English one when it contains words
+async function draw(name, sc) {
+  const s = shot(sc, 1200, 900), copy = Object.assign(document.createElement('canvas'), { width: 1200, height: 900 }), ctx = copy.getContext('2d')
+  ctx.drawImage(s.out, 0, 0)
+  await save(`cs/${name}`, overlay(s, sc))
+  if (hasWords(sc)) await save(`en/${name}`, overlay({ out: copy, ctx, P: s.P }, { ...sc, ...words(sc, en) }))
+}
+const krok = s => `krok-${String(s.n).padStart(2, '0')}`
 const only = new URLSearchParams(location.search).get('only')?.split(',')
 const want = n => !only || only.includes(n)
 // texts for the page; what the picture says in its cards goes to the alt text
-const alt = (s, sc) => [`Krok ${s.n}: ${s.t}`, sc.card && `Piny: ${sc.card.map(([n, , t]) => `${n} ${t}`).join(', ')}.`, sc.table && `Odpory: ${sc.table.map(([a, b, t]) => `${NAMES[a]}–${NAMES[b]} ${t}`).join(', ')}.`,
-  sc.pcard && `${sc.pcard.map(([t, c]) => `${NAMES[c]}: ${t}`).join(', ')}.`, sc.clickmap && 'Pin 7 3.3V červený, 8 GND černý, 11 SDA modrý, 12 SCL žlutý, 10 5V nezapojovat.', sc.dims && `Rozměry zleva: ${sc.dims.map(d => d[2]).join(', ')}.`].filter(Boolean).join(' ')
-const data = { items: Object.fromEntries(Object.entries(items).map(([k, [name]]) => [k, name])), chapters: chapters.map(({ result, steps, ...c }) => ({ ...c, steps: steps.map(({ sc, ...s }) => ({ ...s, alt: alt(s, sc()) })) })) }
+const alt = (s, sc, t) => [`${t('Krok')} ${s.n}: ${t(s.t)}`, sc.card && `${t('Piny')}: ${sc.card.map(([n, , w]) => `${n} ${w}`).join(', ')}.`, sc.table && `${t('Odpory')}: ${sc.table.map(([a, b, w]) => `${t(NAMES[a])}–${t(NAMES[b])} ${w}`).join(', ')}.`,
+  sc.pcard && `${sc.pcard.map(([w, c]) => `${t(NAMES[c])}: ${w}`).join(', ')}.`, sc.clickmap && t('Pin 7 3.3V červený, 8 GND černý, 11 SDA modrý, 12 SCL žlutý, 10 5V nezapojovat.'), sc.dims && `${t('Rozměry zleva')}: ${sc.dims.map(d => d[2]).join(', ')}.`].filter(Boolean).join(' ')
+const data = t => ({
+  items: Object.fromEntries(Object.entries(items).map(([k, [name]]) => [k, t(name)])),
+  own: chapters.flatMap(c => [[`cil-${c.id}`, c.result()], ...c.steps.map(s => [krok(s), s.sc()])]).filter(([, sc]) => hasWords(sc)).map(([name]) => name),
+  chapters: chapters.map(({ result, steps, ...c }) => ({ ...c, title: t(c.title), goal: t(c.goal), steps: steps.map(({ sc, ...s }) => ({ ...s, t: t(s.t), note: s.note && t(s.note), warn: s.warn && t(s.warn), alt: alt(s, { ...sc(), ...words(sc(), t) }, t) })) })),
+})
 try {
-  await fetch('/save/data', { method: 'POST', body: JSON.stringify(data) })
-  for (const [id, [, model]] of Object.entries(items)) if (want(id)) await save(`dil-${id}`, shot({ objs: [model()], az: ['pocitac', 'sroub'].includes(id) ? -20 : -35, el: 34 }, 320, 240, 1.1).out)
+  await post('data', JSON.stringify([data(cs), data(en)]))
+  for (const [id, [, model]] of Object.entries(items)) if (want(id)) await save(`cs/dil-${id}`, shot({ objs: [model()], az: ['pocitac', 'sroub'].includes(id) ? -20 : -35, el: 34 }, 320, 240, 1.1).out)
   for (const c of chapters) {
-    if (want(c.id)) { const sc = c.result(); await save(`cil-${c.id}`, overlay(shot(sc, 1200, 900), sc)) }
-    for (const s of c.steps) if (want(String(s.n))) { const sc = s.sc(); await save(`krok-${String(s.n).padStart(2, '0')}`, overlay(shot(sc, 1200, 900), sc)) }
+    if (want(c.id)) { const sc = c.result(); await draw(`cil-${c.id}`, sc) }
+    for (const s of c.steps) if (want(String(s.n))) { const sc = s.sc(); await draw(krok(s), sc) }
   }
-  await fetch('/save/done', { method: 'POST', body: '' })
+  await post('done', '')
 } catch (e) { await fetch('/save/error', { method: 'POST', body: e.stack }) }

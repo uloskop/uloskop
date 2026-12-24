@@ -1,3 +1,5 @@
+import { browserEnglish } from '~/utils/lang'
+
 export default defineNuxtRouteMiddleware(async () => {
   if (import.meta.server) return
 
@@ -6,6 +8,6 @@ export default defineNuxtRouteMiddleware(async () => {
     await fetchMe()
   }
   if (!user.value) {
-    return navigateTo('/prihlaseni')
+    return navigateTo(browserEnglish ? '/en/login' : '/prihlaseni')
   }
 })

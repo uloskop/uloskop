@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beehive scale setup</title>
+<link rel="alternate" hreflang="cs" href="https://uloskop.cz/flash/">
+<link rel="alternate" hreflang="en" href="https://uloskop.cz/en/flash/">
+<link rel="alternate" hreflang="x-default" href="https://uloskop.cz/en/flash/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l12 7v14l-12 7-12-7V9z' fill='%23f7c948'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/site-chrome.css">
+<link rel="stylesheet" href="/flash/style.css">
+</head>
+<body>
+<a class="skip" href="#obsah">Skip to content</a>
+<header class="site-head">
+  <div class="shell site-head-in">
+    <a class="wordmark" href="/en/">Úloskop</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="/en/#funkce">How it works</a>
+      <a href="/en/manual/">Manual</a>
+      <a href="/en/flash/" aria-current="page">Scale setup</a>
+      <a href="/en/#ukazka">Example</a>
+      <a href="/en/#otazky">FAQ</a>
+    </nav>
+    <div class="site-actions">
+      <a class="site-lang" href="/flash/" hreflang="cs" lang="cs">Česky</a>
+      <a class="button" href="/en/login?dal=/en/flash/">Sign in</a>
+      <details class="site-menu">
+        <summary>Menu</summary>
+        <nav aria-label="Main navigation">
+          <a href="/en/#funkce">How it works</a>
+          <a href="/en/manual/">Manual</a>
+          <a href="/en/flash/" aria-current="page">Scale setup</a>
+          <a href="/en/#ukazka">Example</a>
+          <a href="/en/#otazky">FAQ</a>
+          <a class="site-lang" href="/flash/" hreflang="cs" lang="cs">Česky</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main class="shell page" id="obsah" tabindex="-1">
+    <div class="head">
+      <h1>Beehive scale setup</h1>
+      <p class="sub">Load the firmware and set up the scale straight from your browser. You need Chrome or Edge on a computer and a USB-C cable that can carry data.</p>
+    </div>
+
+  <div class="err" id="nosupport" hidden>This browser does not support Web Serial. Open the page in Chrome or Edge on a computer (not on a phone).</div>
+
+  <section class="sec" id="gate" hidden>
+    <h2>Sign in first</h2>
+    <p>During setup the scale is saved to your account, so you see its data in My scales right away. The account is free.</p>
+    <div class="row">
+      <a class="button" href="/en/login?dal=/en/flash/">Sign in</a>
+      <a class="button outline" href="/en/signup">Create an account</a>
+    </div>
+  </section>
+  <div class="err" id="gateerr" role="alert" hidden>We could not check whether you are signed in. Check your internet connection and reload the page.</div>
+
+  <section class="sec" id="selfhost">
+    <details class="adv">
+      <summary>I want my data on my own server</summary>
+      <p>You can run all of Úloskop yourself for free, including accounts, charts and this page. You need a server with Docker and your own address with HTTPS.</p>
+      <ol>
+        <li>Start the server by following the <a href="https://github.com/uloskop/uloskop/blob/main/README.en.md#run-your-own-server" target="_blank" rel="noopener">instructions in the source code</a>.</li>
+        <li>Create an account on it.</li>
+        <li>Open Scale setup on your own server, for example <b>https://scale.example.com/en/flash/</b>, and set up the scale there. It stores the server address automatically.</li>
+      </ol>
+      <p class="note">You can move a scale that already sends data here in the same way. Its calibration stays in the scale. Past readings are not transferred, so download them as CSV first.</p>
+    </details>
+  </section>
+
+  <div class="setup" id="setup" hidden>
+
+      <section class="sec">
+      <h2>Which scale are you setting up?</h2>
+      <label>Scale
+        <select id="which"><option value="">A new one, or the one I connect</option></select>
+      </label>
+      <p class="note" id="whichnote"></p>
+    </section>
+
+      <section class="sec">
+      <h2><span class="hexn">1</span>Load the firmware</h2>
+      <p>Connect the Meteo Mini to the computer with the cable and click the button. The browser asks for a serial port; choose the one with ESP32-C3 (USB JTAG/serial). For a first installation, choose to erase the memory. For an update, leave that box unchecked, or the settings and calibration will be erased too.</p>
+      <div class="row">
+        <esp-web-install-button manifest="/flash/manifest.json">
+          <button slot="activate" class="btn primary" type="button">Load firmware to the scale</button>
+          <span slot="unsupported">This browser does not support installation over USB.</span>
+          <span slot="not-allowed">Installation works only over HTTPS.</span>
+        </esp-web-install-button>
+        <span class="note" id="fwver"></span>
+      </div>
+      <p class="note">When it is done, close the installer window. The board restarts and waits 10 minutes for setup.</p>
+    </section>
+
+    <section class="sec">
+      <h2><span class="hexn">2</span>Connect to the scale</h2>
+      <p>A scale that is already set up waits for a connection for only 20 seconds after it is switched on. Press RESET (or unplug and replug USB) and then click Connect right away.</p>
+      <div class="row">
+        <button class="btn primary" id="connect" type="button">Connect</button>
+        <button class="btn" id="disconnect" type="button" disabled>Disconnect</button>
+        <span class="status off" id="status">not connected</span>
+        <span class="note" id="devinfo"></span>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2><span class="hexn">3</span>Wi-Fi and saving to your account</h2>
+      <p>Fill in the Wi-Fi details and click <b>Save to scale</b>. This also adds a new scale to your account; you can rename it in <a href="/en/app">My scales</a>.</p>
+      <p class="err" id="handoffnote" hidden>The link you used to open this page belongs to a scale in another account, so we did not use it. The scale will be saved to your account.</p>
+      <form class="form cols" id="cfg" autocomplete="off">
+        <label>Wi-Fi type
+          <select id="wifitype">
+            <option value="psk">with a password (home, WPA2)</option>
+            <option value="eap">enterprise (PEAP, e.g. eduroam)</option>
+          </select>
+        </label>
+        <label>Network name (SSID)<input id="ssid" placeholder="your network name"></label>
+        <label data-psk>Wi-Fi password<input id="pass" type="password" autocomplete="new-password"></label>
+        <label data-eap hidden>Username<input id="eap_user"></label>
+        <label data-eap hidden>Password<input id="eap_pass" type="password" autocomplete="new-password"></label>
+        <label data-eap hidden class="wide">CA certificate of the RADIUS server (PEM). Without it the scale cannot verify that it is logging in to the real network, and a fake access point could get the password.<textarea id="eap_ca" placeholder="-----BEGIN CERTIFICATE-----"></textarea></label>
+        <details class="wide adv">
+        <summary>Advanced settings</summary>
+        <p class="note">Normally you do not need to change anything here.</p>
+        <div class="form cols">
+        <label class="wide">Server address<input id="url" placeholder="https://…/api/v1/ingest"></label>
+        <label>HTTPS verification
+          <select id="tls"><option value="verify">verify (Let's Encrypt)</option><option value="insecure">do not verify (testing only)</option></select>
+        </label>
+        <label>Measurement interval (s)<input id="interval" type="number" min="60" step="60" value="900"></label>
+        </div>
+        </details>
+        <input type="hidden" id="scale_id"><input type="hidden" id="token">
+      </form>
+      <label class="check"><input type="checkbox" id="showpw"> Show password</label>
+      <label class="check"><input type="checkbox" id="remember" checked> Remember Wi-Fi in this browser (including the password; do not use on someone else's computer)</label>
+      <p class="note">An empty password field is not saved; the scale keeps its previous value.</p>
+      <div class="row">
+        <button class="btn primary" id="save" type="button" disabled>Save to scale</button>
+        <button class="btn" id="wifitest" type="button" disabled>Test Wi-Fi</button>
+        <button class="btn" id="scan" type="button" disabled>Nearby networks</button>
+        <button class="btn" id="upload" type="button" disabled>Send a test reading</button>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2><span class="hexn">4</span>Calibration</h2>
+      <p>Steps: empty scale → Tare. Place a weight you know (weighed on a verified scale) in the middle of the platform, enter its weight and click Calibrate. Finally, identify the temperature probes: click the button and warm the one glued to the load cell in your hand.</p>
+      <div class="live" id="live">
+        <div><span>weight</span><b id="lv-kg">–</b></div>
+        <div><span>raw value</span><b id="lv-raw">–</b></div>
+        <div><span>load cell temperature</span><b id="lv-tc">–</b></div>
+        <div><span>box temperature</span><b id="lv-tb">–</b></div>
+        <div><span>battery</span><b id="lv-vb">–</b></div>
+      </div>
+      <div class="row">
+        <button class="btn" id="livebtn" type="button" disabled>Live reading</button>
+        <button class="btn" id="tare" type="button" disabled>Tare (empty scale)</button>
+        <input id="calkg" type="number" step="0.01" min="0.1" placeholder="weight in kg" style="width:14rem">
+        <button class="btn" id="cal" type="button" disabled>Calibrate</button>
+        <button class="btn" id="dsfind" type="button" disabled>Identify probes</button>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2><span class="hexn">5</span>Start</h2>
+      <p>When everything is set, start measuring. The scale measures, sends the data and goes to sleep. Unplug USB and connect the battery and panel as described in the <a href="/en/manual/">manual</a>.</p>
+      <div class="row">
+        <button class="btn primary" id="run" type="button" disabled>Start measuring</button>
+        <span class="note" id="mac"></span>
+      </div>
+    </section>
+
+    <section class="sec console">
+      <h2>Console</h2>
+      <p class="note">The scale itself answers in Czech. Lines starting with [= give the meaning in English.</p>
+      <pre id="log" aria-live="polite"></pre>
+      <div class="row">
+        <input id="cmd" placeholder="command, e.g. help" style="flex:1;min-width:12rem" disabled>
+        <button class="btn" id="send" type="button" disabled>Send</button>
+      </div>
+    </section>
+  </div>
+    <p class="note">The installer uses <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>.</p>
+</main>
+<footer class="site-foot">
+  <div class="shell site-foot-in">
+    <div>
+      <a class="wordmark" href="/en/">Úloskop</a>
+      <p>An open project under the MIT license.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/uloskop/uloskop" target="_blank" rel="noopener">Source code</a>
+      <a href="/en/manual/">Manual</a>
+      <a href="/en/parts/">Parts</a>
+      <a href="/en/flash/">Scale setup</a>
+      <a href="/en/privacy/">Privacy</a>
+    </nav>
+  </div>
+</footer>
+<script src="/site-chrome.js"></script>
+<script type="module" src="/flash/vendor/esp-web-tools/install-button.js"></script>
+<script src="/flash/flash.js?v=16"></script>
+</body>
+</html>

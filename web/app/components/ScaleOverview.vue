@@ -4,6 +4,8 @@ import type { PublicScaleSummary, ScaleSummary } from '~/types/api'
 import { Card, CardContent } from '~/components/ui/card'
 import { formatBatteryPct, formatDateTime, formatDeltaKg, formatKgDetail, formatVolts } from '~/utils/format'
 
+const { t } = useLang()
+
 const props = defineProps<{ scale: ScaleSummary | PublicScaleSummary, sharedView?: boolean, hideReadings?: boolean }>()
 const place = computed(() => ('apiary' in props.scale ? props.scale.apiary?.name : props.scale.location) ?? '')
 </script>
@@ -15,11 +17,11 @@ const place = computed(() => ('apiary' in props.scale ? props.scale.apiary?.name
       <p v-if="place" class="flex items-center gap-2 text-muted-foreground">
         <MapPin class="size-5 shrink-0" aria-hidden="true" />{{ place }}
       </p>
-      <p v-if="sharedView" class="text-base text-muted-foreground">Graf sdílený majitelem váhy</p>
+      <p v-if="sharedView" class="text-base text-muted-foreground">{{ t('Graf sdílený majitelem váhy', 'Chart shared by the owner of the scale') }}</p>
     </div>
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-base text-muted-foreground">
       <ScaleStatusBadge :status="scale.status" />
-      <span v-if="scale.last_seen">Poslední měření {{ formatDateTime(scale.last_seen) }}</span>
+      <span v-if="scale.last_seen">{{ t('Poslední měření', 'Last measurement') }} {{ formatDateTime(scale.last_seen) }}</span>
     </div>
   </header>
 
@@ -29,21 +31,21 @@ const place = computed(() => ('apiary' in props.scale ? props.scale.apiary?.name
     <CardContent class="px-0">
       <dl class="readings">
         <div class="bg-primary text-primary-foreground">
-          <dt><Scale aria-hidden="true" />Hmotnost</dt>
+          <dt><Scale aria-hidden="true" />{{ t('Hmotnost', 'Weight') }}</dt>
           <dd>{{ formatKgDetail(scale.kg) }}</dd>
         </div>
         <div>
-          <dt><TrendingUp aria-hidden="true" />Změna za 24 h</dt>
+          <dt><TrendingUp aria-hidden="true" />{{ t('Změna za 24 h', 'Change in 24 h') }}</dt>
           <dd v-if="scale.change_24h !== null">{{ formatDeltaKg(scale.change_24h, 2) }}</dd>
-          <dd v-else class="no-data">zatím málo dat</dd>
+          <dd v-else class="no-data">{{ t('zatím málo dat', 'not enough data yet') }}</dd>
         </div>
         <div>
-          <dt><TrendingUp aria-hidden="true" />Změna za 7 dní</dt>
+          <dt><TrendingUp aria-hidden="true" />{{ t('Změna za 7 dní', 'Change in 7 days') }}</dt>
           <dd v-if="scale.change_7d !== null">{{ formatDeltaKg(scale.change_7d, 2) }}</dd>
-          <dd v-else class="no-data">zatím málo dat</dd>
+          <dd v-else class="no-data">{{ t('zatím málo dat', 'not enough data yet') }}</dd>
         </div>
         <div>
-          <dt><BatteryMedium aria-hidden="true" />Baterie</dt>
+          <dt><BatteryMedium aria-hidden="true" />{{ t('Baterie', 'Battery') }}</dt>
           <dd>
             {{ formatBatteryPct(scale.battery_pct) }}
             <span v-if="scale.vbat !== null" class="inline-block text-sm font-normal text-muted-foreground">

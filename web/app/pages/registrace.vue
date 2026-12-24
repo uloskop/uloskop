@@ -3,11 +3,13 @@ import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 
+const { t, lp } = useLang()
+
 const config = useRuntimeConfig()
 const { request } = useApi()
 
 useHead(() => ({
-  title: `Registrace – ${config.public.siteName}`,
+  title: `${t('Registrace', 'Sign up')} – ${config.public.siteName}`,
 }))
 
 const email = ref('')
@@ -28,7 +30,7 @@ async function onSubmit() {
     submitted.value = true
   }
   catch (err) {
-    errorMessage.value = err instanceof Error ? err.message : 'Registraci se nepodařilo dokončit.'
+    errorMessage.value = err instanceof Error ? err.message : t('Registraci se nepodařilo dokončit.', 'Could not finish the sign-up.')
   }
   finally {
     submitting.value = false
@@ -37,19 +39,19 @@ async function onSubmit() {
 </script>
 
 <template>
-  <AuthPanel title="Založit účet">
+  <AuthPanel :title="t('Založit účet', 'Create account')">
     <div
       v-if="submitted"
       role="status"
       class="space-y-4"
     >
-      <h2 class="text-xl">Zkontrolujte e-mail</h2>
+      <h2 class="text-xl">{{ t('Zkontrolujte e-mail', 'Check your e-mail') }}</h2>
       <p class="rounded-xl bg-secondary p-4">
-        Pokud tento e-mail ještě nemá účet, poslali jsme na něj odkaz pro potvrzení a volbu hesla. Platí 48 hodin.
+        {{ t('Pokud tento e-mail ještě nemá účet, poslali jsme na něj odkaz pro potvrzení a volbu hesla. Platí 48 hodin.', 'If this address has no account yet, we have sent it a link to confirm it and choose a password. The link works for 48 hours.') }}
       </p>
       <p class="text-base">
-        <NuxtLink to="/prihlaseni" class="text-link inline-flex min-h-11 items-center font-bold">
-          Přejít na přihlášení
+        <NuxtLink :to="lp('/prihlaseni')" class="text-link inline-flex min-h-11 items-center font-bold">
+          {{ t('Přejít na přihlášení', 'Go to sign-in') }}
         </NuxtLink>
       </p>
     </div>
@@ -65,7 +67,7 @@ async function onSubmit() {
       </p>
 
       <div class="space-y-1.5">
-        <Label for="reg-email">E-mail</Label>
+        <Label for="reg-email">{{ t('E-mail', 'E-mail') }}</Label>
         <Input
           id="reg-email"
           v-model="email"
@@ -78,17 +80,17 @@ async function onSubmit() {
       </div>
 
       <p class="text-sm text-muted-foreground">
-        Pošleme vám odkaz, kterým adresu potvrdíte a zvolíte si heslo.
+        {{ t('Pošleme vám odkaz, kterým adresu potvrdíte a zvolíte si heslo.', 'We will send you a link to confirm your address and choose a password.') }}
       </p>
 
       <Button type="submit" class="w-full text-lg" size="lg" :disabled="submitting">
-        {{ submitting ? 'Odesílám…' : 'Poslat odkaz' }}
+        {{ submitting ? t('Odesílám…', 'Sending…') : t('Poslat odkaz', 'Send link') }}
       </Button>
 
       <p class="pt-1 text-base text-muted-foreground">
-        Už máte účet?
-        <NuxtLink to="/prihlaseni" class="text-link font-bold">
-          Přihlásit se
+        {{ t('Už máte účet?', 'Already have an account?') }}
+        <NuxtLink :to="lp('/prihlaseni')" class="text-link font-bold">
+          {{ t('Přihlásit se', 'Sign in') }}
         </NuxtLink>
       </p>
     </form>

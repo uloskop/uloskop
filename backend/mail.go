@@ -35,7 +35,12 @@ func newMailer(cfg Config) *Mailer {
 	}
 }
 
-func (m *Mailer) SendVerification(to, token string) {
+// wantsEnglish reads the page language, which the front end sends with every request.
+func wantsEnglish(r *http.Request) bool {
+	return strings.HasPrefix(r.Header.Get("Accept-Language"), "en")
+}
+
+func (m *Mailer) SendVerification(to, token string, english bool) {
 	link := fmt.Sprintf("%s/overeni?token=%s", m.PublicURL, url.QueryEscape(token))
 	subject := fmt.Sprintf("%s – ověření e-mailové adresy", m.SiteName)
 	text := fmt.Sprintf(
@@ -45,12 +50,23 @@ func (m *Mailer) SendVerification(to, token string) {
 			"Pokud jste o registraci nežádali, tento e-mail můžete ignorovat.\n",
 		m.SiteName, link,
 	)
+	if english {
+		link = fmt.Sprintf("%s/en/verify?token=%s", m.PublicURL, url.QueryEscape(token))
+		subject = fmt.Sprintf("%s – confirm your e-mail address", m.SiteName)
+		text = fmt.Sprintf(
+			"Hello,\n\n"+
+				"to finish signing up for %s, open this link and choose a password (it works for 48 hours):\n"+
+				"%s\n\n"+
+				"If you did not ask for an account, you can ignore this e-mail.\n",
+			m.SiteName, link,
+		)
+	}
 	// In the background: the HTTP answer must not wait for (or reveal) the mail provider.
 	m.wg.Add(1)
 	go func() { defer m.wg.Done(); m.send(context.Background(), to, subject, text) }()
 }
 
-func (m *Mailer) SendPasswordReset(to, token string) {
+func (m *Mailer) SendPasswordReset(to, token string, english bool) {
 	link := fmt.Sprintf("%s/nove-heslo?token=%s", m.PublicURL, url.QueryEscape(token))
 	subject := fmt.Sprintf("%s – obnova hesla", m.SiteName)
 	text := fmt.Sprintf(
@@ -60,6 +76,17 @@ func (m *Mailer) SendPasswordReset(to, token string) {
 			"Pokud jste o obnovu hesla nežádali, tento e-mail můžete ignorovat.\n",
 		m.SiteName, link,
 	)
+	if english {
+		link = fmt.Sprintf("%s/en/new-password?token=%s", m.PublicURL, url.QueryEscape(token))
+		subject = fmt.Sprintf("%s – password reset", m.SiteName)
+		text = fmt.Sprintf(
+			"Hello,\n\n"+
+				"to set a new password for %s, open this link (it works for 1 hour):\n"+
+				"%s\n\n"+
+				"If you did not ask for a password reset, you can ignore this e-mail.\n",
+			m.SiteName, link,
+		)
+	}
 	// In the background: the HTTP answer must not wait for (or reveal) the mail provider.
 	m.wg.Add(1)
 	go func() { defer m.wg.Done(); m.send(context.Background(), to, subject, text) }()

@@ -102,6 +102,18 @@ func TestGoogleSignInExistingAccount(t *testing.T) {
 	}
 }
 
+func TestGoogleSignInEnglish(t *testing.T) {
+	g := newGoogleTest(t)
+	for _, page := range []string{"/en/app", "/en/flash/"} {
+		if to, s := g.signIn("?dal="+page, map[string]any{"sub": "1", "email": "new@gmail.com"}); to != page || len(s) == 0 {
+			t.Errorf("%s: ended at %q", page, to)
+		}
+	}
+	if to, _ := g.signIn("?dal=/en/app", map[string]any{"sub": ""}); to != "/en/login/?chyba=google" {
+		t.Errorf("failed sign-in ended at %q", to)
+	}
+}
+
 func TestGoogleSignInRejects(t *testing.T) {
 	g := newGoogleTest(t)
 	for name, bad := range map[string]map[string]any{

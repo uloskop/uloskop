@@ -4,6 +4,8 @@ import type { LayerGroup, Map as LeafletMap, Marker } from 'leaflet'
 import type { LatLon, MapApiary } from '~/types/api'
 import { formatKgList } from '~/utils/format'
 
+const { en, t, lp } = useLang()
+
 const props = defineProps<{
   label: string
   // overview mode: markers with a popup listing the apiary's scales
@@ -42,14 +44,14 @@ function popupContent(a: MapApiary): HTMLElement {
   root.append(title)
   if (a.scales.length === 0) {
     const p = document.createElement('p')
-    p.textContent = 'Zatím bez vah'
+    p.textContent = t('Zatím bez vah', 'No scales yet')
     root.append(p)
     return root
   }
   const list = document.createElement('ul')
   for (const s of a.scales) {
     const link = document.createElement('a')
-    link.href = `/app/vaha/${encodeURIComponent(s.id)}`
+    link.href = lp(`/app/vaha/${encodeURIComponent(s.id)}`)
     link.dataset.spa = ''
     const name = document.createElement('span')
     name.textContent = s.name
@@ -87,7 +89,7 @@ function syncPin() {
     return
   }
   if (!pin) {
-    pin = L.marker([p.lat, p.lon], { icon: pinIcon(), draggable: true, title: 'Poloha stanoviště, lze přetáhnout', alt: 'Poloha stanoviště' }).addTo(map)
+    pin = L.marker([p.lat, p.lon], { icon: pinIcon(), draggable: true, title: t('Poloha stanoviště, lze přetáhnout', 'Apiary location, can be dragged'), alt: t('Poloha stanoviště', 'Apiary location') }).addTo(map)
     pin.on('dragend', () => {
       const ll = pin!.getLatLng()
       position.value = { lat: round6(ll.lat), lon: round6(ll.lng) }
@@ -112,10 +114,10 @@ function onClick(e: MouseEvent) {
 onMounted(async () => {
   L = await import('leaflet')
   if (!el.value) return
-  map = L.map(el.value, { center: czechia, zoom: 7, scrollWheelZoom: !!props.picker })
+  map = L.map(el.value, { center: en ? [50, 10] : czechia, zoom: en ? 4 : 7, scrollWheelZoom: !!props.picker })
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">přispěvatelé OpenStreetMap</a>',
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">' + t('přispěvatelé OpenStreetMap', 'OpenStreetMap contributors') + '</a>',
   }).addTo(map)
   layer = L.layerGroup().addTo(map)
   if (props.picker) {

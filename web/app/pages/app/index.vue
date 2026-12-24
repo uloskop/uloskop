@@ -28,6 +28,8 @@ import {
   formatKgList,
 } from '~/utils/format'
 
+const { en, t, lp } = useLang()
+
 definePageMeta({
   middleware: 'auth',
 })
@@ -36,7 +38,7 @@ const config = useRuntimeConfig()
 const { request } = useApi()
 
 useHead(() => ({
-  title: `Moje váhy – ${config.public.siteName}`,
+  title: `${t('Moje váhy', 'My scales')} – ${config.public.siteName}`,
   meta: [{ name: 'robots', content: 'noindex' }],
 }))
 
@@ -71,6 +73,7 @@ const mapApiaries = computed<MapApiary[]>(() => groups.value.flatMap(g =>
 ))
 
 function scaleCount(n: number) {
+  if (en) return n === 1 ? '1 scale' : `${n} scales`
   if (n === 1) return '1 váha'
   if (n >= 2 && n <= 4) return `${n} váhy`
   return `${n} vah`
@@ -95,7 +98,7 @@ async function loadScales() {
     a.filter(x => x.lat !== null).forEach(x => void loadWeather(x.id))
   }
   catch (err) {
-    errorMessage.value = err instanceof Error ? err.message : 'Nepodařilo se načíst seznam vah.'
+    errorMessage.value = err instanceof Error ? err.message : t('Nepodařilo se načíst seznam vah.', 'Could not load your scales.')
   }
   finally {
     loading.value = false
@@ -121,7 +124,7 @@ async function onCreateSubmit() {
   createError.value = ''
   const trimmedName = newName.value.trim()
   if (!trimmedName) {
-    createError.value = 'Zadejte prosím název váhy.'
+    createError.value = t('Zadejte prosím název váhy.', 'Please enter a name for the scale.')
     return
   }
 
@@ -135,10 +138,10 @@ async function onCreateSubmit() {
       },
     })
     // the setup page writes the ID and a fresh token into the scale by itself
-    await navigateTo(`/flash/#id=${encodeURIComponent(res.id)}`, { external: true })
+    await navigateTo(`${lp('/flash/')}#id=${encodeURIComponent(res.id)}`, { external: true })
   }
   catch (err) {
-    createError.value = err instanceof Error ? err.message : 'Váhu se nepodařilo přidat.'
+    createError.value = err instanceof Error ? err.message : t('Váhu se nepodařilo přidat.', 'Could not add the scale.')
   }
   finally {
     creating.value = false
@@ -146,7 +149,7 @@ async function onCreateSubmit() {
 }
 
 function openScale(id: string) {
-  void navigateTo(`/app/vaha/${encodeURIComponent(id)}`)
+  void navigateTo(lp(`/app/vaha/${encodeURIComponent(id)}`))
 }
 
 onMounted(() => {
@@ -158,20 +161,20 @@ onMounted(() => {
   <div class="shell space-y-7 py-9 md:py-14">
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <h1>Moje váhy</h1>
+        <h1>{{ t('Moje váhy', 'My scales') }}</h1>
       </div>
       <div class="flex flex-wrap items-center gap-3">
         <Button as-child variant="outline">
-          <NuxtLink to="/app/ucet">
-            <User class="size-5" aria-hidden="true" /> Můj účet
+          <NuxtLink :to="lp('/app/ucet')">
+            <User class="size-5" aria-hidden="true" /> {{ t('Můj účet', 'My account') }}
           </NuxtLink>
         </Button>
         <Button variant="outline" @click="openApiaryDialog(null)">
-          <MapPin class="size-5" aria-hidden="true" /> Přidat stanoviště
+          <MapPin class="size-5" aria-hidden="true" /> {{ t('Přidat stanoviště', 'Add apiary') }}
         </Button>
         <Button @click="openCreateDialog">
           <Plus class="size-4" aria-hidden="true" />
-          <span>Přidat váhu</span>
+          <span>{{ t('Přidat váhu', 'Add scale') }}</span>
         </Button>
       </div>
     </div>
@@ -195,18 +198,18 @@ onMounted(() => {
     <Card v-else-if="scales.length === 0 && apiaries.length === 0">
       <CardContent class="flex flex-col items-center gap-4 py-10 text-center">
         <FeatureIcon name="weight" class="w-16" />
-        <h2 class="text-2xl">Zatím tu nemáte žádnou váhu.</h2>
-        <p class="max-w-md text-muted-foreground">Přidejte svou první váhu a hned ji nastavíte přes USB z prohlížeče.</p>
+        <h2 class="text-2xl">{{ t('Zatím tu nemáte žádnou váhu.', 'You have no scales yet.') }}</h2>
+        <p class="max-w-md text-muted-foreground">{{ t('Přidejte svou první váhu a hned ji nastavíte přes USB z prohlížeče.', 'Add your first scale and set it up over USB from your browser.') }}</p>
         <Button @click="openCreateDialog">
           <Plus class="size-4" aria-hidden="true" />
-          <span>Přidat váhu</span>
+          <span>{{ t('Přidat váhu', 'Add scale') }}</span>
         </Button>
       </CardContent>
     </Card>
 
     <template v-else>
-      <section v-if="mapApiaries.length" aria-label="Mapa stanovišť">
-        <ApiaryMap :apiaries="mapApiaries" label="Mapa stanovišť" class="h-72 sm:h-[26rem]" />
+      <section v-if="mapApiaries.length" :aria-label="t('Mapa stanovišť', 'Map of apiaries')">
+        <ApiaryMap :apiaries="mapApiaries" :label="t('Mapa stanovišť', 'Map of apiaries')" class="h-72 sm:h-[26rem]" />
       </section>
 
       <section
@@ -218,42 +221,42 @@ onMounted(() => {
         <div v-if="apiaries.length" class="group-head">
           <div class="min-w-0">
             <h2 :id="`group-${group.apiary?.id ?? 'none'}`" class="text-2xl wrap-anywhere">
-              {{ group.apiary?.name ?? 'Bez stanoviště' }}
+              {{ group.apiary?.name ?? t('Bez stanoviště', 'No apiary') }}
             </h2>
             <p class="text-base text-muted-foreground">
               {{ scaleCount(group.scales.length) }}<template v-if="group.apiary">
-                · {{ group.apiary.lat !== null ? 'poloha na mapě' : 'poloha nezadaná' }}
+                · {{ group.apiary.lat !== null ? t('poloha na mapě', 'shown on the map') : t('poloha nezadaná', 'no location set') }}
               </template>
             </p>
           </div>
           <Button v-if="group.apiary" variant="outline" size="sm" @click="openApiaryDialog(group.apiary)">
-            <Pencil class="size-4" aria-hidden="true" /> Upravit<span class="sr-only"> stanoviště {{ group.apiary.name }}</span>
+            <Pencil class="size-4" aria-hidden="true" /> {{ t('Upravit', 'Edit') }}<span class="sr-only"> {{ t('stanoviště', 'apiary') }} {{ group.apiary.name }}</span>
           </Button>
         </div>
         <WeatherNow v-if="group.apiary" :apiary="group.apiary" :weather="weather[group.apiary.id] ?? null" />
         <p v-if="!group.scales.length" class="text-base text-muted-foreground">
-          Na tomto stanovišti zatím nejsou žádné váhy. Přiřadíte je při přidání váhy nebo v jejím nastavení.
+          {{ t('Na tomto stanovišti zatím nejsou žádné váhy. Přiřadíte je při přidání váhy nebo v jejím nastavení.', 'This apiary has no scales yet. You can assign them when adding a scale or in its settings.') }}
         </p>
         <div v-if="group.scales.length" class="scales">
-          <Table :aria-label="group.apiary ? `Váhy na stanovišti ${group.apiary.name}` : 'Přehled vah'">
+          <Table :aria-label="group.apiary ? `${t('Váhy na stanovišti', 'Scales at')} ${group.apiary.name}` : t('Přehled vah', 'Scales overview')">
             <TableHeader>
               <TableRow class="bg-secondary hover:bg-secondary">
-                <TableHead>Váha</TableHead>
-                <TableHead>Stav</TableHead>
+                <TableHead>{{ t('Váha', 'Scale') }}</TableHead>
+                <TableHead>{{ t('Stav', 'Status') }}</TableHead>
                 <TableHead class="text-right">
-                  Hmotnost
+                  {{ t('Hmotnost', 'Weight') }}
                 </TableHead>
                 <TableHead class="text-right">
                   24 h
                 </TableHead>
                 <TableHead class="text-right">
-                  7 dní
+                  {{ t('7 dní', '7 days') }}
                 </TableHead>
                 <TableHead class="text-right">
-                  Baterie
+                  {{ t('Baterie', 'Battery') }}
                 </TableHead>
                 <TableHead class="text-right">
-                  Průběh
+                  {{ t('Průběh', 'Trend') }}
                 </TableHead>
               </TableRow>
             </TableHeader>
@@ -266,7 +269,7 @@ onMounted(() => {
               >
                 <TableCell>
                   <NuxtLink
-                    :to="`/app/vaha/${encodeURIComponent(scale.id)}`"
+                    :to="lp(`/app/vaha/${encodeURIComponent(scale.id)}`)"
                     class="block rounded-sm text-lg font-bold wrap-anywhere hover:underline lg:max-w-64"
                     @click.stop
                   >
@@ -277,19 +280,19 @@ onMounted(() => {
                   <ScaleStatusBadge :status="scale.status" />
                 </TableCell>
                 <TableCell class="text-right font-bold tabular-nums whitespace-nowrap">
-                  <span class="mobile-label">Hmotnost</span>
+                  <span class="mobile-label">{{ t('Hmotnost', 'Weight') }}</span>
                   {{ formatKgList(scale.kg) }}
                 </TableCell>
                 <TableCell class="text-right tabular-nums whitespace-nowrap">
-                  <span class="mobile-label">Za 24 h</span>
+                  <span class="mobile-label">{{ t('Za 24 h', 'In 24 h') }}</span>
                   {{ formatDeltaKg(scale.change_24h, 1) }}
                 </TableCell>
                 <TableCell class="text-right tabular-nums whitespace-nowrap">
-                  <span class="mobile-label">Za 7 dní</span>
+                  <span class="mobile-label">{{ t('Za 7 dní', 'In 7 days') }}</span>
                   {{ formatDeltaKg(scale.change_7d, 1) }}
                 </TableCell>
                 <TableCell class="text-right tabular-nums whitespace-nowrap">
-                  <span class="mobile-label">Baterie</span>
+                  <span class="mobile-label">{{ t('Baterie', 'Battery') }}</span>
                   {{ formatBatteryPct(scale.battery_pct) }}
                 </TableCell>
                 <TableCell class="text-right">
@@ -309,10 +312,10 @@ onMounted(() => {
       <DialogContent class="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle class="text-xl font-bold">
-            Přidat váhu
+            {{ t('Přidat váhu', 'Add scale') }}
           </DialogTitle>
           <DialogDescription>
-            Pojmenujte váhu tak, abyste ji snadno poznali. Stanoviště můžete kdykoli změnit později.
+            {{ t('Pojmenujte váhu tak, abyste ji snadno poznali. Stanoviště můžete kdykoli změnit později.', 'Give the scale a name you will recognize. You can change the apiary at any time.') }}
           </DialogDescription>
         </DialogHeader>
 
@@ -326,14 +329,14 @@ onMounted(() => {
           </p>
 
           <div class="space-y-1.5">
-            <Label for="scale-name">Název</Label>
+            <Label for="scale-name">{{ t('Název', 'Name') }}</Label>
             <Input
               id="scale-name"
               v-model="newName"
               type="text"
               maxlength="60"
               required
-              placeholder="Např. Úl č. 3"
+              :placeholder="t('Např. Úl č. 3', 'e.g. Hive 3')"
               :disabled="creating"
             />
           </div>
@@ -348,10 +351,10 @@ onMounted(() => {
 
           <DialogFooter class="gap-2">
             <Button type="button" variant="secondary" :disabled="creating" @click="createOpen = false">
-              Zrušit
+              {{ t('Zrušit', 'Cancel') }}
             </Button>
             <Button type="submit" :disabled="creating">
-              {{ creating ? 'Vytvářím…' : 'Pokračovat k nastavení' }}
+              {{ creating ? t('Vytvářím…', 'Creating…') : t('Pokračovat k nastavení', 'Continue to setup') }}
             </Button>
           </DialogFooter>
         </form>

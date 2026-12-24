@@ -5,6 +5,8 @@ import { Card } from '~/components/ui/card'
 import { Skeleton } from '~/components/ui/skeleton'
 import { formatDeltaKg, formatKgDetail, seriesDiffer } from '~/utils/format'
 
+const { t, lp } = useLang()
+
 definePageMeta({
   layout: 'embed',
 })
@@ -39,7 +41,7 @@ const weightSeries = computed<ChartSeriesSpec[]>(() => {
   if (!seriesData.value) return []
   const list: ChartSeriesSpec[] = [
     {
-      label: 'Hmotnost',
+      label: t('Hmotnost', 'Weight'),
       values: seriesData.value.kg,
       color: '#146347',
       width: 2,
@@ -51,7 +53,7 @@ const weightSeries = computed<ChartSeriesSpec[]>(() => {
   return [
     ...list,
     {
-      label: 'bez zásahů včelaře',
+      label: t('bez zásahů včelaře', 'without beekeeper changes'),
       values: seriesData.value.net,
       color: '#ac4c12',
       width: 2,
@@ -64,7 +66,7 @@ const weightSeries = computed<ChartSeriesSpec[]>(() => {
 
 onMounted(async () => {
   if (typeof window !== 'undefined' && window.location?.origin) {
-    originHref.value = window.location.origin
+    originHref.value = window.location.origin + lp('/')
   }
   loading.value = true
   invalid.value = false
@@ -90,7 +92,7 @@ onMounted(async () => {
 <template>
   <Card class="w-full p-3 sm:p-4">
     <p v-if="invalid" class="py-6 text-center text-base text-muted-foreground">
-      Graf není dostupný.
+      {{ t('Graf není dostupný.', 'The chart is not available.') }}
     </p>
 
     <div v-else-if="loading" class="space-y-2">
@@ -116,7 +118,7 @@ onMounted(async () => {
             24 h: <strong class="text-foreground">{{ formatDeltaKg(summary.change_24h, 1) }}</strong>
           </span>
           <span class="text-sm text-muted-foreground">
-            7 dní: <strong class="text-foreground">{{ formatDeltaKg(summary.change_7d, 1) }}</strong>
+            {{ t('7 dní', '7 days') }}: <strong class="text-foreground">{{ formatDeltaKg(summary.change_7d, 1) }}</strong>
           </span>
         </div>
       </div>
@@ -129,7 +131,7 @@ onMounted(async () => {
           :height="220"
           :range-days="days"
           :compact="true"
-          :aria-label="`Graf hmotnosti – ${summary.name}`"
+          :aria-label="`${t('Graf hmotnosti', 'Weight chart')} – ${summary.name}`"
         />
       </ClientOnly>
 
@@ -154,7 +156,7 @@ onMounted(async () => {
         >
           {{ siteName }}
         </a>
-        <span class="tabular-nums">{{ days === 1 ? '24 h' : `${days} dní` }}</span>
+        <span class="tabular-nums">{{ days === 1 ? '24 h' : `${days} ${t('dní', 'days')}` }}</span>
       </div>
     </div>
   </Card>

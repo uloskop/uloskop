@@ -4,6 +4,8 @@ import type { PublicScaleSummary, PublicSeriesResponse } from '~/types/api'
 import { Card, CardContent } from '~/components/ui/card'
 import { Skeleton } from '~/components/ui/skeleton'
 
+const { t, lp } = useLang()
+
 const route = useRoute()
 const config = useRuntimeConfig()
 const { request } = useApi()
@@ -52,7 +54,7 @@ async function loadSeries() {
   }
   catch (err) {
     if (!notFound.value) {
-      errorMessage.value = err instanceof Error ? err.message : 'Nepodařilo se načíst graf.'
+      errorMessage.value = err instanceof Error ? err.message : t('Nepodařilo se načíst graf.', 'Could not load the chart.')
     }
   }
   finally {
@@ -88,7 +90,7 @@ watch(days, () => {
     <Card v-else-if="notFound">
       <CardContent class="py-8 text-center">
         <p class="text-lg font-bold text-foreground">
-          Tento odkaz neplatí. Majitel váhy sdílení vypnul.
+          {{ t('Tento odkaz neplatí. Majitel váhy sdílení vypnul.', 'This link no longer works. The owner has turned sharing off.') }}
         </p>
       </CardContent>
     </Card>
@@ -111,8 +113,8 @@ watch(days, () => {
       />
 
       <p v-if="initialized && !user" class="flex flex-wrap items-center gap-x-3 border-t pt-6 text-base">
-        Chcete taky takovou váhu?
-        <NuxtLink to="/" class="text-link">Postavte si ji <ArrowRight class="size-5" aria-hidden="true" /></NuxtLink>
+        {{ t('Chcete taky takovou váhu?', 'Want a scale like this?') }}
+        <NuxtLink :to="lp('/')" class="text-link">{{ t('Postavte si ji', 'Build your own') }} <ArrowRight class="size-5" aria-hidden="true" /></NuxtLink>
       </p>
     </template>
   </div>

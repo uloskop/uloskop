@@ -34,6 +34,8 @@ import { Skeleton } from '~/components/ui/skeleton'
 import { Switch } from '~/components/ui/switch'
 import { Textarea } from '~/components/ui/textarea'
 
+const { t, lp } = useLang()
+
 definePageMeta({
   middleware: 'auth',
 })
@@ -72,7 +74,7 @@ const deletingScale = ref(false)
 useHead(() => ({
   title: scale.value
     ? `${scale.value.name} – ${config.public.siteName}`
-    : `Detail váhy – ${config.public.siteName}`,
+    : `${t('Detail váhy', 'Scale')} – ${config.public.siteName}`,
   meta: [{ name: 'robots', content: 'noindex' }],
 }))
 
@@ -82,15 +84,15 @@ const csvHref = computed(() => {
 
 const shareUrl = computed(() => {
   if (!scale.value?.share_id) return ''
-  return `${origin.value}/s/${scale.value.share_id}`
+  return `${origin.value}${lp('/s/')}${scale.value.share_id}`
 })
 
 const embedCode = computed(() => {
   if (!scale.value?.share_id) return ''
-  return `<iframe src="${origin.value}/embed/${scale.value.share_id}" width="100%" height="460" style="border:0" loading="lazy" title="Váha úlu"></iframe>`
+  return `<iframe src="${origin.value}${lp('/embed/')}${scale.value.share_id}" width="100%" height="460" style="border:0" loading="lazy" title="${t('Váha úlu', 'Beehive scale')}"></iframe>`
 })
 
-const setupHref = computed(() => `/flash/#id=${encodeURIComponent(scaleId.value)}`)
+const setupHref = computed(() => `${lp('/flash/')}#id=${encodeURIComponent(scaleId.value)}`)
 
 async function loadScale() {
   loadingScale.value = true
@@ -113,7 +115,7 @@ async function loadScale() {
     editApiaryId.value = found.apiary?.id ?? null
   }
   catch (err) {
-    errorMessage.value = err instanceof Error ? err.message : 'Nepodařilo se načíst údaje váhy.'
+    errorMessage.value = err instanceof Error ? err.message : t('Nepodařilo se načíst údaje váhy.', 'Could not load the scale.')
   }
   finally {
     loadingScale.value = false
@@ -145,7 +147,7 @@ async function loadSeries() {
   }
   catch (err) {
     if (!notFound.value) {
-      errorMessage.value = err instanceof Error ? err.message : 'Nepodařilo se načíst graf.'
+      errorMessage.value = err instanceof Error ? err.message : t('Nepodařilo se načíst graf.', 'Could not load the chart.')
     }
   }
   finally {
@@ -169,10 +171,10 @@ async function onShareChange(nextShared: boolean) {
       shared: updated.shared,
       share_id: updated.share_id,
     }
-    toast.success(updated.shared ? 'Veřejný odkaz byl zapnut.' : 'Veřejný odkaz byl vypnut.')
+    toast.success(updated.shared ? t('Veřejný odkaz byl zapnut.', 'The public link is on.') : t('Veřejný odkaz byl vypnut.', 'The public link is off.'))
   }
   catch (err) {
-    toast.error(err instanceof Error ? err.message : 'Nepodařilo se změnit nastavení sdílení.')
+    toast.error(err instanceof Error ? err.message : t('Nepodařilo se změnit nastavení sdílení.', 'Could not change the sharing setting.'))
   }
   finally {
     togglingShare.value = false
@@ -184,7 +186,7 @@ async function onSaveSettings() {
   settingsError.value = ''
   const trimmedName = editName.value.trim()
   if (!trimmedName) {
-    settingsError.value = 'Název váhy nesmí být prázdný.'
+    settingsError.value = t('Název váhy nesmí být prázdný.', 'The name cannot be empty.')
     return
   }
 
@@ -208,10 +210,10 @@ async function onSaveSettings() {
     editName.value = updated.name
     editApiaryId.value = updated.apiary?.id ?? null
     void loadWeather()
-    toast.success('Změny byly uloženy.')
+    toast.success(t('Změny byly uloženy.', 'Changes saved.'))
   }
   catch (err) {
-    settingsError.value = err instanceof Error ? err.message : 'Změny se nepodařilo uložit.'
+    settingsError.value = err instanceof Error ? err.message : t('Změny se nepodařilo uložit.', 'Could not save the changes.')
   }
   finally {
     savingSettings.value = false
@@ -226,11 +228,11 @@ async function onConfirmDelete() {
       { method: 'DELETE' },
     )
     deleteConfirmOpen.value = false
-    toast.success('Váha byla smazána.')
-    await navigateTo('/app', { replace: true })
+    toast.success(t('Váha byla smazána.', 'The scale has been deleted.'))
+    await navigateTo(lp('/app'), { replace: true })
   }
   catch (err) {
-    toast.error(err instanceof Error ? err.message : 'Váhu se nepodařilo smazat.')
+    toast.error(err instanceof Error ? err.message : t('Váhu se nepodařilo smazat.', 'Could not delete the scale.'))
   }
   finally {
     deletingScale.value = false
@@ -240,10 +242,10 @@ async function onConfirmDelete() {
 async function copyText(value: string, label: string) {
   try {
     await navigator.clipboard.writeText(value)
-    toast.success(`${label} bylo zkopírováno.`)
+    toast.success(`${label}: ${t('zkopírováno', 'copied')}`)
   }
   catch {
-    toast.error('Nepodařilo se zkopírovat do schránky.')
+    toast.error(t('Nepodařilo se zkopírovat do schránky.', 'Could not copy to the clipboard.'))
   }
 }
 
@@ -272,11 +274,11 @@ watch(days, () => {
   <div class="shell space-y-6 py-7 sm:pb-16">
     <div>
       <NuxtLink
-        to="/app"
+        :to="lp('/app')"
         class="text-link inline-flex min-h-11 items-center gap-1.5 font-bold"
       >
         <ArrowLeft class="size-4" aria-hidden="true" />
-        <span>Zpět na Moje váhy</span>
+        <span>{{ t('Zpět na Moje váhy', 'Back to My scales') }}</span>
       </NuxtLink>
     </div>
 
@@ -289,7 +291,7 @@ watch(days, () => {
     <Card v-else-if="notFound">
       <CardContent class="py-8 text-center">
         <p class="text-lg font-bold">
-          Váha nebyla nalezena.
+          {{ t('Váha nebyla nalezena.', 'Scale not found.') }}
         </p>
       </CardContent>
     </Card>
@@ -300,15 +302,15 @@ watch(days, () => {
       <ScaleOverview :scale="scale" :hide-readings="scale.status === 'ceka'">
         <Card v-if="scale.status === 'ceka'">
           <CardContent class="space-y-5 sm:px-8">
-            <h2 class="text-2xl">Váha zatím neposlala žádné měření</h2>
+            <h2 class="text-2xl">{{ t('Váha zatím neposlala žádné měření', 'The scale has not sent any data yet') }}</h2>
             <ol class="checklist">
-              <li><span>Váha je sestavená a zapojená podle <a class="underline underline-offset-3" href="/navod/">návodu</a>.</span></li>
-              <li>Nahrajte do ní firmware a nastavte Wi-Fi přes „Nastavení váhy“ na počítači s Chrome nebo Edge.</li>
-              <li>První měření dorazí do 15 minut. Pak tuto stránku obnovte.</li>
+              <li><span>{{ t('Váha je sestavená a zapojená podle', 'The scale is built and wired according to the') }} <a class="underline underline-offset-3" :href="lp('/navod/')">{{ t('návodu', 'manual') }}</a>.</span></li>
+              <li>{{ t('Nahrajte do ní firmware a nastavte Wi-Fi přes „Nastavení váhy“ na počítači s Chrome nebo Edge.', 'Install the firmware and set up Wi-Fi in “Scale setup” on a computer with Chrome or Edge.') }}</li>
+              <li>{{ t('První měření dorazí do 15 minut. Pak tuto stránku obnovte.', 'The first measurement arrives within 15 minutes. Then reload this page.') }}</li>
             </ol>
             <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
               <Button as-child size="lg">
-                <a :href="setupHref"><Cpu class="size-5" aria-hidden="true" />Otevřít Nastavení váhy</a>
+                <a :href="setupHref"><Cpu class="size-5" aria-hidden="true" />{{ t('Otevřít Nastavení váhy', 'Open Scale setup') }}</a>
               </Button>
             </div>
           </CardContent>
@@ -316,17 +318,17 @@ watch(days, () => {
 
         <Card v-else-if="scale.status === 'nehlasi'" class="bg-accent">
           <CardContent class="space-y-3 sm:px-8">
-            <h2 class="text-2xl">Váha se nehlásí</h2>
+            <h2 class="text-2xl">{{ t('Váha se nehlásí', 'The scale is offline') }}</h2>
             <p>
-              <template v-if="scale.last_seen">Naposledy se ozvala {{ formatTimeAgo(scale.last_seen) }}. </template>Nejčastější příčiny:
+              <template v-if="scale.last_seen">{{ t('Naposledy se ozvala', 'Last heard from') }} {{ formatTimeAgo(scale.last_seen) }}. </template>{{ t('Nejčastější příčiny:', 'The most common causes:') }}
             </p>
             <ul class="list-disc space-y-1 pl-6">
-              <li>vybitá baterie, v zimě má solární panel málo slunce,</li>
-              <li>výpadek Wi-Fi nebo změněné heslo k síti,</li>
-              <li>odpojený nebo poškozený kabel.</li>
+              <li>{{ t('vybitá baterie, v zimě má solární panel málo slunce,', 'an empty battery; the solar panel gets little sun in winter,') }}</li>
+              <li>{{ t('výpadek Wi-Fi nebo změněné heslo k síti,', 'a Wi-Fi outage or a changed network password,') }}</li>
+              <li>{{ t('odpojený nebo poškozený kabel.', 'an unplugged or damaged cable.') }}</li>
             </ul>
-            <a class="text-link" href="/navod/#:~:text=Když%20něco%20nefunguje">
-              Co dělat, když něco nefunguje <ArrowRight class="size-5" aria-hidden="true" />
+            <a class="text-link" :href="t('/navod/#:~:text=Když%20něco%20nefunguje', '/en/manual/#TROUBLE')">
+              {{ t('Co dělat, když něco nefunguje', 'What to do when something does not work') }} <ArrowRight class="size-5" aria-hidden="true" />
             </a>
           </CardContent>
         </Card>
@@ -352,31 +354,31 @@ watch(days, () => {
       />
 
       <section aria-labelledby="sprava" class="space-y-4 pt-4">
-        <h2 id="sprava" class="text-3xl">Správa váhy</h2>
+        <h2 id="sprava" class="text-3xl">{{ t('Správa váhy', 'Manage scale') }}</h2>
         <Card class="py-2">
           <CardContent class="px-4 sm:px-7">
             <Accordion type="multiple">
               <AccordionItem value="data">
                 <AccordionTrigger class="text-xl">
-                  <span class="flex items-center gap-3"><Download class="size-6 text-muted-foreground" aria-hidden="true" />Stažení dat</span>
+                  <span class="flex items-center gap-3"><Download class="size-6 text-muted-foreground" aria-hidden="true" />{{ t('Stažení dat', 'Download data') }}</span>
                 </AccordionTrigger>
                 <AccordionContent class="space-y-4">
                   <div class="flex flex-wrap items-end gap-4">
                     <div class="space-y-1.5">
-                      <Label for="csv-range">Období</Label>
+                      <Label for="csv-range">{{ t('Období', 'Period') }}</Label>
                       <Select v-model="csvDays">
                         <SelectTrigger id="csv-range" class="w-36">
-                          <SelectValue placeholder="Vyberte období" />
+                          <SelectValue :placeholder="t('Vyberte období', 'Choose a period')" />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="30">
-                            30 dní
+                            {{ t('30 dní', '30 days') }}
                           </SelectItem>
                           <SelectItem value="365">
-                            1 rok
+                            {{ t('1 rok', '1 year') }}
                           </SelectItem>
                           <SelectItem value="3650">
-                            všechno
+                            {{ t('všechno', 'everything') }}
                           </SelectItem>
                         </SelectContent>
                       </Select>
@@ -384,22 +386,22 @@ watch(days, () => {
 
                     <Button as-child size="lg">
                       <a :href="csvHref" download>
-                        <Download class="size-4" aria-hidden="true" /> Stáhnout data (CSV)
+                        <Download class="size-4" aria-hidden="true" /> {{ t('Stáhnout data (CSV)', 'Download data (CSV)') }}
                       </a>
                     </Button>
                   </div>
                   <p class="text-base text-muted-foreground">
-                    Soubor otevřete v Excelu nebo LibreOffice. Časy jsou v UTC.
+                    {{ t('Soubor otevřete v Excelu nebo LibreOffice. Časy jsou v UTC.', 'Open the file in Excel or LibreOffice. Times are in UTC.') }}
                   </p>
                 </AccordionContent>
               </AccordionItem>
 
               <AccordionItem value="share">
                 <AccordionTrigger class="text-xl">
-                  <span class="flex items-center gap-3"><Share2 class="size-6 text-muted-foreground" aria-hidden="true" />Sdílení grafu</span>
+                  <span class="flex items-center gap-3"><Share2 class="size-6 text-muted-foreground" aria-hidden="true" />{{ t('Sdílení grafu', 'Share the chart') }}</span>
                 </AccordionTrigger>
                 <AccordionContent class="space-y-5">
-                  <p class="text-base text-muted-foreground">Po zapnutí uvidí měření každý, kdo má odkaz. Vypnutím přestane starý odkaz fungovat.</p>
+                  <p class="text-base text-muted-foreground">{{ t('Po zapnutí uvidí měření každý, kdo má odkaz. Vypnutím přestane starý odkaz fungovat.', 'When this is on, anyone with the link can see the measurements. Turning it off makes the old link stop working.') }}</p>
                   <div class="flex min-h-11 items-center gap-3">
                     <Switch
                       id="share-toggle"
@@ -408,13 +410,13 @@ watch(days, () => {
                       @update:model-value="onShareChange"
                     />
                     <Label for="share-toggle" class="cursor-pointer">
-                      Veřejný odkaz
+                      {{ t('Veřejný odkaz', 'Public link') }}
                     </Label>
                   </div>
 
                   <div v-if="scale.shared && scale.share_id" class="space-y-4">
                     <div class="space-y-1.5">
-                      <Label for="share-url-input">Adresa grafu</Label>
+                      <Label for="share-url-input">{{ t('Adresa grafu', 'Chart address') }}</Label>
                       <div class="flex flex-wrap gap-2">
                         <Input
                           id="share-url-input"
@@ -425,10 +427,10 @@ watch(days, () => {
                         <Button
                           type="button"
                           variant="secondary"
-                          @click="copyText(shareUrl, 'Veřejný odkaz')"
+                          @click="copyText(shareUrl, t('Veřejný odkaz', 'Public link'))"
                         >
                           <Copy class="size-4" aria-hidden="true" />
-                          <span>Kopírovat</span>
+                          <span>{{ t('Kopírovat', 'Copy') }}</span>
                         </Button>
                       </div>
                     </div>
@@ -441,11 +443,11 @@ watch(days, () => {
                       @click="showEmbed = !showEmbed"
                     >
                       <Code class="size-4" aria-hidden="true" />
-                      <span>Vložit na web</span>
+                      <span>{{ t('Vložit na web', 'Embed on a website') }}</span>
                     </Button>
 
                     <div v-if="showEmbed" id="embed-code" class="space-y-2">
-                      <Label for="embed-code-textarea">Kód pro vložení na web</Label>
+                      <Label for="embed-code-textarea">{{ t('Kód pro vložení na web', 'Code to embed on a website') }}</Label>
                       <Textarea
                         id="embed-code-textarea"
                         :model-value="embedCode"
@@ -456,10 +458,10 @@ watch(days, () => {
                       <Button
                         type="button"
                         variant="secondary"
-                        @click="copyText(embedCode, 'Kód pro vložení')"
+                        @click="copyText(embedCode, t('Kód pro vložení', 'Embed code'))"
                       >
                         <Copy class="size-4" aria-hidden="true" />
-                        <span>Kopírovat kód</span>
+                        <span>{{ t('Kopírovat kód', 'Copy code') }}</span>
                       </Button>
                     </div>
                   </div>
@@ -468,7 +470,7 @@ watch(days, () => {
 
               <AccordionItem value="settings">
                 <AccordionTrigger class="text-xl">
-                  <span class="flex items-center gap-3"><Settings class="size-6 text-muted-foreground" aria-hidden="true" />Název a stanoviště</span>
+                  <span class="flex items-center gap-3"><Settings class="size-6 text-muted-foreground" aria-hidden="true" />{{ t('Název a stanoviště', 'Name and apiary') }}</span>
                 </AccordionTrigger>
                 <AccordionContent>
                   <form class="max-w-lg space-y-4" @submit.prevent="onSaveSettings">
@@ -481,7 +483,7 @@ watch(days, () => {
                     </p>
 
                     <div class="space-y-1.5">
-                      <Label for="edit-scale-name">Název</Label>
+                      <Label for="edit-scale-name">{{ t('Název', 'Name') }}</Label>
                       <Input
                         id="edit-scale-name"
                         v-model="editName"
@@ -501,7 +503,7 @@ watch(days, () => {
                     />
 
                     <Button type="submit" :disabled="savingSettings">
-                      {{ savingSettings ? 'Ukládám…' : 'Uložit změny' }}
+                      {{ savingSettings ? t('Ukládám…', 'Saving…') : t('Uložit změny', 'Save changes') }}
                     </Button>
                   </form>
                 </AccordionContent>
@@ -509,14 +511,14 @@ watch(days, () => {
 
               <AccordionItem value="pair">
                 <AccordionTrigger class="text-xl">
-                  <span class="flex items-center gap-3"><Cpu class="size-6 text-muted-foreground" aria-hidden="true" />Nastavit váhu znovu</span>
+                  <span class="flex items-center gap-3"><Cpu class="size-6 text-muted-foreground" aria-hidden="true" />{{ t('Nastavit váhu znovu', 'Set the scale up again') }}</span>
                 </AccordionTrigger>
                 <AccordionContent class="space-y-4">
                   <p class="max-w-prose text-base">
-                    Když měníte desku ve váze nebo Wi-Fi. Naměřená data zůstanou. Původní deska přestane data posílat, jakmile nastavení uložíte do nové.
+                    {{ t('Když měníte desku ve váze nebo Wi-Fi. Naměřená data zůstanou. Původní deska přestane data posílat, jakmile nastavení uložíte do nové.', 'For when you replace the board or change your Wi-Fi. Your measurements stay. The old board stops sending data once you save the setup to the new one.') }}
                   </p>
                   <Button as-child variant="secondary">
-                    <a :href="setupHref"><Cpu class="size-4" aria-hidden="true" />Otevřít Nastavení váhy</a>
+                    <a :href="setupHref"><Cpu class="size-4" aria-hidden="true" />{{ t('Otevřít Nastavení váhy', 'Open Scale setup') }}</a>
                   </Button>
                 </AccordionContent>
               </AccordionItem>
@@ -525,14 +527,14 @@ watch(days, () => {
         </Card>
 
         <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-4">
-          <p class="text-base text-muted-foreground">Smazáním váhy přijdete i o všechna její měření.</p>
+          <p class="text-base text-muted-foreground">{{ t('Smazáním váhy přijdete i o všechna její měření.', 'Deleting a scale also deletes all its measurements.') }}</p>
           <Button
             type="button"
             variant="destructive-outline"
             @click="deleteConfirmOpen = true"
           >
             <Trash2 class="size-4" aria-hidden="true" />
-            <span>Smazat váhu</span>
+            <span>{{ t('Smazat váhu', 'Delete scale') }}</span>
           </Button>
         </div>
       </section>
@@ -543,22 +545,22 @@ watch(days, () => {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle class="text-xl font-bold">
-            Smazat váhu?
+            {{ t('Smazat váhu?', 'Delete scale?') }}
           </AlertDialogTitle>
           <AlertDialogDescription class="text-base text-foreground/90">
-            Váha i všechna její naměřená data budou nenávratně smazána. Tuto akci nelze vrátit zpět.
+            {{ t('Váha i všechna její naměřená data budou nenávratně smazána. Tuto akci nelze vrátit zpět.', 'The scale and all its measurements will be permanently deleted. This cannot be undone.') }}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter class="gap-2">
           <AlertDialogCancel :disabled="deletingScale">
-            Zrušit
+            {{ t('Zrušit', 'Cancel') }}
           </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             :disabled="deletingScale"
             @click.prevent="onConfirmDelete"
           >
-            {{ deletingScale ? 'Mažu…' : 'Smazat váhu' }}
+            {{ deletingScale ? t('Mažu…', 'Deleting…') : t('Smazat váhu', 'Delete scale') }}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

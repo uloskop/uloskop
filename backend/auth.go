@@ -320,7 +320,7 @@ func (a *App) handleRegister(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	a.mailer.SendVerification(email, rawToken)
+	a.mailer.SendVerification(email, rawToken, wantsEnglish(r))
 	writeJSON(w, http.StatusOK, okBody)
 }
 
@@ -586,7 +586,7 @@ func (a *App) handleForgot(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	a.mailer.SendPasswordReset(userEmail, rawToken)
+	a.mailer.SendPasswordReset(userEmail, rawToken, wantsEnglish(r))
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 

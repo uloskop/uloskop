@@ -4,13 +4,15 @@ import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 
+const { t, lp } = useLang()
+
 const route = useRoute()
 const config = useRuntimeConfig()
 const { request } = useApi()
 const { clearUser } = useAuth()
 
 useHead(() => ({
-  title: `Nové heslo – ${config.public.siteName}`,
+  title: `${t('Nové heslo', 'New password')} – ${config.public.siteName}`,
   meta: [{ name: 'robots', content: 'noindex' }],
 }))
 
@@ -22,11 +24,11 @@ const errorMessage = ref('')
 async function onSubmit() {
   errorMessage.value = ''
   if (!token.value) {
-    errorMessage.value = 'Chybí token pro obnovu hesla.'
+    errorMessage.value = t('Chybí token pro obnovu hesla.', 'The reset token is missing.')
     return
   }
   if (password.value.length < 10) {
-    errorMessage.value = 'Heslo musí mít alespoň 10 znaků.'
+    errorMessage.value = t('Heslo musí mít alespoň 10 znaků.', 'The password must have at least 10 characters.')
     return
   }
 
@@ -40,11 +42,11 @@ async function onSubmit() {
       },
     })
     clearUser()
-    toast.success('Nové heslo bylo uloženo. Můžete se přihlásit.')
-    await navigateTo('/prihlaseni', { replace: true })
+    toast.success(t('Nové heslo bylo uloženo. Můžete se přihlásit.', 'Your new password is saved. You can sign in now.'))
+    await navigateTo(lp('/prihlaseni'), { replace: true })
   }
   catch (err) {
-    errorMessage.value = err instanceof Error ? err.message : 'Heslo se nepodařilo změnit.'
+    errorMessage.value = err instanceof Error ? err.message : t('Heslo se nepodařilo změnit.', 'Could not change the password.')
   }
   finally {
     submitting.value = false
@@ -53,17 +55,17 @@ async function onSubmit() {
 </script>
 
 <template>
-  <AuthPanel title="Nastavit nové heslo">
+  <AuthPanel :title="t('Nastavit nové heslo', 'Set a new password')">
     <div v-if="!token" class="space-y-4">
       <p
         role="alert"
         class="form-error"
       >
-        Neplatný nebo neúplný odkaz pro obnovu hesla.
+        {{ t('Neplatný nebo neúplný odkaz pro obnovu hesla.', 'The password reset link is invalid or incomplete.') }}
       </p>
       <p class="text-base">
-        <NuxtLink to="/zapomenute-heslo" class="text-link inline-flex min-h-11 items-center font-bold">
-          Vyžádat nový odkaz
+        <NuxtLink :to="lp('/zapomenute-heslo')" class="text-link inline-flex min-h-11 items-center font-bold">
+          {{ t('Vyžádat nový odkaz', 'Request a new link') }}
         </NuxtLink>
       </p>
     </div>
@@ -78,7 +80,7 @@ async function onSubmit() {
       </p>
 
       <div class="space-y-1.5">
-        <Label for="new-password">Nové heslo</Label>
+        <Label for="new-password">{{ t('Nové heslo', 'New password') }}</Label>
         <Input
           id="new-password"
           v-model="password"
@@ -92,12 +94,12 @@ async function onSubmit() {
           :disabled="submitting"
         />
         <p id="new-password-hint" class="text-sm text-muted-foreground">
-          Heslo musí mít alespoň 10 znaků.
+          {{ t('Heslo musí mít alespoň 10 znaků.', 'The password must have at least 10 characters.') }}
         </p>
       </div>
 
       <Button type="submit" class="w-full text-lg" size="lg" :disabled="submitting">
-        {{ submitting ? 'Ukládám…' : 'Uložit nové heslo' }}
+        {{ submitting ? t('Ukládám…', 'Saving…') : t('Uložit nové heslo', 'Save new password') }}
       </Button>
     </form>
   </AuthPanel>

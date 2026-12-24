@@ -13,6 +13,8 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"slices"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -24,6 +26,9 @@ const (
 	googleCookiePath = "/api/v1/auth/google"
 	googleAuthURL    = "https://accounts.google.com/o/oauth2/v2/auth"
 )
+
+// The only pages a sign-in may return to. The first one is the default.
+var googleReturnPages = []string{"/app", "/flash/", "/en/app", "/en/flash/"}
 
 var errGoogleUsePassword = errors.New("existing account must sign in with its password")
 
@@ -65,11 +70,8 @@ func (a *App) handleGoogleStart(w http.ResponseWriter, r *http.Request) {
 		writeServerError(w, "google generate secret failed", err)
 		return
 	}
-	cookie := secret
-	if r.URL.Query().Get("dal") == "/flash/" { // the only page a sign-in may return to
-		cookie += ".flash"
-	}
-	a.setGoogleCookie(w, cookie, 600)
+	page := max(0, slices.Index(googleReturnPages, r.URL.Query().Get("dal")))
+	a.setGoogleCookie(w, fmt.Sprintf("%s.%d", secret, page), 600)
 
 	challenge := sha256.Sum256([]byte(sha256Hex("pkce:" + secret)))
 	q := url.Values{
@@ -91,16 +93,27 @@ func (a *App) handleGoogleCallback(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "Přihlášení přes Google není na tomto serveru zapnuté.")
 		return
 	}
-	fail := func(reason string) {
-		http.Redirect(w, r, "/prihlaseni/?chyba="+reason, http.StatusFound)
-	}
 	c, err := r.Cookie(googleCookieName)
 	a.setGoogleCookie(w, "", -1)
-	if err != nil || c.Value == "" {
+	target, secret := googleReturnPages[0], ""
+	if err == nil {
+		var page string
+		secret, page, _ = strings.Cut(c.Value, ".")
+		if i, convErr := strconv.Atoi(page); convErr == nil && i >= 0 && i < len(googleReturnPages) {
+			target = googleReturnPages[i]
+		}
+	}
+	fail := func(reason string) {
+		login := "/prihlaseni/"
+		if strings.HasPrefix(target, "/en/") {
+			login = "/en/login/"
+		}
+		http.Redirect(w, r, login+"?chyba="+reason, http.StatusFound)
+	}
+	if secret == "" {
 		fail("google")
 		return
 	}
-	secret, toFlash := strings.CutSuffix(c.Value, ".flash")
 	q := r.URL.Query()
 	if subtle.ConstantTimeCompare([]byte(q.Get("state")), []byte(sha256Hex("state:"+secret))) != 1 || q.Get("code") == "" {
 		fail("google")
@@ -128,10 +141,6 @@ func (a *App) handleGoogleCallback(w http.ResponseWriter, r *http.Request) {
 	}
 	if !a.startSession(w, r, userID) {
 		return
-	}
-	target := "/app"
-	if toFlash {
-		target = "/flash/"
 	}
 	http.Redirect(w, r, target, http.StatusFound)
 }

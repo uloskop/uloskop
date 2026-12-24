@@ -14,6 +14,8 @@ import {
 import { Button } from '@/components/ui/button'
 import DialogOverlay from './DialogOverlay.vue'
 
+const { t } = useLang()
+
 defineOptions({
   inheritAttrs: false,
 })
@@ -47,7 +49,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
       >
         <Button variant="ghost" class="absolute top-3 right-3" size="icon-sm">
           <XIcon />
-          <span class="sr-only">Zavřít</span>
+          <span class="sr-only">{{ t('Zavřít', 'Close') }}</span>
         </Button>
       </DialogClose>
     </DialogContent>

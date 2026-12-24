@@ -3,11 +3,13 @@ import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 
+const { t, lp } = useLang()
+
 const config = useRuntimeConfig()
 const { request } = useApi()
 
 useHead(() => ({
-  title: `Zapomenuté heslo – ${config.public.siteName}`,
+  title: `${t('Zapomenuté heslo', 'Forgot password')} – ${config.public.siteName}`,
 }))
 
 const email = ref('')
@@ -26,7 +28,7 @@ async function onSubmit() {
     submitted.value = true
   }
   catch (err) {
-    errorMessage.value = err instanceof Error ? err.message : 'Požadavek se nepodařilo odeslat.'
+    errorMessage.value = err instanceof Error ? err.message : t('Požadavek se nepodařilo odeslat.', 'Could not send the request.')
   }
   finally {
     submitting.value = false
@@ -35,15 +37,15 @@ async function onSubmit() {
 </script>
 
 <template>
-  <AuthPanel title="Zapomenuté heslo">
+  <AuthPanel :title="t('Zapomenuté heslo', 'Forgot password')">
     <div v-if="submitted" role="status" class="space-y-4">
-      <h2 class="text-xl">Zkontrolujte e-mail</h2>
+      <h2 class="text-xl">{{ t('Zkontrolujte e-mail', 'Check your e-mail') }}</h2>
       <p class="rounded-xl bg-secondary p-4">
-        Pokud účet existuje, poslali jsme odkaz pro nastavení nového hesla. Platí 1 hodinu.
+        {{ t('Pokud účet existuje, poslali jsme odkaz pro nastavení nového hesla. Platí 1 hodinu.', 'If the account exists, we have sent a link to set a new password. The link works for 1 hour.') }}
       </p>
       <p class="text-base">
-        <NuxtLink to="/prihlaseni" class="text-link inline-flex min-h-11 items-center font-bold">
-          Zpět na přihlášení
+        <NuxtLink :to="lp('/prihlaseni')" class="text-link inline-flex min-h-11 items-center font-bold">
+          {{ t('Zpět na přihlášení', 'Back to sign-in') }}
         </NuxtLink>
       </p>
     </div>
@@ -57,10 +59,10 @@ async function onSubmit() {
         {{ errorMessage }}
       </p>
 
-      <p>Na e-mail vám pošleme odkaz pro nastavení nového hesla.</p>
+      <p>{{ t('Na e-mail vám pošleme odkaz pro nastavení nového hesla.', 'We will e-mail you a link to set a new password.') }}</p>
 
       <div class="space-y-1.5">
-        <Label for="forgot-email">E-mail</Label>
+        <Label for="forgot-email">{{ t('E-mail', 'E-mail') }}</Label>
         <Input
           id="forgot-email"
           v-model="email"
@@ -73,12 +75,12 @@ async function onSubmit() {
       </div>
 
       <Button type="submit" class="w-full text-lg" size="lg" :disabled="submitting">
-        {{ submitting ? 'Odesílám…' : 'Poslat odkaz pro obnovu' }}
+        {{ submitting ? t('Odesílám…', 'Sending…') : t('Poslat odkaz pro obnovu', 'Send reset link') }}
       </Button>
 
       <p class="pt-1 text-base">
-        <NuxtLink to="/prihlaseni" class="text-link inline-flex min-h-11 items-center">
-          Zpět na přihlášení
+        <NuxtLink :to="lp('/prihlaseni')" class="text-link inline-flex min-h-11 items-center">
+          {{ t('Zpět na přihlášení', 'Back to sign-in') }}
         </NuxtLink>
       </p>
     </form>

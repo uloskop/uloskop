@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Building the beehive scale</title>
+<link rel="alternate" hreflang="cs" href="https://uloskop.cz/navod/">
+<link rel="alternate" hreflang="en" href="https://uloskop.cz/en/manual/">
+<link rel="alternate" hreflang="x-default" href="https://uloskop.cz/en/manual/">
+<link rel="stylesheet" href="/site-chrome.css">
+<style>
+/* Layout: technical-manual sheets, print-first (A4); on screen it wears the site look from /site-chrome.css */
+:root{
+  --bg:#f7f6ed; --panel:#fffefa; --fg:#182f26; --muted:#526357; --line:#d7ddce; --line-strong:#9b9384;
+  --accent:#174535; --accent-soft:#ffedc1; --warn:#a52e20; --warn-soft:#fff0ec; --ok:#2f7a45; --code-bg:#eff1e8;
+  --block:#fffefa; --block-stroke:#4a4f55; --gland:#cfc8b7; --terminal:#7a8a5a; --casing:#878d95;
+  --w-red:#d23a2c; --w-black:#202224; --w-white:#fbfbfb; --w-green:#2f9a4c; --w-blue:#2d6bd6; --w-yellow:#e6b412;
+  --sky:#e7eef3; --soil:#b9a88a; --wood:#d9b27a; --wood-dark:#a7824e;
+  --font-body:var(--s-sans);
+  --font-mono:var(--s-mono);
+  color-scheme:light;
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 var(--font-body);-webkit-font-smoothing:antialiased}
+.wrap{width:min(90%,76rem);margin:0 auto;padding-block:clamp(2rem,5vw,3.5rem) 4rem}
+.wrap>*{max-width:62.5rem}
+h1,h2,h3{letter-spacing:-.032em}
+header.cover{border-bottom:2px solid var(--fg);padding-bottom:22px;margin-bottom:24px;display:grid;gap:10px}
+.cover .actions{display:flex;flex-wrap:wrap;gap:.75rem;margin:8px 0 0}
+.kicker{font:600 12px/1.4 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(2.2rem,4vw,3.25rem);line-height:1.1;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:0;max-width:75ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin:6px 0 0;padding:0;list-style:none;font-size:15px}
+.facts b{font:600 11px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block}
+h2{font-size:clamp(1.5rem,2.6vw,1.9rem);line-height:1.15;margin:48px 0 14px;display:flex;gap:12px;align-items:baseline;text-wrap:balance;border-bottom:1px solid var(--line);padding-bottom:6px}
+h2 .n{font:600 14px var(--font-mono);letter-spacing:0;color:var(--accent)}
+h3{font-size:19px;margin:20px 0 6px}
+p,li{max-width:80ch}
+p{margin:6px 0}
+ul,ol{padding-left:20px;margin:6px 0}
+li{margin:3px 0}
+code,.mono{font-family:var(--font-mono);font-size:.9em}
+.num{font-variant-numeric:tabular-nums}
+
+.note{border-left:4px solid var(--warn);background:var(--warn-soft);padding:12px 16px;border-radius:0 var(--s-radius) var(--s-radius) 0;margin:14px 0}
+.note.info{border-left-color:#c27216;background:var(--accent-soft)}
+.note p{margin:0}
+.note p+p{margin-top:4px}
+
+.diagram{background:var(--panel);border:1px solid var(--line);border-radius:1.15rem;overflow-x:auto;padding:8px;margin:10px 0}
+.diagram svg{display:block;width:100%;height:auto}
+.diagram.wide svg{min-width:900px}
+.cap{font-size:15px;color:var(--muted);margin:4px 0 0}
+
+svg text{fill:var(--fg);font-family:var(--font-mono);font-size:12px}
+svg .tb{font:600 14px var(--font-body)}
+svg .ts{font-size:11px;fill:var(--muted)}
+svg .ta{fill:var(--accent);font-weight:600}
+svg .tw{fill:var(--warn);font-weight:600}
+svg .blk{fill:var(--block);stroke:var(--block-stroke);stroke-width:1.5}
+svg .encl{fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:8 6}
+svg .gland{fill:var(--gland);stroke:var(--block-stroke);stroke-width:1}
+svg .term{fill:var(--terminal);stroke:var(--block-stroke);stroke-width:1}
+svg .hous{fill:var(--line-strong);stroke:var(--block-stroke);stroke-width:1}
+svg .dash{fill:none;stroke:var(--line-strong);stroke-width:1.2;stroke-dasharray:4 4}
+svg .dim{fill:none;stroke:var(--muted);stroke-width:1}
+svg .casing{fill:none;stroke:var(--casing);stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round}
+svg .w{fill:none;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+svg .r{stroke:var(--w-red)} svg .k{stroke:var(--w-black)} svg .wh{stroke:var(--w-white)}
+svg .g{stroke:var(--w-green)} svg .b{stroke:var(--w-blue)} svg .y{stroke:var(--w-yellow)}
+svg .panelcell{fill:#2a3f66;stroke:#8fa6cc;stroke-width:.8}
+svg .steel{fill:var(--line-strong);stroke:var(--block-stroke)}
+svg .sky{fill:var(--sky)}
+svg .soil{fill:var(--soil)}
+svg .wood{fill:var(--wood);stroke:var(--wood-dark);stroke-width:1.2}
+svg .cable{fill:none;stroke:var(--w-black);stroke-width:3;stroke-linecap:round}
+svg .hole{fill:var(--bg);stroke:var(--block-stroke);stroke-width:1.5}
+svg .cross{stroke:var(--muted);stroke-width:.8}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+.legend li{display:flex;align-items:center;gap:6px;margin:0}
+.sw{width:22px;height:6px;border-radius:3px;border:1.5px solid var(--casing);display:inline-block}
+
+.tbl{overflow-x:auto;margin:8px 0 6px;border:1px solid var(--line);border-radius:1.15rem;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--font-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--code-bg)}
+tr:last-child td{border-bottom:0}
+td.c{text-align:center;white-space:nowrap}
+td .dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--casing);margin-right:6px;vertical-align:-1px}
+.box{display:inline-block;width:13px;height:13px;border:1.5px solid var(--fg);border-radius:2px;vertical-align:-2px}
+
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px 28px}
+.grid2>*{min-width:0}
+
+.step{display:grid;grid-template-columns:52px 1fr;gap:4px 14px;padding:14px 0;border-bottom:1px dashed var(--line)}
+.step:last-child{border-bottom:0}
+.step>.badge{grid-row:span 3;width:44px;height:44px;border-radius:50%;border:2px solid var(--accent);color:var(--accent);display:grid;place-items:center;font:600 18px var(--font-mono)}
+@media screen{.step>.badge{background:var(--s-honey);border-color:var(--s-honey);color:var(--s-honey-ink)}}
+.step>*{min-width:0}
+.step>*:not(.badge){grid-column:2}
+.step>.badge{grid-column:1;grid-row:1 / span 2;align-self:start}
+.step h3{margin:0;font-size:20px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.step h3 .t{font:500 13px var(--font-mono);letter-spacing:0;color:var(--muted)}
+.step .done{font-size:15px;color:var(--muted);display:flex;gap:8px;align-items:center;margin-top:6px}
+.step ol,.step ul{margin:4px 0}
+
+.record td{height:30px}
+.wrap>footer{margin-top:48px;border-top:1px solid var(--line);padding-top:14px;font-size:15px;color:var(--muted)}
+a{color:var(--accent);text-underline-offset:.22em}
+a:hover{text-decoration-thickness:2px}
+
+/* ---------- black & white variant (class "bw" on <html>): wires told apart by pattern, not colour ---------- */
+html.bw:root{
+  --bg:#fff; --panel:#fff; --fg:#000; --muted:#3d3d3d; --line:#b5b5b5; --line-strong:#8c8c8c;
+  --accent:#000; --accent-soft:#ececec; --warn:#000; --warn-soft:#ececec; --ok:#000; --code-bg:#ececec;
+  --block:#fff; --block-stroke:#1e1e1e; --gland:#cfcfcf; --terminal:#9a9a9a; --casing:#8c8c8c;
+  --w-red:#000; --w-black:#000; --w-white:#fff; --w-green:#fff; --w-blue:#8a8a8a; --w-yellow:#000;
+  --sky:#fff; --soil:#e2e2e2; --wood:#f0f0f0; --wood-dark:#6a6a6a; color-scheme:light}
+html.bw svg .panelcell{fill:#555;stroke:#ddd}
+html.bw svg .w{stroke-linecap:butt}
+html.bw svg .w.k{stroke-dasharray:9 5}
+html.bw svg .w.g{stroke-dasharray:6 4}
+html.bw svg .w.y{stroke-dasharray:11 4 2 4}
+html.bw svg .casing{stroke-width:7}
+html.bw .note{border-left-width:5px}
+html.bw .sw{height:8px;border-color:#8c8c8c}
+html.bw .sw[style*="w-black"]{background:repeating-linear-gradient(90deg,#000 0 6px,#8c8c8c 6px 9px)!important}
+html.bw .sw[style*="w-green"]{background:repeating-linear-gradient(90deg,#fff 0 5px,#8c8c8c 5px 8px)!important}
+html.bw .sw[style*="w-yellow"]{background:repeating-linear-gradient(90deg,#000 0 7px,#8c8c8c 7px 9px,#000 9px 10px,#8c8c8c 10px 12px)!important}
+html.bw .bw-only{display:inline}
+.bw-only{display:none}
+
+/* ---------- print ---------- */
+@page{size:A4;margin:13mm 13mm 15mm 13mm}
+@page wide{size:A4 landscape;margin:10mm 12mm 13mm 12mm}
+@media print{
+  :root{
+    --bg:#ffffff; --panel:#ffffff; --fg:#182f26; --muted:#526357; --line:#cfc8b8; --line-strong:#9b9384;
+    --accent:#174535; --accent-soft:#f6ecd6; --warn:#a33a1f; --warn-soft:#f9e6de; --ok:#2f7a45; --code-bg:#f1eee6;
+    --block:#ffffff; --block-stroke:#4a4f55; --gland:#cfc8b7; --terminal:#7a8a5a; --casing:#878d95;
+    --sky:#eef3f6; --soil:#c9bb9f; --wood:#e2bf8b; --wood-dark:#a7824e; color-scheme:light}
+  body{font-size:10pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap{width:auto;padding:0}
+  .wrap>*{max-width:none}
+  h1,h2,h3{letter-spacing:normal}
+  .diagram,.tbl{border-radius:8px}
+  h1{font-size:26pt}
+  h2{font-size:15pt;margin:18px 0 8px}
+  h3{font-size:11.5pt}
+  table{font-size:9.5pt}
+  th,td{padding:4px 8px}
+  .record td{height:34px}
+  th{font-size:8pt}
+  .newpage{break-before:page}
+  .landscape{page:wide}
+  .landscape h2{margin-top:0}
+  .diagram{break-inside:avoid;padding:4px}
+  .diagram.wide svg{min-width:0}
+  .step{break-inside:avoid;padding:9px 0}
+  .step>.badge{width:36px;height:36px;font-size:15px}
+  .step h3{font-size:12pt}
+  .note,.tbl,.grid2>div{break-inside:avoid}
+  tr{break-inside:avoid}
+  h2,h3{break-after:avoid}
+  .wrap>footer{margin-top:16px;font-size:13px}
+  .cap,.step .done{font-size:13px}
+  .legend{font-size:12.5px}
+  .facts{font-size:14px}
+  h2 .n{font-size:13px}
+  .step h3 .t{font-size:12px}
+  a{color:inherit;text-decoration:none}
+  .tbl a{text-decoration:underline}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#obsah">Skip to content</a>
+<header class="site-head">
+  <div class="shell site-head-in">
+    <a class="wordmark" href="/en/">Úloskop</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="/en/#funkce">How it works</a>
+      <a href="/en/manual/" aria-current="page">Manual</a>
+      <a href="/en/flash/">Scale setup</a>
+      <a href="/en/#ukazka">Example</a>
+      <a href="/en/#otazky">FAQ</a>
+    </nav>
+    <div class="site-actions">
+      <a class="site-lang" href="/navod/" hreflang="cs" lang="cs">Česky</a>
+      <a class="button" href="/en/login">Sign in</a>
+      <details class="site-menu">
+        <summary>Menu</summary>
+        <nav aria-label="Main navigation">
+          <a href="/en/#funkce">How it works</a>
+          <a href="/en/manual/" aria-current="page">Manual</a>
+          <a href="/en/flash/">Scale setup</a>
+          <a href="/en/#ukazka">Example</a>
+          <a href="/en/#otazky">FAQ</a>
+          <a class="site-lang" href="/navod/" hreflang="cs" lang="cs">Česky</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="obsah" tabindex="-1">
+
+<header class="cover">
+  <div class="kicker">Úloskop · assembly manual · version December 24, 2026<span class="bw-only"> · black and white version</span></div>
+  <h1>Building the beehive scale</h1>
+  <p class="sub">From a box of parts to a scale that stands under your hive and sends weight and temperature over Wi-Fi every 15 minutes. This manual covers one scale. You convert a stainless steel Steinberg platform scale: a LaskaKit Meteo Mini board (ESP32-C3) with a 24-bit NAU7802 amplifier replaces the original electronics, and a Li-Ion battery charged by a 6 W solar panel supplies the power.</p>
+  <ul class="facts">
+    <li><b>Time</b>first scale about 4–5 h, the next ones about 3 h</li>
+    <li><b>Soldering</b>3 connectors and 1 jumper on the board</li>
+    <li><b>Skills needed</b>soldering, using a multimeter, loading firmware over USB</li>
+    <li><b>Wiring diagram</b>on a separate page (chapter 05)</li>
+  </ul>
+  <p class="actions screen-only"><a class="button honey" href="/en/manual/pictures/">Manual in pictures</a><a class="button outline" href="/en/manual/beehive-scale-manual.pdf" download>Download PDF</a></p>
+</header>
+
+<div class="note info"><p><strong>The scale is at an early stage of development.</strong> So far we have tested it only briefly and only indoors. Long-term outdoor use with the solar panel and temperature probes has not been verified yet, so expect possible faults. You build and use it at your own risk. We are not liable for any damage, to the extent permitted by law.</p></div>
+<div class="note"><p><strong>Three rules that protect the board:</strong> 1) Before you plug in the battery or the panel for the first time, measure the polarity with a multimeter against the “+” printed on the board. On cheap JST cables the red wire is not always plus. 2) Never connect the Load Cell 2 Click amplifier to 5 V (mikroBUS pin 10). 3) Do not short-circuit or puncture the battery. When working at the table, leave it until last.</p></div>
+
+<h2><span class="n">01</span>What the finished scale looks like</h2>
+<div class="diagram">
+<svg viewBox="0 0 900 360" role="img" aria-label="Side view: the hive stands with its whole base on the platform scale, which stands on leveled paving slabs. In the shade under the platform is the box with the electronics, its connectors facing down. A cable leads to the solar panel on a stake next to the hive; the panel faces south, tilted 60°.">
+  <rect class="sky" x="0" y="0" width="900" height="310"/>
+  <rect class="soil" x="0" y="310" width="900" height="50"/>
+  <!-- slabs -->
+  <rect class="steel" x="120" y="296" width="150" height="14" rx="2" style="fill:var(--line)"/>
+  <rect class="steel" x="275" y="296" width="150" height="14" rx="2" style="fill:var(--line)"/>
+  <text x="272" y="340" text-anchor="middle" class="ts">leveled paving slabs, not grass</text>
+  <!-- scale frame + platform -->
+  <rect class="steel" x="150" y="262" width="250" height="34" rx="3"/>
+  <rect class="blk" x="140" y="250" width="270" height="12" rx="2"/>
+  <!-- load cell + DS18B20 #1 -->
+  <circle cx="300" cy="275" r="5" fill="var(--w-yellow)" stroke="var(--block-stroke)"/>
+  <!-- hive -->
+  <rect class="wood" x="160" y="80" width="230" height="170" rx="2"/>
+  <line x1="160" y1="165" x2="390" y2="165" stroke="var(--wood-dark)" stroke-width="1.2"/>
+  <rect class="wood" x="150" y="66" width="250" height="16" rx="2"/>
+  <text x="275" y="125" text-anchor="middle" class="tb">super</text>
+  <text x="275" y="210" text-anchor="middle" class="tb">brood box</text>
+  <rect x="246" y="240" width="58" height="6" fill="var(--wood-dark)"/>
+  <text x="275" y="58" text-anchor="middle" class="ts">lid · put 10 kg of sugar here for the check</text>
+  <!-- enclosure under platform -->
+  <rect class="blk" x="168" y="264" width="66" height="26" rx="3"/>
+  <rect class="hous" x="176" y="290" width="11" height="7"/><rect class="hous" x="195" y="290" width="11" height="7"/><rect class="hous" x="214" y="290" width="11" height="7"/>
+  <!-- cable to panel -->
+  <path class="cable" d="M219 297 C 230 330, 420 335, 560 322 S 690 300, 700 230"/>
+  <!-- stake + panel -->
+  <line x1="700" y1="320" x2="700" y2="200" stroke="var(--wood-dark)" stroke-width="7" stroke-linecap="round"/>
+  <g transform="rotate(60 700 200)">
+    <rect x="620" y="194" width="160" height="12" rx="2" class="panelcell"/>
+  </g>
+  <path class="dim" d="M700 200 L790 200"/>
+  <path class="dim" d="M752 200 A 52 52 0 0 1 726 245"/>
+  <text x="760" y="236" class="ta">60°</text>
+  <text x="770" y="150" class="ta">SOUTH →</text>
+  <text x="770" y="166" class="ts">panel faces south</text>
+  <text x="700" y="345" text-anchor="middle" class="ts">a stake or stand, not the hive lid</text>
+  <!-- callouts -->
+  <path class="dim" d="M168 277 L60 225"/><text x="20" y="200" class="tb">box</text><text x="20" y="216" class="ts">shaded, sockets down</text>
+  <path class="dim" d="M300 275 L470 228"/><text x="476" y="222" class="tb">DS18B20 #1</text><text x="476" y="238" class="ts">glued to the load cell body</text>
+  <path class="dim" d="M400 160 L470 140"/><text x="476" y="134" class="tb">whole base on the scale</text><text x="476" y="150" class="ts">and touching nothing else</text>
+  <text x="430" y="292" class="ts">4.9 m panel cable · SP13 at the box</text>
+</svg>
+</div>
+
+<h2 class="newpage"><span class="n">02</span>Parts for one scale</h2>
+<p>Before you start, lay the parts out and tick them off. The consumables at the bottom of the table are enough for several scales. Shop links are on the page <a href="https://uloskop.cz/en/parts/">uloskop.cz/en/parts</a>.</p>
+<div class="tbl"><table>
+<tr><th style="width:30px"></th><th>Part</th><th>Qty</th><th>What it is for</th></tr>
+<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/en/parts/#vaha">Steinberg SBS-PF-150/10A platform scale</a>, 150 kg, 50 × 40 cm</td><td class="c">1</td><td>Frame, platform and load cell. The original indicator is not used.</td></tr>
+<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/en/parts/#deska">LaskaKit Meteo Mini v4.1</a> (ESP32-C3)</td><td class="c">1</td><td>Control board with Wi-Fi and a solar charger</td></tr>
+<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/en/parts/#prevodnik">MIKROE Load Cell 2 Click</a> (NAU7802)</td><td class="c">1</td><td>24-bit load cell amplifier</td></tr>
+<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/en/parts/#kabel-i2c">µŠup / STEMMA QT → Dupont female cable, 4 pins</a></td><td class="c">1</td><td>Connects the Click to the board (I²C)</td></tr>
+<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/en/parts/#kabel-teplomery">JST-SH 3-pin cable, 10 cm, connectors on both ends</a></td><td class="c">1</td><td>From the temperature probe socket to the board; you cut it in half</td></tr>
+<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/en/parts/#kabel-solar">JST-PH 2-pin cable, 20 cm</a>, connector on one end only</td><td class="c">1</td><td>SP13 socket → SOLAR input</td></tr>
+<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/en/parts/#baterie">LaskaKit Li-Ion battery 2×18650 1S2P, 6400 mAh</a>, with protection</td><td class="c">1</td><td>Power</td></tr>
+<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/en/parts/#panel">SP66-50W solar panel, 6 V / 6 W</a>, with a 4.9 m cable and a bracket</td><td class="c">1</td><td>Charging</td></tr>
+<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/en/parts/#teplomery">DS18B20 temperature probe, waterproof, 100 cm</a></td><td class="c">2</td><td>#1 on the load cell (temperature compensation), #2 in the box next to the battery</td></tr>
+<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/en/parts/#krabice">Hadex SP-F2-2 enclosure</a>, 158 × 90 × 60 mm, IP65</td><td class="c">1</td><td>Box for the electronics</td></tr>
+<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/en/parts/#konektor-vaha">SP13 connector, 4 pins</a> (socket + plug)</td><td class="c">1+1</td><td>Detachable load cell cable</td></tr>
+<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/en/parts/#konektor-teplomer">SP13 connector, 3 pins</a> (socket + plug)</td><td class="c">1+1</td><td>Detachable temperature probe #1</td></tr>
+<tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/en/parts/#konektor-panel">SP13 connector, 2 pins</a> (socket + plug)</td><td class="c">1+1</td><td>Detachable solar panel</td></tr>
+<tr><td><span class="box"></span></td><td>M5 × 10 stainless steel button-head screw + M5 nut</td><td class="c">4+4</td><td>Attach the box to the scale frame</td></tr>
+<tr><td><span class="box"></span></td><td>PETG mounting plate (3D printed)</td><td class="c">1</td><td>Holds the boards in the box</td></tr>
+<tr><td><span class="box"></span></td><td>Silica gel (absorbs moisture)</td><td class="c">1 bag</td><td>Prevents condensation in the box</td></tr>
+<tr><th></th><th colspan="3">Shared consumables</th></tr>
+<tr><td><span class="box"></span></td><td colspan="3">Neutral-cure sanitary silicone · conformal coating for assembled circuit boards · heat-shrink tubing · cable ties · double-sided tape · 24AWG hook-up wire · solder</td></tr>
+</table></div>
+
+<h3>Tools (links at <a href="https://uloskop.cz/en/parts/#pajka">uloskop.cz/en/parts</a>)</h3>
+<div class="grid2">
+<ul>
+  <li><strong>Soldering iron with a fine tip</strong>, flux-core solder and flux. You cannot build the scale without soldering.</li>
+  <li>Multimeter (resistance, voltage, continuity)</li>
+  <li>Wire strippers for thin wires (30 AWG), side cutters</li>
+  <li>Small flat screwdriver, hex key for M5</li>
+</ul>
+<ul>
+  <li>Drill, step drill bit for plastic (up to Ø 13 mm), Ø 5.5 mm drill bit</li>
+  <li>Lighter for the heat-shrink tubing, brush for the coating</li>
+  <li>Computer with Chrome or Edge, USB-C cable</li>
+  <li>Calibration weights, ideally 2 × 10 kg</li>
+</ul>
+</div>
+
+<div class="note info"><p><strong>Before you start building several scales at once:</strong> test all the DS18B20 temperature probes side by side at the same temperature (step 8). They are cheap copies, and it is better to reject one that differs by more than about 0.5 °C right away, not after it is glued to the load cell.</p></div>
+
+<h2><span class="n">03</span>Step by step</h2>
+
+<h3 style="margin-top:4px">A · Preparing the scale, box and panel</h3>
+
+<section class="step" id="krok-1">
+  <div class="badge">1</div>
+  <h3>Take the scale apart <span class="t">≈ 15 min</span></h3>
+  <ul>
+    <li>Unscrew the post with the indicator (display). The load cell cable runs through the post into the indicator, where it is plugged in.</li>
+    <li><strong>Before you disconnect anything, take a photo</strong> of the indicator board with the labels next to the wires (E+, E−, S+/A+, S−/A−).</li>
+    <li>Cut the cable right at the connector, so that you keep as much cable as possible. You will not use the indicator again.</li>
+  </ul>
+  <div class="done"><span class="box"></span> photos taken, cable cut</div>
+</section>
+
+<section class="step" id="krok-2">
+  <div class="badge">2</div>
+  <h3>Check the load cell with a multimeter <span class="t">≈ 5 min</span></h3>
+  <ul>
+    <li>Strip 5 mm off all four wires and measure the resistance between the pairs.</li>
+    <li>Supply pair (white–black) ≈ 400 Ω, signal pair (green–red) ≈ 350 Ω, cross pairs ≈ 280–300 Ω. <strong>The pair with the highest resistance is the supply, E+/E−.</strong></li>
+    <li>If the colors do not match your photo of the indicator or the table in chapter 04, trust the photo and your measurements.</li>
+  </ul>
+  <div class="done"><span class="box"></span> resistances match, supply pair identified</div>
+</section>
+
+<section class="step" id="krok-3">
+  <div class="badge">3</div>
+  <h3>Drill the box <span class="t">≈ 20 min</span></h3>
+  <p>You will mount the box so that one of its long narrow walls (158 × 60 mm) faces down. Three SP13 sockets go into that wall: for the load cell, the temperature probe and the panel. This way everything that leads out can be unplugged, and you can carry the box and the scale separately. Water runs down the cables and away, not inside. Each socket has a different number of pins, so you cannot mix them up. Before drilling, look inside to see where the posts for the lid screws and the ribs are, and keep the holes away from them.</p>
+  <div class="diagram">
+  <svg viewBox="0 0 640 250" role="img" aria-label="Drawing of the bottom wall of the box, 158 × 60 mm: three holes 13 mm in diameter for the SP13 sockets, 32, 79 and 126 mm from the left edge; from the left, load cell, temperature probe and panel, all at half height.">
+    <rect class="blk" x="60" y="40" width="474" height="150" rx="10"/>
+    <line x1="60" y1="64" x2="534" y2="64" class="dash"/>
+    <text x="545" y="58" class="ts">lid joint</text>
+    <!-- holes: scale 3px/mm, x0=60 -->
+    <circle class="hole" cx="156" cy="127" r="20"/><line class="cross" x1="146" y1="127" x2="166" y2="127"/><line class="cross" x1="156" y1="117" x2="156" y2="137"/>
+    <text x="156" y="167" text-anchor="middle" class="ta">4 pins · Ø 13</text>
+    <text x="156" y="99" text-anchor="middle" class="ts">load cell</text>
+    <circle class="hole" cx="297" cy="127" r="20"/><line class="cross" x1="287" y1="127" x2="307" y2="127"/><line class="cross" x1="297" y1="117" x2="297" y2="137"/>
+    <text x="297" y="167" text-anchor="middle" class="ta">3 pins · Ø 13</text>
+    <text x="297" y="99" text-anchor="middle" class="ts">DS18B20 #1</text>
+    <circle class="hole" cx="438" cy="127" r="20"/><line class="cross" x1="428" y1="127" x2="448" y2="127"/><line class="cross" x1="438" y1="117" x2="438" y2="137"/>
+    <text x="438" y="167" text-anchor="middle" class="ta">2 pins · Ø 13</text>
+    <text x="438" y="99" text-anchor="middle" class="ts">panel</text>
+    <path class="dim" d="M60 214 V200 M156 214 V172 M297 214 V172 M438 214 V172 M534 214 V200"/>
+    <path class="dim" d="M60 210 H534"/>
+    <text x="108" y="230" text-anchor="middle">32</text>
+    <text x="226" y="230" text-anchor="middle">47</text>
+    <text x="367" y="230" text-anchor="middle">47</text>
+    <text x="486" y="230" text-anchor="middle">32</text>
+    <path class="dim" d="M40 40 V190 M34 40 H46 M34 190 H46"/>
+    <text x="30" y="120" text-anchor="end">60</text>
+    <text x="297" y="28" text-anchor="middle" class="tb">Bottom wall of the SP-F2-2 box · seen from outside · mm</text>
+  </svg>
+  </div>
+  <ul>
+    <li>Drill the holes with a step drill bit, halfway up the bottom part of the box and clear of the lid groove. The dimensions are approximate; shift them to suit the ribs inside.</li>
+    <li>In the back wall (158 × 90 mm, the one that sits against the frame) drill 4 holes, Ø 5.5 mm, for the M5 screws. Transfer the same spacing to the scale frame once you know exactly where the box will go (step 12).</li>
+    <li>Clean up the holes with a knife. Check that the sockets fit through and that there is room inside for their nuts.</li>
+  </ul>
+  <div class="done"><span class="box"></span> 3 holes in the bottom, 4 holes in the back</div>
+</section>
+
+<section class="step" id="krok-4">
+  <div class="badge">4</div>
+  <h3>Panel cable and two-pin SP13 plug <span class="t">≈ 25 min · soldering</span></h3>
+  <ul>
+    <li>Cut the original lamp connector off the panel cable.</li>
+    <li>Put the panel in the sun and measure the voltage on the wires (about 6–7.5 V with nothing connected). <strong>Mark the + wire with red heat-shrink tubing</strong>, and do it the same way on all your scales.</li>
+    <li>Slide the nut, the seal and the body of the SP13 plug onto the cable. The cable is thinner than the plug can seal (4–6.5 mm), so build it up under the seal with 1–2 layers of heat-shrink tubing.</li>
+    <li>Solder <strong>+ to pin 1, − to pin 2</strong>, put heat-shrink tubing on each joint and screw the plug together.</li>
+  </ul>
+  <div class="diagram">
+  <svg viewBox="0 0 900 200" role="img" aria-label="SP13 connector: panel cable plus to pin 1 and minus to pin 2 of the plug. Socket in the box: pin 1 to the red and pin 2 to the black wire of the JST-PH cable, which plugs into the SOLAR input on the Meteo Mini.">
+    <text x="20" y="26" class="tb">Plug on the panel cable (step 4)</text>
+    <text x="490" y="26" class="tb">Socket in the box (step 5)</text>
+    <line x1="470" y1="10" x2="470" y2="190" class="dash"/>
+    <!-- panel side -->
+    <text x="20" y="66" class="ts">panel cable 4.9 m</text>
+    <path class="casing" d="M20 90 H250"/><path class="w r" d="M20 90 H250"/>
+    <path class="casing" d="M20 120 H250"/><path class="w k" d="M20 120 H250"/>
+    <rect x="150" y="80" width="40" height="50" rx="4" fill="var(--line)" stroke="var(--block-stroke)"/>
+    <text x="170" y="150" text-anchor="middle" class="ts">heat-shrink build-up</text>
+    <rect class="hous" x="250" y="70" width="120" height="70" rx="10"/>
+    <circle cx="350" cy="90" r="6" fill="var(--block)" stroke="var(--block-stroke)"/><circle cx="350" cy="120" r="6" fill="var(--block)" stroke="var(--block-stroke)"/>
+    <text x="336" y="94" text-anchor="end" style="fill:var(--block)">1 +</text>
+    <text x="336" y="124" text-anchor="end" style="fill:var(--block)">2 −</text>
+    <text x="310" y="166" text-anchor="middle" class="ta">SP13 plug</text>
+    <path d="M378 105 H452" class="dim"/><path d="M444 99 L452 105 L444 111" class="dim"/>
+    <!-- box side -->
+    <rect class="hous" x="490" y="70" width="70" height="70" rx="8"/>
+    <rect x="560" y="60" width="8" height="90" fill="var(--accent)"/>
+    <text x="564" y="170" text-anchor="middle" class="ts">box wall</text>
+    <circle cx="510" cy="90" r="6" fill="var(--block)" stroke="var(--block-stroke)"/><circle cx="510" cy="120" r="6" fill="var(--block)" stroke="var(--block-stroke)"/>
+    <text x="525" y="94" style="fill:var(--block)">1</text><text x="525" y="124" style="fill:var(--block)">2</text>
+    <path class="casing" d="M568 90 H760"/><path class="w r" d="M568 90 H760"/>
+    <path class="casing" d="M568 120 H760"/><path class="w k" d="M568 120 H760"/>
+    <text x="664" y="76" text-anchor="middle" class="ts">JST-PH 2-pin, 20 cm</text>
+    <rect class="hous" x="760" y="80" width="22" height="50" rx="3"/>
+    <rect class="blk" x="790" y="60" width="96" height="100" rx="6"/>
+    <rect class="hous" x="790" y="98" width="10" height="24" rx="2"/>
+    <text x="838" y="96" text-anchor="middle" class="ta">SOLAR</text>
+    <text x="838" y="116" text-anchor="middle" class="ts">Meteo Mini</text>
+    <text x="838" y="134" text-anchor="middle" class="ts">5–10 V</text>
+  </svg>
+  </div>
+  <div class="done"><span class="box"></span> + marked · plug soldered and screwed together</div>
+</section>
+
+<section class="step" id="krok-5">
+  <div class="badge">5</div>
+  <h3>Two-pin SP13 socket in the box <span class="t">≈ 15 min · soldering</span></h3>
+  <ul>
+    <li>Shorten the JST-PH 2-pin cable (20 cm) to the length you need and solder <strong>red to pin 1, black to pin 2</strong> of the socket. Cover the joints with heat-shrink tubing.</li>
+    <li>Push the socket into the Ø 13 mm hole and tighten the nut from the inside.</li>
+    <li><strong>Polarity check:</strong> do not plug in the JST-PH connector yet. Join the panel plug and the socket, put the panel in the light and measure the voltage directly on the metal contacts of the JST-PH connector. Plus must be on the contact that will meet the “+” at the SOLAR input on the board when plugged in. If it is not, swap the wires at the socket.</li>
+  </ul>
+  <div class="done"><span class="box"></span> SOLAR polarity verified</div>
+</section>
+
+<h3>B · Electronics</h3>
+<p>Overview of the connectors on the board. µŠup is LaskaKit’s name for the small JST-SH connectors. Pin 1 is GND on every µŠup connector. VSENSOR is the 3.3 V supply for the sensors, labeled 3V3 in this manual.</p>
+<div class="diagram"><img src="/en/manual/meteo-mini-pinout.svg" width="1557" height="849" style="display:block;width:100%;min-width:560px;height:auto" alt="The Meteo Mini board with its connectors labeled: battery, solar panel, µŠup I2C, µŠup SPI, µŠup IO1 and µŠup IO10 for the temperature probes. On IO10, pin 1 is GND, pin 2 VSENSOR and pin 3 GPIO10."></div>
+<p class="cap">Pinout: <a href="https://chiptron.cz/pinouty/laskakit-meteo-mini-pinout/">chiptron.cz</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.en">CC BY 4.0</a>, modified and translated.</p>
+
+<section class="step" id="krok-6">
+  <div class="badge">6</div>
+  <h3>Load cell: four-pin SP13 and the Click <span class="t">≈ 40 min · soldering</span></h3>
+  <ul>
+    <li>Cut about 20 cm off the free end of the load cell cable. You will use this piece inside the box, so the wire colors stay the same everywhere.</li>
+    <li><strong>Plug on the scale cable:</strong> first slide on the nut, the seal and the body of the plug, then solder the wires: <strong>1 white, 2 black, 3 green, 4 red</strong>. Put heat-shrink tubing on each joint. If the cable has a shield, solder it to pin 2 together with the black wire. If the cable is thinner than 4 mm, build it up under the seal with heat-shrink tubing.</li>
+    <li><strong>Socket in the box:</strong> solder the piece of cable you cut off to the same pin numbers, cover the joints with heat-shrink tubing and tighten the socket with its nut in the load cell hole.</li>
+    <li>Strip 5–6 mm off the other end and screw the wires into the terminals on the Click, following table A in chapter 04 (white E+, black E−, green A+, red A−). Tug each wire gently.</li>
+    <li><strong>Check:</strong> join the connector and measure the resistances from step 2 again, this time at the Click terminals (the Click must not be powered yet). White–black must be about 400 Ω. Then use the continuity test to make sure no neighboring pins touch.</li>
+  </ul>
+  <div class="done"><span class="box"></span> connector soldered · resistances match through the connector · 4 wires in the terminals</div>
+</section>
+
+<section class="step" id="krok-7">
+  <div class="badge">7</div>
+  <h3>Click → Meteo Mini <span class="t">≈ 5 min</span></h3>
+  <ul>
+    <li>Plug the µŠup cable into the <strong>µŠup I²C</strong> connector (4-pin) on the Meteo Mini. Push the Dupont ends onto the Click pins: black GND (pin 8), red 3.3V (pin 7), blue SDA (pin 11), yellow SCL (pin 12). Check the colors with the continuity test first (table B).</li>
+    <li><strong>Leave pin 10 (+5V) empty.</strong> Pin 15 (INT) too.</li>
+  </ul>
+  <div class="done"><span class="box"></span> 4 Dupont ends on the right pins</div>
+</section>
+
+<section class="step" id="krok-8">
+  <div class="badge">8</div>
+  <h3>Temperature probes: solder jumper JP1 and three-pin SP13 <span class="t">≈ 45 min · soldering</span></h3>
+  <p><strong>Solder jumper JP1:</strong> without it the scale often does not find the temperature probes, or reads them unreliably. Disconnect both USB and the battery from the board. Briefly heat both JP1 pads with a fine tip and join them with one drop of solder. The solder must not touch resistor R15 or the module.</p>
+  <div class="diagram">
+  <svg viewBox="0 0 900 470" role="img" aria-label="Where solder jumper JP1 is: on the component side of the board, between the µŠup IO10 connector and the ESP32 module, by the notch in the board edge, right next to resistor R15. It is two pads side by side; join them with one drop of solder.">
+    <text x="20" y="26" class="tb">1 · Turn the board like this</text>
+    <text x="330" y="26" class="tb">2 · Find JP1</text>
+    <text x="700" y="26" class="tb">3 · Join the pads</text>
+    <svg x="20" y="42" width="273" height="390" viewBox="-21.96 -6 424 606"><image href="/navod/meteo-mini-deska.svg" x="-21.96" y="-6" width="424" height="606"/><rect x="82.5" y="500" width="7.8" height="16" fill="#e9ebee"/><rect x="92.2" y="500" width="7.8" height="16" fill="#e9ebee"/><rect x="91" y="474" width="8" height="18" fill="#e9ebee"/><rect x="91" y="478.5" width="8" height="9" fill="#1d1f21"/>
+      <rect x="2" y="440" width="150" height="156" rx="8" fill="none" stroke="#e6a412" stroke-width="7"/>
+      <text x="114" y="106" text-anchor="middle" style="fill:#fff;font-size:18px">SOLAR</text><text x="221" y="106" text-anchor="middle" style="fill:#fff;font-size:18px">BATTERY</text><text x="37" y="158" text-anchor="middle" style="fill:#182f26;font-size:18px">USB-C</text>
+    </svg>
+    <text x="156" y="452" text-anchor="middle" class="ts">component side, USB-C on the left</text>
+    <path d="M118 380 H326" class="dim"/>
+    <rect x="330" y="42" width="340" height="353" rx="10" fill="#fff"/>
+    <svg x="330" y="42" width="340" height="353" viewBox="2 440 150 156"><image href="/navod/meteo-mini-deska.svg" x="-21.96" y="-6" width="424" height="606"/><rect x="82.5" y="500" width="7.8" height="16" fill="#e9ebee"/><rect x="92.2" y="500" width="7.8" height="16" fill="#e9ebee"/><rect x="91" y="474" width="8" height="18" fill="#e9ebee"/><rect x="91" y="478.5" width="8" height="9" fill="#1d1f21"/>
+      <text x="29" y="498" text-anchor="middle" style="fill:#182f26;font-size:7px">IO10</text>
+      <text x="29" y="463" text-anchor="middle" style="fill:#fff;font-size:6px">probes</text>
+      <text x="95" y="470" text-anchor="middle" style="fill:#fff;font-size:6px">R15</text>
+      <text x="135" y="490" text-anchor="middle" style="fill:#182f26;font-size:6px">module</text>
+      <circle cx="91.3" cy="508" r="14.5" fill="none" stroke="#e6a412" stroke-width="2.4"/>
+      <text x="91" y="535" text-anchor="middle" style="fill:#182f26;font-size:9px;font-weight:700">JP1</text>
+    </svg>
+    <rect x="330" y="42" width="340" height="353" rx="10" fill="none" stroke="var(--block-stroke)" stroke-width="1.5"/>
+    <text x="500" y="416" text-anchor="middle" class="ts">between IO10 and the module, by the notch</text>
+    <rect x="700" y="42" width="180" height="168" rx="10" fill="#b3261e"/>
+    <text x="714" y="66" style="fill:#fff">as supplied: open</text>
+    <rect x="744" y="84" width="42" height="100" fill="#e9ebee"/><rect x="796" y="84" width="42" height="100" fill="#e9ebee"/>
+    <rect x="700" y="227" width="180" height="168" rx="10" fill="#b3261e"/>
+    <text x="714" y="251" style="fill:#fff">done: joined</text>
+    <rect x="744" y="269" width="42" height="100" fill="#e9ebee"/><rect x="796" y="269" width="42" height="100" fill="#e9ebee"/>
+    <path d="M761 288 q30-9 60 0 q20 31 0 62 q-30 9-60 0 q-20-31 0-62Z" fill="#aeb4ba" stroke="#747b82" stroke-width="1.5"/>
+    <path d="M770 297 q20-7 38-1" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <text x="790" y="416" text-anchor="middle" class="ts">one drop over both pads</text>
+    <text x="608" y="452" text-anchor="middle" class="ts">JP1 connects resistor R15 (4.7 kΩ), already on the board. Do not buy another.</text>
+  </svg>
+  </div>
+  <p class="cap">Board drawing: <a href="https://chiptron.cz/pinouty/laskakit-meteo-mini-pinout/">chiptron.cz</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.en">CC BY 4.0</a>, modified.</p>
+  <ul>
+    <li><strong>Test the probes:</strong> leave all the temperature probes side by side at the same temperature for 10 minutes. Reject any probe that differs by more than about 0.5 °C.</li>
+    <li><strong>Plug for probe #1:</strong> slide on the nut, the seal and the body of the plug and solder <strong>1 black (GND), 2 red (3V3), 3 yellow (data)</strong>. Put heat-shrink tubing on each joint.</li>
+    <li>Cut the JST-SH 3-pin cable in half. One half is the lead to the board, the other is a spare. Plug it into the <strong>µŠup IO10</strong> connector, the one closer to JP1, not into IO1 next to it.</li>
+    <li><strong>Before you solder the lead, identify its wires from the board, not by color.</strong> The pin order is GND / 3V3 / IO10. Use the continuity test to find the wire connected to the board’s minus: that is GND. The middle one is 3V3, the remaining one IO10. Then unplug the cable from the board.</li>
+    <li><strong>Socket in the box:</strong> solder two wires twisted together to each pin: one from probe #2 and one from the lead. Cover the joints with heat-shrink tubing and tighten the socket with its nut in the middle hole. Probe #2 stays entirely inside.</li>
+  </ul>
+  <div class="diagram">
+  <svg viewBox="0 0 900 250" role="img" aria-label="Temperature probe 1 connects through a three-pin SP13 connector: pin 1 GND black, pin 2 3V3 red, pin 3 data yellow. Inside the box, the wires of probe 2 and the lead to the µŠup IO connector on the board, in the order GND, 3V3, IO10, are soldered to the same socket pins.">
+    <rect class="blk" x="20" y="40" width="150" height="90" rx="6"/><text x="34" y="66" class="tb">DS18B20 #1</text><text x="34" y="84" class="ts">on the load cell</text>
+    <rect class="hous" x="290" y="40" width="54" height="90" rx="8"/><text x="317" y="30" text-anchor="middle" class="ta">plug</text>
+    <rect x="368" y="24" width="8" height="122" fill="var(--accent)"/><text x="372" y="166" text-anchor="middle" class="ts">box wall</text>
+    <rect class="hous" x="376" y="40" width="54" height="90" rx="8"/><text x="406" y="30" text-anchor="middle" class="ta">socket</text>
+    <g><text x="317" y="64" text-anchor="middle" style="fill:var(--block)">1</text><text x="317" y="89" text-anchor="middle" style="fill:var(--block)">2</text><text x="317" y="114" text-anchor="middle" style="fill:var(--block)">3</text>
+    <text x="403" y="64" text-anchor="middle" style="fill:var(--block)">1</text><text x="403" y="89" text-anchor="middle" style="fill:var(--block)">2</text><text x="403" y="114" text-anchor="middle" style="fill:var(--block)">3</text></g>
+    <rect class="blk" x="440" y="180" width="190" height="56" rx="6"/><text x="454" y="204" class="tb">DS18B20 #2</text><text x="454" y="222" class="ts">in box, by the battery</text>
+    <g id="wires2">
+      <path class="w k" d="M170 60 H290"/><path class="w r" d="M170 85 H290"/><path class="w y" d="M170 110 H290"/>
+      <path class="w k" d="M430 60 H700"/><path class="w r" d="M430 85 H700"/><path class="w y" d="M430 110 H700"/>
+      <path class="w k" d="M430 60 H560 V180"/><path class="w r" d="M430 85 H585 V180"/><path class="w y" d="M430 110 H610 V180"/>
+    </g>
+    <rect class="hous" x="700" y="48" width="22" height="74" rx="3"/>
+    <text x="640" y="30" text-anchor="middle" class="ts">JST-SH cable (half)</text>
+    <rect class="blk" x="730" y="24" width="150" height="122" rx="6"/>
+    <text x="742" y="44" class="ta">µŠup IO (IO10)</text>
+    <text x="742" y="68">1 GND</text><text x="742" y="90">2 3V3</text><text x="742" y="112">3 IO10</text>
+    <text x="742" y="134" class="ts">Meteo Mini</text>
+    <text x="660" y="204" class="ts">the probe #2 wires and the lead are</text><text x="660" y="220" class="ts">soldered together on socket pins</text>
+  </svg>
+  </div>
+  <div class="done"><span class="box"></span> JP1 joined · probes tested · three-pin connector soldered</div>
+</section>
+
+<section class="step" id="krok-9">
+  <div class="badge">9</div>
+  <h3>First power-up at the table <span class="t">≈ 30 min · computer</span></h3>
+  <ol>
+    <li>Connect the Meteo Mini over USB-C (battery and panel still disconnected) and load the scale firmware. On the project website, open the <strong>Scale setup</strong> page: the firmware loads straight from the browser (Chrome or Edge on a computer), and on the same page you enter the Wi-Fi details and add the scale to your account.</li>
+    <li><strong>Temperature probe lead:</strong> with the power off, plug it into the board and use the continuity test to check that pin 1 of the SP13 socket leads to the board’s minus. Swapped GND and 3V3 can destroy the probes.</li>
+    <li><strong>IO10 pull-up:</strong> with the power off, measure the resistance between IO10 and 3V3. On the SP13 socket these are pins 3 and 2. You should get about 4.7 kΩ. If not, solder jumper JP1 is not soldered properly (step 8).</li>
+    <li>In the serial console, check that I²C finds the address <code>0x2A</code> (the Click), 1-Wire finds <strong>2 addresses</strong> (the probes), and the load cell value rises when you press on the platform. If it falls, swap the green and red wires (A+/A−).</li>
+    <li>Warm probe #1 in your hand and note which address rises. That is the load cell probe. Write it in the scale record (chapter 06).</li>
+    <li><strong>Battery:</strong> measure the polarity of its connector against the “+” printed at the BAT input. Only then plug it in and disconnect USB. The scale must also measure without the computer.</li>
+    <li>Plug the JST-PH from the SP13 socket into SOLAR, connect the panel and check in the sun that the battery voltage rises.</li>
+  </ol>
+  <div class="done"><span class="box"></span> 0x2A · 2 probes · scale responds · battery charging</div>
+</section>
+
+<section class="step" id="krok-10">
+  <div class="badge">10</div>
+  <h3>Calibrate with a weight <span class="t">≈ 15 min</span></h3>
+  <ul>
+    <li>Gym weight plates can be off by several percent. First weigh them on a verified scale and write down their real weight.</li>
+    <li>On the Scale setup page, tare the empty scale, then place the weight <strong>in the middle of the platform</strong> and enter its real weight. The firmware saves the offset and factor to the board’s memory.</li>
+    <li>Check: take the weight off and put it back on. The scale must show the same value to within 50 g.</li>
+    <li>Calibrate away from drafts and always at the same temperature, ideally indoors.</li>
+  </ul>
+  <div class="done"><span class="box"></span> factor and offset written in the scale record</div>
+</section>
+
+<h3>C · Assembly and installation</h3>
+
+<section class="step" id="krok-11">
+  <div class="badge">11</div>
+  <h3>Coat the boards and close the box <span class="t">≈ 30 min + drying</span></h3>
+  <ul>
+    <li>Brush 2 thin layers of conformal coating onto both boards. Before that, cover the connectors, the button and the USB-C port with tape. A thin layer of coating over the Wi-Fi antenna does no harm.</li>
+    <li>When it is dry, fix the boards to the mounting plate and the plate into the box. Secure the battery with double-sided tape and a cable tie.</li>
+    <li>Place probe #2 next to the battery. It measures the temperature in the box.</li>
+    <li>Check that all three SP13 sockets have their seals and are tight, and put in the silica gel.</li>
+    <li>Check the lid seal and screw the box shut.</li>
+  </ul>
+  <div class="done"><span class="box"></span> coating · sockets tight · silica gel · lid</div>
+</section>
+
+<section class="step" id="krok-12">
+  <div class="badge">12</div>
+  <h3>Fit the box and probe to the scale <span class="t">≈ 20 min</span></h3>
+  <ul>
+    <li>Screw the box to the scale frame with 4 M5 screws, <strong>in the shade under the platform</strong>, with the connector wall facing down. Route the cables with a drip loop: down first, and only then up.</li>
+    <li>Glue probe #1 with neutral-cure silicone to the <strong>metal body of the load cell</strong>, not to the potted part in the middle, where the strain gauges are.</li>
+    <li>Also coat the place where the cable enters the load cell with silicone.</li>
+    <li>Connect the load cell (4 pins) and the temperature probe (3 pins) and tighten the connector nuts by hand.</li>
+    <li>None of the cables may press against the platform, or they will distort the weighing.</li>
+    <li>If the morning sun shines on the scale, add a sunshade. A load cell heated by the sun drifts.</li>
+  </ul>
+  <div class="note info"><p><strong>Disconnecting and carrying:</strong> you can carry the box and the scale separately. While the load cell is disconnected, the weight readings are not valid. Protect open connectors from rain. The calibration belongs to one particular pair of box and scale, so do not mix them.</p></div>
+  <div class="done"><span class="box"></span> box screwed on · probe #1 glued</div>
+</section>
+
+<section class="step" id="krok-13">
+  <div class="badge">13</div>
+  <h3>Install it under the hive <span class="t">≈ 30 min · with the beekeeper</span></h3>
+  <ul>
+    <li>Stand the scale on leveled paving slabs, not on grass, so that it does not sit in water. Check with a spirit level.</li>
+    <li>Tare the empty scale and only then put the hive on it. The hive must stand <strong>with its whole base on the platform</strong> and must not touch neighboring hives, a stand or anything else.</li>
+    <li>Move hives on a warmer day, gently, and preferably with two people.</li>
+    <li>Fix the panel with its own bracket to a stake or stand next to the hive: <strong>facing south, tilted about 60°</strong> for the low winter sun. Do not put it on the hive lid, because the lid comes off at every inspection.</li>
+    <li>Secure the panel cable with cable ties and connect the SP13 plug.</li>
+    <li>Check that the data reached the server and that the battery voltage looks right. Write down the installation date.</li>
+  </ul>
+  <div class="done"><span class="box"></span> scale level · hive free on the platform · data arriving</div>
+</section>
+
+<section class="landscape">
+<h2><span class="n">04</span>Connection tables</h2>
+<div class="grid2">
+<div>
+<h3>A · Load cell → SP13 (4 pins) → Load Cell 2 Click</h3>
+<div class="tbl"><table>
+<tr><th>Wire</th><th>SP13</th><th>Function</th><th>Terminal</th></tr>
+<tr><td><span class="dot" style="background:var(--w-white)"></span>white</td><td>1</td><td>E+ · bridge supply</td><td>E+ / EXC+</td></tr>
+<tr><td><span class="dot" style="background:var(--w-black)"></span>black</td><td>2</td><td>E− · bridge supply</td><td>E− / EXC− / GND</td></tr>
+<tr><td><span class="dot" style="background:var(--w-green)"></span>green</td><td>3</td><td>A+ · signal</td><td>A+ / IN+</td></tr>
+<tr><td><span class="dot" style="background:var(--w-red)"></span>red</td><td>4</td><td>A− · signal</td><td>A− / IN−</td></tr>
+</table></div>
+<p class="cap">Colors reported by a HoneyPi user with the same Steinberg scale. Your photo of the indicator and the measurements from step 2 decide.</p>
+
+<h3>C · 2× DS18B20 → SP13 (3 pins) → µŠup IO</h3>
+<div class="tbl"><table>
+<tr><th>Probe wire</th><th>SP13</th><th>Function</th><th>µŠup IO</th></tr>
+<tr><td><span class="dot" style="background:var(--w-black)"></span>black</td><td>1</td><td>GND</td><td>1 · GND</td></tr>
+<tr><td><span class="dot" style="background:var(--w-red)"></span>red</td><td>2</td><td>VDD</td><td>2 · 3V3</td></tr>
+<tr><td><span class="dot" style="background:var(--w-yellow)"></span>yellow</td><td>3</td><td>DQ (data)</td><td>3 · IO10</td></tr>
+</table></div>
+</div>
+<div>
+<h3>B · Click → Meteo Mini (µŠup → Dupont F cable)</h3>
+<div class="tbl"><table>
+<tr><th>µŠup I²C</th><th>Color</th><th>Click pin</th><th>ESP32-C3</th></tr>
+<tr><td>1 · GND</td><td><span class="dot" style="background:var(--w-black)"></span>black</td><td>GND · 8</td><td>–</td></tr>
+<tr><td>2 · 3V3</td><td><span class="dot" style="background:var(--w-red)"></span>red</td><td>3.3V · 7</td><td>switched by IO4</td></tr>
+<tr><td>3 · SDA</td><td><span class="dot" style="background:var(--w-blue)"></span>blue</td><td>SDA · 11</td><td>IO19</td></tr>
+<tr><td>4 · SCL</td><td><span class="dot" style="background:var(--w-yellow)"></span>yellow</td><td>SCL · 12</td><td>IO18</td></tr>
+</table></div>
+<p class="cap"><strong>Never connect pin 10 (+5V).</strong> Pin 15 (INT) stays empty.</p>
+
+<h3>D · Power</h3>
+<div class="tbl"><table>
+<tr><th>From</th><th>To</th><th>Connector</th></tr>
+<tr><td>Battery 2×18650, 6400 mAh</td><td>BAT</td><td>JST-PH 2</td></tr>
+<tr><td>SP66 panel → SP13 (2 pins) → 20 cm cable</td><td>SOLAR</td><td>JST-PH 2</td></tr>
+<tr><td>Computer</td><td>USB-C</td><td>firmware and debugging only</td></tr>
+</table></div>
+<p class="cap">Always measure the polarity of both JST-PH connectors against the markings on the board. With nothing connected the panel gives about 7.2 V, in frost up to 8.2 V; the SOLAR input accepts 5–10 V.</p>
+</div>
+</div>
+</section>
+
+<section class="landscape">
+<h2><span class="n">05</span>Wiring diagram</h2>
+<div class="diagram wide">
+<svg viewBox="0 0 1200 660" role="img" aria-label="Wiring diagram: load cell through a four-pin SP13 connector to the Load Cell 2 Click, the Click through a µŠup cable to the Meteo Mini, two DS18B20 probes through a three-pin SP13 connector to IO10, battery to BAT, solar panel through SP13 to SOLAR, all in the SP-F2-2 box.">
+  <rect class="encl" x="290" y="20" width="760" height="620" rx="14"/>
+  <text x="310" y="45" class="ta">HADEX SP-F2-2 BOX · IP65 · 158×90×60 mm</text>
+  <text x="312" y="218" class="ta">4 pins</text>
+  
+  <text x="312" y="346" class="ta">3 pins</text>
+  
+  <rect class="hous" x="1036" y="438" width="28" height="54" rx="8"/>
+  <text x="1050" y="510" text-anchor="middle" class="ta">2 pins</text>
+  <text x="1132" y="590" text-anchor="middle" class="ts">panel’s own</text>
+  <text x="1132" y="605" text-anchor="middle" class="ts">cable, 4.9 m</text>
+  <rect class="blk" x="20" y="70" width="190" height="170" rx="6"/>
+  <text x="32" y="94" class="tb">Load cell</text>
+  <text x="32" y="232" class="ts">in the Steinberg scale</text>
+  <rect class="steel" x="34" y="200" width="92" height="18" rx="3"/>
+  <circle cx="52" cy="209" r="4" fill="var(--block)"/><circle cx="108" cy="209" r="4" fill="var(--block)"/>
+  <text x="200" y="114" text-anchor="end">white · E+</text>
+  <text x="200" y="139" text-anchor="end">black · E−</text>
+  <text x="200" y="164" text-anchor="end">green · A+</text>
+  <text x="200" y="189" text-anchor="end">red · A−</text>
+  <text x="20" y="260" class="ts">original cable, cut connector off</text>
+  <rect class="blk" x="20" y="330" width="190" height="92" rx="6"/>
+  <text x="32" y="352" class="tb">DS18B20 #1</text>
+  <rect class="steel" x="32" y="368" width="58" height="14" rx="7"/>
+  <text x="32" y="410" class="ts">glue to the load cell body</text>
+  <text x="200" y="364" text-anchor="end">GND</text>
+  <text x="200" y="379" text-anchor="end">VDD</text>
+  <text x="200" y="394" text-anchor="end">DQ</text>
+  <rect class="blk" x="380" y="70" width="230" height="210" rx="6"/>
+  <rect class="term" x="366" y="102" width="16" height="41" rx="2"/>
+  <rect class="term" x="366" y="152" width="16" height="41" rx="2"/>
+  <text x="392" y="114">E+</text><text x="392" y="139">E−</text>
+  <text x="392" y="164">A+</text><text x="392" y="189">A−</text>
+  <text x="392" y="210" class="ts">terminals – as marked</text>
+  <text x="598" y="104" text-anchor="end">GND · pin 8</text>
+  <text x="598" y="129" text-anchor="end">3V3 · pin 7</text>
+  <text x="598" y="154" text-anchor="end">SDA · pin 11</text>
+  <text x="598" y="179" text-anchor="end">SCL · pin 12</text>
+  <text x="495" y="246" text-anchor="middle" class="tb">MIKROE Load Cell 2 Click</text>
+  <text x="495" y="265" text-anchor="middle" class="ts">NAU7802 · I²C 0x2A · 3.3 V only</text>
+  <rect class="hous" x="610" y="93" width="12" height="14" rx="2"/>
+  <rect class="hous" x="610" y="118" width="12" height="14" rx="2"/>
+  <rect class="hous" x="610" y="143" width="12" height="14" rx="2"/>
+  <rect class="hous" x="610" y="168" width="12" height="14" rx="2"/>
+  <text x="685" y="78" text-anchor="middle" class="ts">µŠup → Dupont F</text>
+  <rect class="blk" x="760" y="70" width="250" height="330" rx="6"/>
+  <rect class="hous" x="748" y="88" width="14" height="100" rx="2"/>
+  <text x="772" y="86" class="ts">µŠup I²C (JST-SH 4)</text>
+  <text x="772" y="104">1 GND</text>
+  <text x="772" y="129">2 3V3</text>
+  <text x="772" y="154">3 SDA · IO19</text>
+  <text x="772" y="179">4 SCL · IO18</text>
+  <rect class="hous" x="748" y="290" width="14" height="60" rx="2"/>
+  <text x="772" y="286" class="ts">µŠup IO (JST-SH 3)</text>
+  <text x="772" y="304">1 GND</text>
+  <text x="772" y="324">2 3V3</text>
+  <text x="772" y="344">3 IO10</text>
+  <text x="840" y="344" class="ts">← solder JP1 closed</text>
+  <text x="890" y="200" text-anchor="middle" class="tb">LaskaKit Meteo Mini v4.1</text>
+  <text x="890" y="219" text-anchor="middle" class="ts">ESP32-C3 · BQ24074 charger · NTC</text>
+  <text x="890" y="242" text-anchor="middle">IO4 → switches µŠup 3.3 V</text>
+  <text x="890" y="260" text-anchor="middle">IO0 ← battery voltage</text>
+  <rect class="hous" x="1004" y="120" width="14" height="34" rx="3"/>
+  <text x="996" y="141" text-anchor="end" class="ts">USB-C</text>
+  <rect class="hous" x="798" y="400" width="50" height="12" rx="2"/>
+  <text x="823" y="392" text-anchor="middle" class="ta">BAT</text>
+  <rect class="hous" x="928" y="400" width="50" height="12" rx="2"/>
+  <text x="953" y="392" text-anchor="middle" class="ta">SOLAR</text>
+  <rect class="blk" x="320" y="430" width="260" height="82" rx="6"/>
+  <text x="332" y="452" class="tb">DS18B20 #2</text>
+  <text x="332" y="472" class="ts">inside the box, by the battery</text>
+  <rect class="steel" x="332" y="484" width="58" height="14" rx="7"/>
+  <text x="490" y="446" text-anchor="middle">GND</text>
+  <text x="520" y="446" text-anchor="middle">VDD</text>
+  <text x="550" y="446" text-anchor="middle">DQ</text>
+  <rect class="blk" x="730" y="490" width="190" height="110" rx="6"/>
+  <text x="745" y="540" class="tb">Li-Ion 2×18650 1S2P</text>
+  <text x="745" y="560" class="ts">3.7 V · 6400 mAh</text>
+  <text x="745" y="578" class="ts">protected, JST-PH 2 cable</text>
+  <text x="802" y="510" text-anchor="end" class="ta">+</text>
+  <text x="845" y="510" class="ta">−</text>
+  <rect class="dash" x="330" y="548" width="150" height="40" rx="8"/>
+  <text x="405" y="572" text-anchor="middle" class="ts">silica gel</text>
+  <text x="310" y="622" class="ts">Coat the boards after testing (cover connectors, button and USB-C) · all three SP13 on the bottom wall</text>
+  <text x="1132" y="402" text-anchor="middle" class="tb">Panel</text>
+  <text x="1132" y="418" text-anchor="middle" class="ts">6 V / 6 W</text>
+  <rect class="blk" x="1080" y="428" width="105" height="140" rx="4"/>
+  <g>
+    <rect class="panelcell" x="1088" y="436" width="28" height="38"/><rect class="panelcell" x="1118" y="436" width="28" height="38"/><rect class="panelcell" x="1148" y="436" width="28" height="38"/>
+    <rect class="panelcell" x="1088" y="476" width="28" height="38"/><rect class="panelcell" x="1118" y="476" width="28" height="38"/><rect class="panelcell" x="1148" y="476" width="28" height="38"/>
+    <rect class="panelcell" x="1088" y="516" width="28" height="38"/><rect class="panelcell" x="1118" y="516" width="28" height="38"/><rect class="panelcell" x="1148" y="516" width="28" height="38"/>
+  </g>
+  <text x="1072" y="451" text-anchor="end" class="ta">+</text>
+  <text x="1072" y="491" text-anchor="end" class="ta">−</text>
+  <g id="wires">
+    <path class="w wh" d="M210 110 H366"/>
+    <path class="w k"  d="M210 135 H366"/>
+    <path class="w g"  d="M210 160 H366"/>
+    <path class="w r"  d="M210 185 H366"/>
+    <path class="w k" d="M622 100 H748"/>
+    <path class="w r" d="M622 125 H748"/>
+    <path class="w b" d="M622 150 H748"/>
+    <path class="w y" d="M622 175 H748"/>
+    <path class="w k" d="M210 360 H720 V300 H748"/>
+    <path class="w r" d="M210 375 H730 V320 H748"/>
+    <path class="w y" d="M210 390 H740 V340 H748"/>
+    <path class="w k" d="M490 360 V430"/>
+    <path class="w r" d="M520 375 V430"/>
+    <path class="w y" d="M550 390 V430"/>
+    <path class="w r" d="M810 412 V490"/>
+    <path class="w k" d="M835 412 V490"/>
+    <path class="w r" d="M940 412 V455 H1080"/>
+    <path class="w k" d="M965 412 V475 H1080"/>
+  </g>
+  <circle cx="490" cy="360" r="6" fill="var(--w-black)"/><circle cx="520" cy="375" r="6" fill="var(--w-red)"/><circle cx="550" cy="390" r="6" fill="var(--w-yellow)"/>
+  <rect class="hous" x="276" y="96" width="28" height="104" rx="8"/><rect class="hous" x="276" y="348" width="28" height="54" rx="8"/>
+  <text x="290" y="114" text-anchor="middle" style="fill:var(--block)">1</text><text x="290" y="139" text-anchor="middle" style="fill:var(--block)">2</text><text x="290" y="164" text-anchor="middle" style="fill:var(--block)">3</text><text x="290" y="189" text-anchor="middle" style="fill:var(--block)">4</text><text x="290" y="364" text-anchor="middle" style="fill:var(--block)">1</text><text x="290" y="379" text-anchor="middle" style="fill:var(--block)">2</text><text x="290" y="394" text-anchor="middle" style="fill:var(--block)">3</text>
+</svg>
+</div>
+<ul class="legend">
+  <li><span class="sw" style="background:var(--w-red)"></span>+ / VDD / 3V3</li>
+  <li><span class="sw" style="background:var(--w-black)"></span>GND / −</li>
+  <li><span class="sw" style="background:var(--w-white)"></span>E+ (white)</li>
+  <li><span class="sw" style="background:var(--w-green)"></span>A+ (green)</li>
+  <li><span class="sw" style="background:var(--w-blue)"></span>SDA</li>
+  <li><span class="sw" style="background:var(--w-yellow)"></span>SCL / DQ</li>
+  <li><b class="mono" style="color:var(--accent)">SP13</b> detachable waterproof connectors</li>
+  <li><b class="mono">●</b> wires soldered together on a socket pin</li>
+</ul>
+</section>
+
+<h2 class="newpage"><span class="n">06</span>Sugar check and maintenance</h2>
+<h3>Check the scale with 10 kg of sugar (any beekeeper can do it)</h3>
+<div class="grid2">
+<ol>
+  <li>In the evening, when the bees are not flying and there is no wind, note the weight shown in the app.</li>
+  <li>Place 10 one-kilogram bags of sugar on the <strong>center of the lid</strong>.</li>
+  <li>Wait until the reading settles (2–3 measurements), then take the sugar off.</li>
+  <li>The difference should be 10.0 kg ± 0.1 kg. If it is off by more, calibrate the scale again (step 10).</li>
+</ol>
+<p class="cap">By regulation, a packaged kilogram of sugar may be at most 15 g short, and the average must not be below the stated weight. Ten bags therefore weigh 10.00–10.10 kg, which is accurate to better than 1%. You can do this check without taking the hive off.</p>
+</div>
+
+<h3>When something does not work</h3>
+<div class="tbl"><table>
+<tr><th>Symptom</th><th>Most common cause and fix</th></tr>
+<tr><td>I²C does not find 0x2A</td><td>Swapped Dupont ends, or the µŠup power (IO4) is not switched on. Check the cable for continuity against table B.</td></tr>
+<tr><td>The weight jumps or makes no sense</td><td>The four-pin load cell connector is not tight or has a cold solder joint. Measure the resistances as in step 6.</td></tr>
+<tr><td>The weight falls under load</td><td>Swap A+ and A− (green and red) at the Click terminals.</td></tr>
+<tr><td>Only 1 probe is found, or none</td><td>Solder jumper JP1 not joined (step 8), a cold solder joint in the three-pin connector, the lead plugged into IO1 instead of IO10, or swapped wires.</td></tr>
+<tr><td>The battery does not charge in winter</td><td>This is normal. Below 0 °C the NTC sensor blocks charging to protect the Li-Ion battery from damage. The scale runs on the battery.</td></tr>
+<tr><td>The battery does not charge in summer</td><td>The box is in the sun and it is over 50 °C inside. Move it into the shade.</td></tr>
+<tr><td>The weight jumps in the morning</td><td>The sun is heating the load cell. Add a sunshade.</td></tr>
+<tr><td>The weight goes up after rain</td><td>A wet hive really is heavier. The value returns when it dries.</td></tr>
+<tr><td>A jump of 5–20 kg within a few minutes</td><td>A super added or removed, a colony inspection or feeding. A drop of 1–3 kg around noon in May and June may be a swarm.</td></tr>
+<tr><td>The weight slowly “disappears”</td><td>The hive is touching something (a neighboring hive, a stand, grass) or the scale has tilted. Check with a spirit level.</td></tr>
+<tr><td>Damp or water drops in the box</td><td>Tighten the SP13 sockets and plugs, check the lid seal and replace the silica gel.</td></tr>
+</table></div>
+
+<h3>Maintenance</h3>
+<ul>
+  <li>At the spring and autumn inspections, replace the silica gel and check the seals and that the connectors are tight.</li>
+  <li>Clean dust and pollen off the panel and check that nothing shades it.</li>
+  <li>Do the sugar check once a season.</li>
+</ul>
+
+<h3 class="newpage">Scale record</h3>
+<div class="tbl record"><table>
+<tr><th>Scale no.</th><th>Built by / date</th><th>DS18B20 #1 address (load cell)</th><th>DS18B20 #2 address</th><th>Offset / factor</th><th>Installation (hive, date)</th></tr>
+<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</table></div>
+
+<footer>
+Sources: LaskaKit Meteo Mini documentation, MIKROE Load Cell 2 Click, the SparkFun NAU7802 library and the experience of the HoneyPi community.
+</footer>
+</main>
+
+<footer class="site-foot">
+  <div class="shell site-foot-in">
+    <div>
+      <a class="wordmark" href="/en/">Úloskop</a>
+      <p>An open project under the MIT license.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/uloskop/uloskop" target="_blank" rel="noopener">Source code</a>
+      <a href="/en/manual/">Manual</a>
+      <a href="/en/parts/">Parts</a>
+      <a href="/en/flash/">Scale setup</a>
+      <a href="/en/privacy/">Privacy</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('#wires path, #wires2 path').forEach(function(p){
+  var c = p.cloneNode(); c.setAttribute('class','casing'); p.parentNode.insertBefore(c, p);
+});
+</script>
+<script src="/site-chrome.js"></script>
+</body>
+</html>

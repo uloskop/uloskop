@@ -2,9 +2,11 @@
 (function () {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const fmt1 = new Intl.NumberFormat("cs-CZ", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const fmt2 = new Intl.NumberFormat("cs-CZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const fmt3 = new Intl.NumberFormat("cs-CZ", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+  const EN = document.documentElement.lang === "en";
+  const tr = (cs, en) => (EN ? en : cs);
+  const fmt1 = new Intl.NumberFormat(tr("cs-CZ", "en-US"), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const fmt2 = new Intl.NumberFormat(tr("cs-CZ", "en-US"), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmt3 = new Intl.NumberFormat(tr("cs-CZ", "en-US"), { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
   const ACTION_IDS = ["save", "wifitest", "scan", "upload", "livebtn", "tare", "cal", "dsfind", "run", "cmd", "send", "disconnect"];
   let port = null, reader = null, writer = null, readDone = null;
@@ -18,9 +20,9 @@
     $("connect").disabled = true;
   }
   // Fresh URL every load: browsers kept an old manifest and flashed the old firmware
-  const manifestUrl = `manifest.json?t=${Date.now()}`;
+  const manifestUrl = `/flash/manifest.json?t=${Date.now()}`;
   document.querySelector("esp-web-install-button").setAttribute("manifest", manifestUrl);
-  fetch(manifestUrl).then((r) => r.json()).then((m) => { $("fwver").textContent = `verze firmwaru ${m.version}`; }).catch(() => {});
+  fetch(manifestUrl).then((r) => r.json()).then((m) => { $("fwver").textContent = `${tr("verze firmwaru", "firmware version")} ${m.version}`; }).catch(() => {});
   if (!$("url").value) $("url").value = `${location.origin}/api/v1/ingest`;
   // Setup needs an account: a new scale is saved into it. This is guidance, the API enforces ownership.
   const myScales = new Set();
@@ -46,8 +48,8 @@
   }
   function describeChoice() {
     $("whichnote").textContent = $("which").value
-      ? "Deska, kterou připojíte, se nastaví jako tato váha. Naměřená data zůstanou; původní deska přestane data posílat."
-      : "Nová váha se do vašeho účtu přidá sama. Už nastavená váha zůstane pod svým názvem.";
+      ? tr("Deska, kterou připojíte, se nastaví jako tato váha. Naměřená data zůstanou; původní deska přestane data posílat.", "The board you connect will be set up as this scale. Existing readings stay; the old board will stop sending data.")
+      : tr("Nová váha se do vašeho účtu přidá sama. Už nastavená váha zůstane pod svým názvem.", "A new scale is added to your account automatically. A scale that is already set up keeps its name.");
   }
   $("which").addEventListener("change", () => {
     setupId = $("scale_id").value = $("which").value;
@@ -76,8 +78,36 @@
     try { return JSON.parse(line.slice(tag.length + 2)); } catch { return null; }
   }
 
+  // The firmware answers in Czech without accents; the English page adds what the line means
+  const SCALE_EN = [
+    ["ERR prevodnik", "load cell amplifier (NAU7802) not found"],
+    ["OK tara", "tare saved"],
+    ["ERR zadejte hmotnost", "enter the weight in kg, for example cal 20.15"],
+    ["ERR zmena je prilis mala", "the change is too small: is the weight on the scale, and did you tare it first?"],
+    ["OK kalibrace", "calibration saved"],
+    ["INFO surova hodnota", "the raw value drops under load: it works, only the A+/A- wires are swapped"],
+    ["OK jediny teplomer", "only one temperature probe found, it is used for both the load cell and winter mode"],
+    ["ERR nalezeno", "wrong number of temperature probes, 1 or 2 expected. Check the 4.7 kOhm resistor between DQ and 3V3 and the wire order"],
+    ["INFO zahrejte", "warm the probe that belongs on the load cell in your hand (60 s at most)"],
+    ["ERR zadny teplomer", "no probe warmed up by 1.5 °C"],
+    ["OK tenzometr=", "probes assigned: tenzometr = load cell, krabice = box"],
+    ["ERR neni nastavene ssid", "the Wi-Fi network name is not set"],
+    ["ERR chybi ssid", "the network name, server address, scale ID or token is missing"],
+    ["ERR Wi-Fi se nepripojila", "Wi-Fi did not connect"],
+    ["ERR neznamy klic", "unknown setting or wrong value"],
+    ["ERR neznamy prikaz", "unknown command"],
+    ["OK nastaveni smazano", "settings erased"],
+    ["WARN chybi", "setup is incomplete, the scale will only measure and store readings"],
+    ["OK spoustim", "starting to measure"],
+    ["Prikazy:", "commands: show = settings, set <key> <value> = save a setting, read = one reading, tare = tare the empty scale, cal <kg> = calibrate with a known weight, ds = list temperature probes, dsfind = identify the load cell probe, wifi = test Wi-Fi, scan = list networks, upload = measure and send now, mac = MAC address, factory = erase all settings, run = leave the console and start measuring, reboot = restart"],
+    ["Konzole: napiste", "type 'help' within 20 s, or the scale starts measuring"],
+    ["Konzole: vaha neni", "the scale is not set up yet, type 'help'"],
+  ];
+
   function onLine(line) {
     log(line);
+    const meaning = EN && SCALE_EN.find(([cs]) => line.startsWith(cs));
+    if (meaning) log(`[= ${meaning[1]}]`);
     if (line.startsWith("@hello ")) {
       const h = parseAt(line, "hello");
       if (h) $("devinfo").textContent = `firmware ${h.fw} · MAC ${h.mac}`;
@@ -87,9 +117,9 @@
         writer.write(new TextEncoder().encode("\n")).catch(() => {});
         const lost = waiters;
         waiters = [];
-        lost.forEach((w) => w.reject(new Error("váha se restartovala, zkuste to znovu")));
+        lost.forEach((w) => w.reject(new Error(tr("váha se restartovala, zkuste to znovu", "the scale restarted, try again"))));
         cmd("show", /^@config /, 3000).catch(() => {});
-        log("[Váha se restartovala, konzole zůstává otevřená.]");
+        log(tr("[Váha se restartovala, konzole zůstává otevřená.]", "[The scale restarted, the console stays open.]"));
       }
     } else if (line.startsWith("@config ")) {
       // Only as the answer to our own "show". Text the scale merely relays (names of nearby
@@ -101,7 +131,7 @@
       const r = parseAt(line, "reading");
       if (r) showLive(r);
     } else if (line.startsWith("@mac ")) {
-      $("mac").textContent = `MAC adresa pro registraci v síti: ${line.slice(5).replace(/"/g, "")}`;
+      $("mac").textContent = tr(`MAC adresa pro registraci v síti: ${line.slice(5).replace(/"/g, "")}`, `MAC address for registering on the network: ${line.slice(5).replace(/"/g, "")}`);
     }
     waiters = waiters.filter((w) => {
       if (w.match.test(line)) { w.resolve(line); return false; }
@@ -126,7 +156,7 @@
         }
       }
     } catch (e) {
-      log(`[spojení přerušeno: ${e.message}]`);
+      log(tr(`[spojení přerušeno: ${e.message}]`, `[connection lost: ${e.message}]`));
     } finally {
       cleanup();
     }
@@ -140,12 +170,12 @@
   // send a command and wait for a matching reply line
   function cmd(line, match, timeoutMs = 8000) {
     const job = queue.then(() => new Promise((resolve, reject) => {
-      if (!writer) return reject(new Error("nepřipojeno"));
+      if (!writer) return reject(new Error(tr("nepřipojeno", "not connected")));
       const w = { match, resolve };
       waiters.push(w);
       const t = setTimeout(() => {
         waiters = waiters.filter((x) => x !== w);
-        reject(new Error(`váha neodpověděla na „${line.split(" ")[0]}“`));
+        reject(new Error(tr(`váha neodpověděla na „${line.split(" ")[0]}“`, `the scale did not answer “${line.split(" ")[0]}”`)));
       }, timeoutMs);
       w.resolve = (l) => { clearTimeout(t); resolve(l); };
       w.reject = (e) => { clearTimeout(t); reject(e); };
@@ -158,7 +188,7 @@
 
   // ---------- connection ----------
   function setConnected(on) {
-    $("status").textContent = on ? "připojeno" : "nepřipojeno";
+    $("status").textContent = on ? tr("připojeno", "connected") : tr("nepřipojeno", "not connected");
     $("status").className = "status " + (on ? "on" : "off");
     $("connect").disabled = on || !("serial" in navigator);
     ACTION_IDS.forEach((id) => { $(id).disabled = !on; });
@@ -176,7 +206,7 @@
       port = await navigator.serial.requestPort();
       await port.open({ baudRate: 115200 });
     } catch (e) {
-      if (e.name !== "NotFoundError") log(`[nelze otevřít port: ${e.message}]`);
+      if (e.name !== "NotFoundError") log(tr(`[nelze otevřít port: ${e.message}]`, `[cannot open the port: ${e.message}]`));
       return;
     }
     writer = port.writable.getWriter();
@@ -186,7 +216,7 @@
       await cmd("show", /^@config /, 3000);
       await cmd("mac", /^@mac /, 3000);
     } catch {
-      log("[Váha neodpovídá, asi spí. Stiskněte RESET. Když se stránka odpojí, klikněte do 20 sekund znovu na Připojit.]");
+      log(tr("[Váha neodpovídá, asi spí. Stiskněte RESET. Když se stránka odpojí, klikněte do 20 sekund znovu na Připojit.]", "[The scale is not answering, it is probably asleep. Press RESET. If the page disconnects, click Connect again within 20 seconds.]"));
     }
   });
 
@@ -214,13 +244,13 @@
       $("scale_id").value = mine ? c.scale_id : "";
       if (c.scale_id && !mine) {
         $("url").value = `${location.origin}/api/v1/ingest`;
-        log(`[Váha je nastavená jako ${c.scale_id}, ale ve vašem účtu není. Uložit do váhy ji do něj přidá jako novou.]`);
+        log(tr(`[Váha je nastavená jako ${c.scale_id}, ale ve vašem účtu není. Uložit do váhy ji do něj přidá jako novou.]`, `[The scale is set up as ${c.scale_id}, but it is not in your account. Save to scale will add it there as a new one.]`));
       }
     }
     $("tls").value = c.tls || "verify";
     if (c.interval) $("interval").value = c.interval;
-    $("pass").placeholder = c.pass ? "uloženo – vyplňte jen pro změnu" : "";
-    $("eap_pass").placeholder = c.eap_pass ? "uloženo – vyplňte jen pro změnu" : "";
+    $("pass").placeholder = c.pass ? tr("uloženo – vyplňte jen pro změnu", "saved – fill in only to change it") : "";
+    $("eap_pass").placeholder = c.eap_pass ? tr("uloženo – vyplňte jen pro změnu", "saved – fill in only to change it") : "";
     if (!c.url) $("url").value = `${location.origin}/api/v1/ingest`;
     toggleWifiType();
   }
@@ -235,8 +265,15 @@
 
   async function run(button, fn) {
     button.disabled = true;
-    try { await fn(); } catch (e) { log(`[chyba: ${e.message}]`); } finally { if (writer) button.disabled = false; }
+    try { await fn(); } catch (e) { log(tr(`[chyba: ${e.message}]`, `[error: ${e.message}]`)); } finally { if (writer) button.disabled = false; }
   }
+
+  // The API answers in Czech; an unknown message falls back to the status code
+  const SERVER_EN = {
+    "Dosáhli jste maximálního počtu vah.": "you have reached the maximum number of scales",
+    "Váha nebyla nalezena.": "the scale was not found",
+    "Příliš mnoho požadavků, zkuste to později.": "too many requests, try again later",
+  };
 
   async function post(path, body) {
     const r = await fetch(path, {
@@ -245,20 +282,20 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    if (r.status === 401) throw new Error("přihlášení vypršelo. Přihlaste se v nové záložce a zkuste to znovu");
+    if (r.status === 401) throw new Error(tr("přihlášení vypršelo. Přihlaste se v nové záložce a zkuste to znovu", "your session has expired. Sign in in a new tab and try again"));
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.error || `server vrátil ${r.status}`);
+    if (!r.ok) throw new Error((EN ? SERVER_EN[data.error] : data.error) || `${tr("server vrátil", "the server returned")} ${r.status}`);
     return data;
   }
 
   // New scale: register it under the logged-in account; the server picks the ID (rename later in "Moje váhy")
   async function registerScale() {
-    const data = await post("/api/v1/scales", { name: "Nová váha", location: "" });
+    const data = await post("/api/v1/scales", { name: tr("Nová váha", "New scale"), location: "" });
     myScales.add(data.id);
-    $("which").add(new Option("Nová váha", data.id));
+    $("which").add(new Option(tr("Nová váha", "New scale"), data.id));
     $("scale_id").value = data.id;
     $("token").value = data.token;
-    log(`[Ve vašem účtu je nová váha ${data.id}, název změníte v Moje váhy.]`);
+    log(tr(`[Ve vašem účtu je nová váha ${data.id}, název změníte v Moje váhy.]`, `[Your account has a new scale ${data.id}. You can rename it in My scales.]`));
   }
 
   $("save").addEventListener("click", () => run($("save"), async () => {
@@ -266,7 +303,7 @@
     const add = (k, v) => sets.push(`set ${k} ${v}`);
     if (!$("scale_id").value.trim()) await registerScale();  // a token without an ID is useless (usually browser autofill)
     const id = $("scale_id").value.trim();
-    if (!/^[a-z0-9][a-z0-9-]{0,31}$/.test(id)) throw new Error(`ID váhy „${id}“ není platné (jen malá písmena, číslice a pomlčky). Vyberte váhu nahoře na stránce.`);
+    if (!/^[a-z0-9][a-z0-9-]{0,31}$/.test(id)) throw new Error(tr(`ID váhy „${id}“ není platné (jen malá písmena, číslice a pomlčky). Vyberte váhu nahoře na stránce.`, `The scale ID “${id}” is not valid (lowercase letters, digits and hyphens only). Choose the scale at the top of the page.`));
     // stays in the field until everything is written, so a retry reuses it
     if (id === setupId && !$("token").value.trim()) $("token").value = (await post(`/api/v1/scales/${id}/token`, {})).token;
     add("scale_id", id);
@@ -296,27 +333,27 @@
     describeChoice();
     history.replaceState(null, "", location.pathname);
     await cmd("show", /^@config /);
-    log("[Nastavení uloženo do váhy.]");
+    log(tr("[Nastavení uloženo do váhy.]", "[Settings saved to the scale.]"));
   }));
 
   $("wifitest").addEventListener("click", () => run($("wifitest"), async () => {
     const line = await cmd("wifi", /^(@wifi |ERR)/, 40000);
-    if (line.startsWith("ERR")) throw new Error(`${line} – nejdřív klikněte na Uložit do váhy`);
+    if (line.startsWith("ERR")) throw new Error(tr(`${line} – nejdřív klikněte na Uložit do váhy`, `${line} – click Save to scale first`));
     const r = JSON.parse(line.replace(/^@wifi /, "") || "{}");
-    if (r.ok) { log(`[Wi-Fi OK: signál ${r.rssi} dBm, připojení za ${r.ms} ms, IP ${r.ip}]`); return; }
+    if (r.ok) { log(tr(`[Wi-Fi OK: signál ${r.rssi} dBm, připojení za ${r.ms} ms, IP ${r.ip}]`, `[Wi-Fi OK: signal ${r.rssi} dBm, connected in ${r.ms} ms, IP ${r.ip}]`)); return; }
     // ESP-IDF wifi_err_reason_t codes, firmware 1.0.1+
-    const why = { 201: "síť nenalezena: nevysílá na 2,4 GHz, je daleko, nebo se název liší (velká písmena, mezery)",
-      15: "špatné heslo", 202: "špatné heslo nebo síť odmítla přihlášení", 204: "špatné heslo", 2: "špatné heslo",
-      210: "síť používá zabezpečení, které váha neumí (zkuste WPA2)" }[r.reason];
-    log(`[Wi-Fi se nepřipojila: ${why || (r.why ? `kód ${r.reason} ${r.why}` : "zkontrolujte název sítě, heslo a registraci MAC adresy")}.]`);
+    const why = { 201: tr("síť nenalezena: nevysílá na 2,4 GHz, je daleko, nebo se název liší (velká písmena, mezery)", "network not found: it does not broadcast on 2.4 GHz, it is too far away, or the name differs (capital letters, spaces)"),
+      15: tr("špatné heslo", "wrong password"), 202: tr("špatné heslo nebo síť odmítla přihlášení", "wrong password, or the network refused the login"), 204: tr("špatné heslo", "wrong password"), 2: tr("špatné heslo", "wrong password"),
+      210: tr("síť používá zabezpečení, které váha neumí (zkuste WPA2)", "the network uses security the scale does not support (try WPA2)") }[r.reason];
+    log(`${tr("[Wi-Fi se nepřipojila", "[Wi-Fi did not connect")}: ${why || (r.why ? `${tr("kód", "code")} ${r.reason} ${r.why}` : tr("zkontrolujte název sítě, heslo a registraci MAC adresy", "check the network name, the password and the MAC address registration"))}.]`);
     if (r.reason !== undefined) {
-      log("[Sítě, které váha vidí (jen 2,4 GHz):]");
+      log(tr("[Sítě, které váha vidí (jen 2,4 GHz):]", "[Networks the scale can see (2.4 GHz only):]"));
       await cmd("scan", /^@scan /, 20000);
     }
   }));
 
   $("scan").addEventListener("click", () => run($("scan"), async () => {
-    log("[Sítě, které váha vidí (jen 2,4 GHz):]");
+    log(tr("[Sítě, které váha vidí (jen 2,4 GHz):]", "[Networks the scale can see (2.4 GHz only):]"));
     await cmd("scan", /^(@scan |ERR)/, 20000);
   }));
 
@@ -326,13 +363,13 @@
 
   $("upload").addEventListener("click", () => run($("upload"), async () => {
     const r = await cmd("upload", /^(OK server|ERR)/, 60000);
-    log(r.startsWith("OK") ? "[Data dorazila na server. Váha je vidět na přehledu.]" : "[Odeslání selhalo, viz řádek výše. 401/403 = váha není spárovaná s účtem, vyberte ji nahoře a znovu uložte.]");
+    log(r.startsWith("OK") ? tr("[Data dorazila na server. Váha je vidět na přehledu.]", "[The data reached the server. The scale now shows in My scales.]") : tr("[Odeslání selhalo, viz řádek výše. 401/403 = váha není spárovaná s účtem, vyberte ji nahoře a znovu uložte.]", "[Sending failed, see the line above. 401/403 = the scale is not paired with your account; choose it at the top and save again.]"));
   }));
 
   // ---------- calibration ----------
   function showLive(r) {
-    $("lv-kg").textContent = r.kg == null ? "nekalibrováno" : `${fmt3.format(r.kg)} kg`;
-    $("lv-raw").textContent = r.scale_ok ? String(r.raw) : "převodník nenalezen";
+    $("lv-kg").textContent = r.kg == null ? tr("nekalibrováno", "not calibrated") : `${fmt3.format(r.kg)} kg`;
+    $("lv-raw").textContent = r.scale_ok ? String(r.raw) : tr("převodník nenalezen", "amplifier not found");
     $("lv-tc").textContent = r.t_cell == null ? "–" : `${fmt1.format(r.t_cell)} °C`;
     $("lv-tb").textContent = r.t_box == null ? "–" : `${fmt1.format(r.t_box)} °C`;
     $("lv-vb").textContent = r.vbat == null ? "–" : `${fmt2.format(r.vbat)} V`;
@@ -341,12 +378,12 @@
   function stopLive() {
     clearInterval(liveTimer);
     liveTimer = null;
-    $("livebtn").textContent = "Živé měření";
+    $("livebtn").textContent = tr("Živé měření", "Live reading");
     $("livebtn").setAttribute("aria-pressed", "false");
   }
   $("livebtn").addEventListener("click", () => {
     if (liveTimer) return stopLive();
-    $("livebtn").textContent = "Zastavit měření";
+    $("livebtn").textContent = tr("Zastavit měření", "Stop live reading");
     $("livebtn").setAttribute("aria-pressed", "true");
     const tick = async () => {
       if (livePending || !writer) return;
@@ -359,24 +396,24 @@
 
   $("tare").addEventListener("click", () => run($("tare"), async () => {
     const r = await cmd("tare", OKERR, 20000);
-    log(r.startsWith("OK") ? "[Tára uložena.]" : "[Tára se nepovedla.]");
+    log(r.startsWith("OK") ? tr("[Tára uložena.]", "[Tare saved.]") : tr("[Tára se nepovedla.]", "[Tare failed.]"));
   }));
 
   $("cal").addEventListener("click", () => run($("cal"), async () => {
     const kgv = parseFloat(String($("calkg").value).replace(",", "."));
-    if (!(kgv > 0)) throw new Error("zadejte hmotnost závaží v kg");
+    if (!(kgv > 0)) throw new Error(tr("zadejte hmotnost závaží v kg", "enter the weight in kg"));
     const r = await cmd(`cal ${kgv}`, OKERR, 30000);
-    log(r.startsWith("OK") ? "[Kalibrace uložena. Zkontrolujte živé měření: sundejte a znovu položte závaží.]" : "[Kalibrace se nepovedla.]");
+    log(r.startsWith("OK") ? tr("[Kalibrace uložena. Zkontrolujte živé měření: sundejte a znovu položte závaží.]", "[Calibration saved. Check the live reading: take the weight off and put it back on.]") : tr("[Kalibrace se nepovedla.]", "[Calibration failed.]"));
   }));
 
   $("dsfind").addEventListener("click", () => run($("dsfind"), async () => {
-    log("[Jsou-li připojené dva teploměry, zahřejte v dlani ten přilepený na tenzometru. Čekám až 60 s…]");
+    log(tr("[Jsou-li připojené dva teploměry, zahřejte v dlani ten přilepený na tenzometru. Čekám až 60 s…]", "[If two temperature probes are connected, warm the one glued to the load cell in your hand. Waiting up to 60 s…]"));
     await cmd("dsfind", OKERR, 75000);
   }));
 
   $("run").addEventListener("click", () => run($("run"), async () => {
     await cmd("run", /^OK spoustim/, 5000);
-    log("[Váha začala měřit. Po odeslání dat usne, port se odpojí.]");
+    log(tr("[Váha začala měřit. Po odeslání dat usne, port se odpojí.]", "[The scale has started measuring. After sending the data it goes to sleep and the port disconnects.]"));
   }));
 
   // ---------- manual console ----------
@@ -389,6 +426,6 @@
   $("send").addEventListener("click", sendManual);
   $("cmd").addEventListener("keydown", (e) => { if (e.key === "Enter") sendManual(); });
 
-  if ("serial" in navigator) navigator.serial.addEventListener("disconnect", (e) => { if (e.target === port) { log("[USB odpojeno]"); cleanup(); } });
+  if ("serial" in navigator) navigator.serial.addEventListener("disconnect", (e) => { if (e.target === port) { log(tr("[USB odpojeno]", "[USB disconnected]")); cleanup(); } });
   setConnected(false);
 })();

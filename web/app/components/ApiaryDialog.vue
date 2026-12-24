@@ -24,6 +24,8 @@ import {
 import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 
+const { t } = useLang()
+
 // apiary null = create a new one
 const props = defineProps<{ apiary: Apiary | null }>()
 const open = defineModel<boolean>('open', { required: true })
@@ -74,7 +76,7 @@ const hasCoords = computed(() => latText.value.trim() !== '' || lonText.value.tr
 function useMyLocation() {
   geoError.value = ''
   if (!window.isSecureContext || !('geolocation' in navigator)) {
-    geoError.value = 'Na této adrese prohlížeč polohu nezjistí, funguje jen přes zabezpečené spojení (https). Vyberte místo na mapě.'
+    geoError.value = t('Na této adrese prohlížeč polohu nezjistí, funguje jen přes zabezpečené spojení (https). Vyberte místo na mapě.', 'The browser cannot find your location at this address; it needs a secure connection (https). Choose the place on the map.')
     return
   }
   locating.value = true
@@ -87,10 +89,10 @@ function useMyLocation() {
     (err) => {
       locating.value = false
       geoError.value = {
-        1: 'Prohlížeč nemá povolení zjistit polohu. Povolte ji v nastavení prohlížeče pro tuto stránku, nebo vyberte místo na mapě.',
-        2: 'Polohu se nepodařilo zjistit. Zapněte v telefonu určování polohy (GPS), nebo vyberte místo na mapě.',
-        3: 'Zjišťování polohy trvalo příliš dlouho. Zkuste to znovu pod širým nebem, nebo vyberte místo na mapě.',
-      }[err.code] ?? 'Polohu se nepodařilo zjistit. Vyberte místo na mapě.'
+        1: t('Prohlížeč nemá povolení zjistit polohu. Povolte ji v nastavení prohlížeče pro tuto stránku, nebo vyberte místo na mapě.', 'The browser is not allowed to use your location. Allow it for this page in the browser settings, or choose the place on the map.'),
+        2: t('Polohu se nepodařilo zjistit. Zapněte v telefonu určování polohy (GPS), nebo vyberte místo na mapě.', 'Could not find your location. Turn on location (GPS) on your phone, or choose the place on the map.'),
+        3: t('Zjišťování polohy trvalo příliš dlouho. Zkuste to znovu pod širým nebem, nebo vyberte místo na mapě.', 'Finding your location took too long. Try again outdoors, or choose the place on the map.'),
+      }[err.code] ?? t('Polohu se nepodařilo zjistit. Vyberte místo na mapě.', 'Could not find your location. Choose the place on the map.')
     },
     { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
   )
@@ -100,11 +102,11 @@ async function onSubmit() {
   error.value = ''
   const trimmed = name.value.trim()
   if (!trimmed) {
-    error.value = 'Zadejte prosím název stanoviště.'
+    error.value = t('Zadejte prosím název stanoviště.', 'Please enter a name for the apiary.')
     return
   }
   if (hasCoords.value && !position.value) {
-    error.value = 'Souřadnice nejsou platné. Šířka musí být mezi −90 a 90, délka mezi −180 a 180, např. 49,195 a 16,608.'
+    error.value = t('Souřadnice nejsou platné. Šířka musí být mezi −90 a 90, délka mezi −180 a 180, např. 49,195 a 16,608.', 'The coordinates are not valid. Latitude must be between −90 and 90, longitude between −180 and 180, e.g. 49.195 and 16.608.')
     return
   }
   saving.value = true
@@ -113,12 +115,12 @@ async function onSubmit() {
     const saved = props.apiary
       ? await request<Apiary>(`/apiaries/${props.apiary.id}`, { method: 'PATCH', body })
       : await request<Apiary>('/apiaries', { method: 'POST', body })
-    toast.success(props.apiary ? 'Stanoviště bylo uloženo.' : 'Stanoviště bylo přidáno.')
+    toast.success(props.apiary ? t('Stanoviště bylo uloženo.', 'Apiary saved.') : t('Stanoviště bylo přidáno.', 'Apiary added.'))
     emit('saved', saved)
     open.value = false
   }
   catch (err) {
-    error.value = err instanceof Error ? err.message : 'Stanoviště se nepodařilo uložit.'
+    error.value = err instanceof Error ? err.message : t('Stanoviště se nepodařilo uložit.', 'Could not save the apiary.')
   }
   finally {
     saving.value = false
@@ -130,13 +132,13 @@ async function onConfirmDelete() {
   deleting.value = true
   try {
     await request(`/apiaries/${props.apiary.id}`, { method: 'DELETE' })
-    toast.success('Stanoviště bylo smazáno.')
+    toast.success(t('Stanoviště bylo smazáno.', 'Apiary deleted.'))
     deleteOpen.value = false
     open.value = false
     emit('deleted', props.apiary.id)
   }
   catch (err) {
-    toast.error(err instanceof Error ? err.message : 'Stanoviště se nepodařilo smazat.')
+    toast.error(err instanceof Error ? err.message : t('Stanoviště se nepodařilo smazat.', 'Could not delete the apiary.'))
   }
   finally {
     deleting.value = false
@@ -149,70 +151,70 @@ async function onConfirmDelete() {
     <DialogContent class="sm:max-w-xl">
       <DialogHeader>
         <DialogTitle class="text-xl font-bold">
-          {{ apiary ? 'Upravit stanoviště' : 'Nové stanoviště' }}
+          {{ apiary ? t('Upravit stanoviště', 'Edit apiary') : t('Nové stanoviště', 'New apiary') }}
         </DialogTitle>
         <DialogDescription>
-          Stanoviště je místo, kde stojí vaše úly. Poloha je jen pro vás, ve sdílených grafech se nezobrazuje.
+          {{ t('Stanoviště je místo, kde stojí vaše úly. Poloha je jen pro vás, ve sdílených grafech se nezobrazuje.', 'An apiary is the place where your hives stand. Only you can see its location; shared charts never show it.') }}
         </DialogDescription>
       </DialogHeader>
 
       <form class="space-y-5" novalidate @submit.prevent="onSubmit">
         <div class="space-y-1.5">
-          <Label for="apiary-name">Název</Label>
+          <Label for="apiary-name">{{ t('Název', 'Name') }}</Label>
           <Input
             id="apiary-name"
             v-model="name"
             type="text"
             maxlength="80"
             required
-            placeholder="Např. Zahrada za stodolou"
+            :placeholder="t('Např. Zahrada za stodolou', 'e.g. Garden behind the barn')"
             :disabled="saving"
           />
         </div>
 
         <fieldset class="space-y-3">
           <legend class="mb-1.5 font-bold">
-            Poloha (volitelné)
+            {{ t('Poloha (volitelné)', 'Location (optional)') }}
           </legend>
           <div class="space-y-2">
             <Button type="button" variant="secondary" :disabled="locating || saving" @click="useMyLocation">
               <LocateFixed class="size-5" aria-hidden="true" />
-              {{ locating ? 'Zjišťuji polohu…' : 'Použít moji polohu' }}
+              {{ locating ? t('Zjišťuji polohu…', 'Finding your location…') : t('Použít moji polohu', 'Use my location') }}
             </Button>
             <p class="text-base text-muted-foreground">
-              Nejpřesnější je v telefonu přímo na stanovišti. Funguje jen přes zabezpečené spojení (https).
+              {{ t('Nejpřesnější je v telefonu přímo na stanovišti. Funguje jen přes zabezpečené spojení (https).', 'Most accurate on a phone, right at the apiary. Works only over a secure connection (https).') }}
             </p>
             <p v-if="geoError" role="alert" class="form-error">
               {{ geoError }}
             </p>
             <p v-else-if="accuracy !== null" role="status" class="text-base">
-              Poloha zjištěna s přesností asi {{ accuracy }} m. Případně ji upravte přetažením špendlíku.
+              {{ t(`Poloha zjištěna s přesností asi ${accuracy} m. Případně ji upravte přetažením špendlíku.`, `Location found, accurate to about ${accuracy} m. Drag the pin to adjust it.`) }}
             </p>
           </div>
 
           <p class="text-base">
-            Nebo klepněte na mapu do místa stanoviště, špendlík pak můžete přetáhnout.
+            {{ t('Nebo klepněte na mapu do místa stanoviště, špendlík pak můžete přetáhnout.', 'Or tap the apiary on the map. You can then drag the pin.') }}
           </p>
           <ApiaryMap
             v-if="open"
             v-model:position="position"
             picker
-            label="Mapa pro výběr polohy stanoviště"
+            :label="t('Mapa pro výběr polohy stanoviště', 'Map for choosing the apiary location')"
             class="h-64 sm:h-72"
           />
 
           <div class="grid grid-cols-2 gap-3">
             <div class="space-y-1.5">
-              <Label for="apiary-lat">Zeměpisná šířka</Label>
-              <Input id="apiary-lat" v-model="latText" inputmode="decimal" autocomplete="off" placeholder="např. 49,19506" :disabled="saving" />
+              <Label for="apiary-lat">{{ t('Zeměpisná šířka', 'Latitude') }}</Label>
+              <Input id="apiary-lat" v-model="latText" inputmode="decimal" autocomplete="off" :placeholder="t('např. 49,19506', 'e.g. 49.19506')" :disabled="saving" />
             </div>
             <div class="space-y-1.5">
-              <Label for="apiary-lon">Zeměpisná délka</Label>
-              <Input id="apiary-lon" v-model="lonText" inputmode="decimal" autocomplete="off" placeholder="např. 16,60684" :disabled="saving" />
+              <Label for="apiary-lon">{{ t('Zeměpisná délka', 'Longitude') }}</Label>
+              <Input id="apiary-lon" v-model="lonText" inputmode="decimal" autocomplete="off" :placeholder="t('např. 16,60684', 'e.g. 16.60684')" :disabled="saving" />
             </div>
           </div>
           <Button v-if="hasCoords" type="button" variant="ghost" class="-ml-3" :disabled="saving" @click="position = null">
-            <X class="size-5" aria-hidden="true" /> Odebrat polohu
+            <X class="size-5" aria-hidden="true" /> {{ t('Odebrat polohu', 'Remove location') }}
           </Button>
         </fieldset>
 
@@ -228,14 +230,14 @@ async function onConfirmDelete() {
             :disabled="saving"
             @click="deleteOpen = true"
           >
-            <Trash2 class="size-4" aria-hidden="true" /> Smazat stanoviště
+            <Trash2 class="size-4" aria-hidden="true" /> {{ t('Smazat stanoviště', 'Delete apiary') }}
           </Button>
           <div class="flex gap-2">
             <Button type="button" variant="secondary" :disabled="saving" @click="open = false">
-              Zrušit
+              {{ t('Zrušit', 'Cancel') }}
             </Button>
             <Button type="submit" :disabled="saving">
-              {{ saving ? 'Ukládám…' : (apiary ? 'Uložit stanoviště' : 'Vytvořit stanoviště') }}
+              {{ saving ? t('Ukládám…', 'Saving…') : (apiary ? t('Uložit stanoviště', 'Save apiary') : t('Vytvořit stanoviště', 'Create apiary')) }}
             </Button>
           </div>
         </DialogFooter>
@@ -247,18 +249,18 @@ async function onConfirmDelete() {
     <AlertDialogContent>
       <AlertDialogHeader>
         <AlertDialogTitle class="text-xl font-bold">
-          Smazat stanoviště „{{ apiary?.name }}“?
+          {{ t(`Smazat stanoviště „${apiary?.name}“?`, `Delete the apiary “${apiary?.name}”?`) }}
         </AlertDialogTitle>
         <AlertDialogDescription class="text-base text-foreground/90">
-          Váhy z tohoto stanoviště zůstanou i se všemi měřeními, jen nebudou zařazené k žádnému stanovišti.
+          {{ t('Váhy z tohoto stanoviště zůstanou i se všemi měřeními, jen nebudou zařazené k žádnému stanovišti.', 'The scales from this apiary stay, with all their measurements. They just will not belong to any apiary.') }}
         </AlertDialogDescription>
       </AlertDialogHeader>
       <AlertDialogFooter class="gap-2">
         <AlertDialogCancel :disabled="deleting">
-          Zrušit
+          {{ t('Zrušit', 'Cancel') }}
         </AlertDialogCancel>
         <AlertDialogAction variant="destructive" :disabled="deleting" @click.prevent="onConfirmDelete">
-          {{ deleting ? 'Mažu…' : 'Smazat stanoviště' }}
+          {{ deleting ? t('Mažu…', 'Deleting…') : t('Smazat stanoviště', 'Delete apiary') }}
         </AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>

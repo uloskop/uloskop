@@ -8,11 +8,13 @@ import { Skeleton } from '~/components/ui/skeleton'
 import { Card, CardContent } from '~/components/ui/card'
 import { hasAffiliate } from '~/data/parts'
 
+const { en, t, lp } = useLang()
+
 const config = useRuntimeConfig()
 const siteName = computed(() => config.public.siteName)
-const selfHostUrl = computed(() => config.public.repoUrl ? `${config.public.repoUrl}#spuštění-na-vlastním-serveru` : '')
+const selfHostUrl = computed(() => config.public.repoUrl ? `${config.public.repoUrl}${en ? '/blob/main/README.en.md#run-your-own-server' : '#spuštění-na-vlastním-serveru'}` : '')
 
-const metaDescription = 'Návod na stavbu úlové váhy s Wi-Fi a bezplatné místo pro vaše data.'
+const metaDescription = t('Návod na stavbu úlové váhy s Wi-Fi a bezplatné místo pro vaše data.', 'How to build a beehive scale with Wi-Fi, with free storage for your data.')
 const heroImageSrc = '/img/vcelnice.webp'
 
 useHead(() => ({
@@ -22,40 +24,40 @@ useHead(() => ({
     { property: 'og:title', content: siteName.value },
     { property: 'og:description', content: metaDescription },
     { property: 'og:image', content: '/img/vcelnice-og.jpg' },
-    { property: 'og:image:alt', content: 'Úloskop – solární váha pro váš úl' },
+    { property: 'og:image:alt', content: t('Úloskop – solární váha pro váš úl', 'Úloskop – a solar scale for your beehive') },
   ],
 }))
 
 const features = [
-  { icon: 'weight', title: 'Váží až 150 kg', text: 'Každých 15 minut změří hmotnost úlu s rozlišením v desítkách gramů.' },
-  { icon: 'sun', title: 'Energie ze slunce', text: 'Baterii dobíjí solární panel o výkonu 6 W.' },
-  { icon: 'wifi', title: 'Přenos přes Wi-Fi', text: 'Stačí síť 2,4 GHz. Po výpadku váha odešle uložená měření.' },
-  { icon: 'chart', title: 'Přehled o snůšce', text: 'V grafu rozlišíte práci včel od přidání nástavku nebo medobraní.' },
+  { icon: 'weight', title: t('Váží až 150 kg', 'Weighs up to 150 kg'), text: t('Každých 15 minut změří hmotnost úlu s rozlišením v desítkách gramů.', 'Measures your hive every 15 minutes, to within tens of grams.') },
+  { icon: 'sun', title: t('Energie ze slunce', 'Powered by the sun'), text: t('Baterii dobíjí solární panel o výkonu 6 W.', 'A 6 W solar panel charges the battery.') },
+  { icon: 'wifi', title: t('Přenos přes Wi-Fi', 'Sends data over Wi-Fi'), text: t('Stačí síť 2,4 GHz. Po výpadku váha odešle uložená měření.', 'Any 2.4 GHz network will do. After an outage, the scale sends the measurements it saved.') },
+  { icon: 'chart', title: t('Přehled o snůšce', 'Follow the nectar flow'), text: t('V grafu rozlišíte práci včel od přidání nástavku nebo medobraní.', 'The chart separates the work of the bees from adding a super or harvesting honey.') },
 ]
 
 const steps = [
   {
     icon: Hammer,
-    title: 'Postavte váhu',
-    text: 'Běžnou plošinovou váhu přestavíte za 4 až 5 hodin. Budete potřebovat páječku a multimetr. V návodu najdete seznam dílů i schéma zapojení.',
-    linkLabel: 'Návod k sestavení',
-    href: '/navod/',
+    title: t('Postavte váhu', 'Build the scale'),
+    text: t('Běžnou plošinovou váhu přestavíte za 4 až 5 hodin. Budete potřebovat páječku a multimetr. V návodu najdete seznam dílů i schéma zapojení.', 'Converting an ordinary platform scale takes 4 to 5 hours. You will need a soldering iron and a multimeter. The manual has the parts list and the wiring diagram.'),
+    linkLabel: t('Návod k sestavení', 'Building manual'),
+    href: lp('/navod/'),
     external: true,
   },
   {
     icon: Cpu,
-    title: 'Nahrajte firmware',
-    text: 'Přihlaste se a připojte váhu k počítači kabelem USB. V prohlížeči Chrome nebo Edge nahrajete firmware, nastavíte Wi-Fi a váhu zkalibrujete. Do vašeho účtu se přidá sama.',
-    linkLabel: 'Nastavení váhy',
-    href: '/flash/',
+    title: t('Nahrajte firmware', 'Install the firmware'),
+    text: t('Přihlaste se a připojte váhu k počítači kabelem USB. V prohlížeči Chrome nebo Edge nahrajete firmware, nastavíte Wi-Fi a váhu zkalibrujete. Do vašeho účtu se přidá sama.', 'Sign in and connect the scale to a computer with a USB cable. In Chrome or Edge you install the firmware, set up Wi-Fi and calibrate the scale. It adds itself to your account.'),
+    linkLabel: t('Nastavení váhy', 'Scale setup'),
+    href: lp('/flash/'),
     external: true,
   },
   {
     icon: ChartSpline,
-    title: 'Sledujte úl',
-    text: 'Založte si bezplatný účet a přidejte váhu. Na telefonu uvidíte aktuální hmotnost, změnu za den i týden a stav baterie.',
-    linkLabel: 'Založit účet',
-    href: '/registrace',
+    title: t('Sledujte úl', 'Watch your hive'),
+    text: t('Založte si bezplatný účet a přidejte váhu. Na telefonu uvidíte aktuální hmotnost, změnu za den i týden a stav baterie.', 'Create a free account and add your scale. Your phone shows the current weight, the change over a day and a week, and the battery level.'),
+    linkLabel: t('Založit účet', 'Create account'),
+    href: lp('/registrace'),
     external: false,
   },
 ]
@@ -63,39 +65,39 @@ const steps = [
 const faqs = [
   {
     value: 'faq-0',
-    q: 'Je váha už hotová a vyzkoušená?',
-    a: 'Ještě ne, je v rané fázi vývoje. Zatím jsme ji zkoušeli krátce a jen uvnitř. Dlouhodobý provoz venku se solárním panelem a teploměry ještě ověřený není, proto počítejte s možnými chybami. Stavíte a používáte ji na vlastní odpovědnost. Za případné škody neodpovídáme v rozsahu, v jakém to zákon dovoluje.',
+    q: t('Je váha už hotová a vyzkoušená?', 'Is the scale finished and tested?'),
+    a: t('Ještě ne, je v rané fázi vývoje. Zatím jsme ji zkoušeli krátce a jen uvnitř. Dlouhodobý provoz venku se solárním panelem a teploměry ještě ověřený není, proto počítejte s možnými chybami. Stavíte a používáte ji na vlastní odpovědnost. Za případné škody neodpovídáme v rozsahu, v jakém to zákon dovoluje.', 'Not yet, it is in early development. So far we have tested it only briefly and only indoors. Long-term use outdoors with the solar panel and thermometers is not proven yet, so expect possible faults. You build and use it at your own risk. To the extent the law allows, we are not liable for any damage.'),
   },
   {
     value: 'faq-1',
-    q: 'Musím umět programovat?',
-    a: 'Ne. Firmware se nahrává z prohlížeče Chrome nebo Edge na počítači a všechno se nastavuje ve formuláři.',
+    q: t('Musím umět programovat?', 'Do I need to know how to program?'),
+    a: t('Ne. Firmware se nahrává z prohlížeče Chrome nebo Edge na počítači a všechno se nastavuje ve formuláři.', 'No. You install the firmware from Chrome or Edge on a computer and set everything up in a form.'),
   },
   {
     value: 'faq-2',
-    q: 'Co když u včelnice není Wi-Fi?',
-    a: 'Váha potřebuje síť Wi-Fi v pásmu 2,4 GHz. Kde není, pomůže LTE router nebo telefon v režimu hotspotu se solárním napájením. Bez připojení si váha měření pamatuje a odešle je, až se síť vrátí.',
+    q: t('Co když u včelnice není Wi-Fi?', 'What if there is no Wi-Fi at my apiary?'),
+    a: t('Váha potřebuje síť Wi-Fi v pásmu 2,4 GHz. Kde není, pomůže LTE router nebo telefon v režimu hotspotu se solárním napájením. Bez připojení si váha měření pamatuje a odešle je, až se síť vrátí.', 'The scale needs a 2.4 GHz Wi-Fi network. Where there is none, a solar-powered LTE router or a phone used as a hotspot will help. Without a connection, the scale keeps its measurements and sends them when the network is back.'),
   },
   {
     value: 'faq-3',
-    q: 'Kdo uvidí moje data?',
-    a: 'Jen vy. Každou váhu můžete sami zveřejnit odkazem a sdílení zase kdykoli vypnout.',
+    q: t('Kdo uvidí moje data?', 'Who can see my data?'),
+    a: t('Jen vy. Každou váhu můžete sami zveřejnit odkazem a sdílení zase kdykoli vypnout.', 'Only you. You can share any scale with a link and turn sharing off again at any time.'),
   },
   {
     value: 'faq-4',
-    q: 'Můžu si data posílat na vlastní server?',
-    a: 'Ano. Server je otevřený stejně jako firmware. Spustíte ho na vlastním počítači nebo serveru podle návodu ve zdrojovém kódu a váhu pak nastavíte na jeho stránce Nastavení váhy. Náš server používat nemusíte.',
+    q: t('Můžu si data posílat na vlastní server?', 'Can I send the data to my own server?'),
+    a: t('Ano. Server je otevřený stejně jako firmware. Spustíte ho na vlastním počítači nebo serveru podle návodu ve zdrojovém kódu a váhu pak nastavíte na jeho stránce Nastavení váhy. Náš server používat nemusíte.', 'Yes. The server is open, just like the firmware. Run it on your own computer or server by following the guide in the source code, then set the scale up on its Scale setup page. You do not have to use our server.'),
   },
   {
     value: 'faq-5',
-    q: 'Kolik to stojí?',
-    a: 'Účet a ukládání dat jsou zdarma. Díly na váhu si kupujete sami, jejich seznam s odkazy do obchodů je na stránce Díly.',
+    q: t('Kolik to stojí?', 'How much does it cost?'),
+    a: t('Účet a ukládání dat jsou zdarma. Díly na váhu si kupujete sami, jejich seznam s odkazy do obchodů je na stránce Díly.', 'The account and data storage are free. You buy the parts yourself; the Parts page lists them with links to shops.'),
   },
   {
     value: 'faq-6',
-    q: 'Proč je to zdarma?',
-    a: 'Protože provoz stojí skoro nic. Jedna váha pošle za den jen pár desítek kilobajtů, takže se nám nevyplatí za ukládání dat účtovat.'
-      + (hasAffiliate ? ' Projekt podpoříte i nákupem dílů přes odkazy označené Affiliate, ze kterých dostáváme provizi.' : ''),
+    q: t('Proč je to zdarma?', 'Why is it free?'),
+    a: t('Protože provoz stojí skoro nic. Jedna váha pošle za den jen pár desítek kilobajtů, takže se nám nevyplatí za ukládání dat účtovat.', 'Because it costs almost nothing to run. One scale sends only a few dozen kilobytes a day, so charging for storage is not worth it.')
+      + (hasAffiliate(en) ? t(' Projekt podpoříte i nákupem dílů přes odkazy označené Affiliate, ze kterých dostáváme provizi.', ' You can also support the project by buying parts through the links marked Affiliate, which pay us a commission.') : ''),
   },
 ]
 
@@ -156,13 +158,13 @@ function buildDemoData() {
       ts: startUnix + superStepIndex * stepSec,
       delta: superDelta,
       kind: 'manipulace+',
-      label: 'přidaný nástavek (+11 kg)',
+      label: t('přidaný nástavek (+11 kg)', 'super added (+11 kg)'),
     },
   ]
 
   const series: ChartSeriesSpec[] = [
     {
-      label: 'Naměřená hmotnost',
+      label: t('Naměřená hmotnost', 'Measured weight'),
       values: kg,
       color: '#146347',
       width: 2,
@@ -170,7 +172,7 @@ function buildDemoData() {
       decimals: 2,
     },
     {
-      label: 'bez zásahů včelaře',
+      label: t('bez zásahů včelaře', 'without beekeeper changes'),
       values: netRaw,
       color: '#ac4c12',
       width: 2,
@@ -192,35 +194,35 @@ const demo = buildDemoData()
       <div class="shell">
         <div class="intro">
           <h1>
-            Solární váha<br>pro <span class="relative whitespace-nowrap">váš úl<svg class="absolute inset-x-0 top-[92%] w-full" viewBox="0 0 225 16" aria-hidden="true">
+            {{ t('Solární váha', 'A solar scale') }}<br>{{ t('pro', 'for') }} <span class="relative whitespace-nowrap">{{ t('váš úl', 'your hive') }}<svg class="absolute inset-x-0 top-[92%] w-full" viewBox="0 0 225 16" aria-hidden="true">
               <path d="M1 12Q76 -6 201 5L224 10 169 9 182 12Q98 8 5 16Z" fill="#efa31a" />
             </svg></span>
           </h1>
           <p class="intro-copy">
-            Postavte si vlastní úlovou váhu a sledujte snůšku i úbytek zásob z telefonu. Návod, firmware i ukládání dat jsou zdarma.
+            {{ t('Postavte si vlastní úlovou váhu a sledujte snůšku i úbytek zásob z telefonu. Návod, firmware i ukládání dat jsou zdarma.', 'Build your own beehive scale and follow the nectar flow and winter stores from your phone. The manual, firmware and data storage are free.') }}
           </p>
           <div class="flex flex-wrap gap-3">
             <Button as-child size="lg" class="honey">
-              <a href="/navod/stavebnice/">
+              <a :href="lp('/navod/stavebnice/')">
                 <BookOpen class="size-5" aria-hidden="true" />
-                Otevřít návod
+                {{ t('Otevřít návod', 'Open the manual') }}
               </a>
             </Button>
             <Button as-child variant="outline" size="lg">
-              <NuxtLink to="/registrace">
-                Založit účet
+              <NuxtLink :to="lp('/registrace')">
+                {{ t('Založit účet', 'Create account') }}
                 <ArrowRight class="size-5" aria-hidden="true" />
               </NuxtLink>
             </Button>
           </div>
         </div>
       </div>
-      <img :src="heroImageSrc" alt="Dřevěný úl na plošinové váze se solárním panelem na rozkvetlé louce"
+      <img :src="heroImageSrc" :alt="t('Dřevěný úl na plošinové váze se solárním panelem na rozkvetlé louce', 'A wooden beehive on a platform scale with a solar panel in a flowering meadow')"
         width="1983" height="793" fetchpriority="high">
     </section>
 
     <section id="funkce" class="shell py-10 lg:py-13">
-      <h2 class="sr-only">Jak váha funguje</h2>
+      <h2 class="sr-only">{{ t('Jak váha funguje', 'How the scale works') }}</h2>
       <ul class="grid gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
         <li v-for="feature in features" :key="feature.icon"
           class="flex gap-4 sm:flex-col sm:items-center sm:px-6 sm:text-center sm:even:border-l lg:not-first:border-l">
@@ -235,15 +237,15 @@ const demo = buildDemoData()
 
     <section class="bg-secondary/75 py-14 md:py-20">
       <div class="shell">
-        <h2 class="mb-4">Od součástek k prvnímu měření</h2>
-        <p class="mb-8 max-w-prose"><strong>Váha je v rané fázi vývoje.</strong> Než začnete stavět, přečtěte si, <a href="#otazky" class="font-bold underline underline-offset-4">co zatím není ověřené</a>.</p>
+        <h2 class="mb-4">{{ t('Od součástek k prvnímu měření', 'From parts to the first measurement') }}</h2>
+        <p class="mb-8 max-w-prose"><strong>{{ t('Váha je v rané fázi vývoje.', 'The scale is in early development.') }}</strong> {{ t('Než začnete stavět, přečtěte si,', 'Before you build one, read') }} <a href="#otazky" class="font-bold underline underline-offset-4">{{ t('co zatím není ověřené', 'what has not been proven yet') }}</a>.</p>
         <ol class="grid gap-5 md:grid-cols-3">
           <li v-for="(step, i) in steps" :key="step.href">
             <Card class="h-full py-7">
               <CardContent class="flex grow flex-col px-6 lg:px-8">
                 <div class="mb-6 flex items-center justify-between text-primary">
                   <component :is="step.icon" class="size-9" :stroke-width="1.7" aria-hidden="true" />
-                  <span class="text-base font-bold">Krok {{ i + 1 }}</span>
+                  <span class="text-base font-bold">{{ t('Krok', 'Step') }} {{ i + 1 }}</span>
                 </div>
                 <h3>{{ step.title }}</h3>
                 <p class="mt-3 mb-5 grow text-muted-foreground">{{ step.text }}</p>
@@ -251,8 +253,8 @@ const demo = buildDemoData()
                   <NuxtLink :to="step.href" :external="step.external" class="text-link">
                     {{ step.linkLabel }} <ArrowRight class="size-5" aria-hidden="true" />
                   </NuxtLink>
-                  <NuxtLink v-if="i === 0" to="/dily" class="text-link">Koupit díly</NuxtLink>
-                  <a v-if="i === 0" class="text-link" href="/navod/stavebnice/ulova-vaha-v-obrazcich.pdf" download aria-label="Stáhnout návod v PDF">
+                  <NuxtLink v-if="i === 0" :to="lp('/dily')" class="text-link">{{ t('Koupit díly', 'Buy parts') }}</NuxtLink>
+                  <a v-if="i === 0" class="text-link" :href="t('/navod/stavebnice/ulova-vaha-v-obrazcich.pdf', '/en/manual/pictures/beehive-scale-in-pictures.pdf')" download :aria-label="t('Stáhnout návod v PDF', 'Download the manual as a PDF')">
                     <Download class="size-4" aria-hidden="true" /> PDF
                   </a>
                 </div>
@@ -265,19 +267,19 @@ const demo = buildDemoData()
 
     <section id="ukazka" class="shell grid items-center gap-8 py-14 md:py-20 lg:grid-cols-[1fr_2fr] lg:gap-14">
       <div>
-        <h2 class="mb-4">Dva týdny snůšky</h2>
-        <p>Devátý den přidal včelař nástavek. Váha rázem ukázala o 11 kg víc. Přerušovaná čára ukazuje, jak se hmotnost měnila bez tohoto zásahu.</p>
+        <h2 class="mb-4">{{ t('Dva týdny snůšky', 'Two weeks of nectar flow') }}</h2>
+        <p>{{ t('Devátý den přidal včelař nástavek. Váha rázem ukázala o 11 kg víc. Přerušovaná čára ukazuje, jak se hmotnost měnila bez tohoto zásahu.', 'On day nine the beekeeper added a super, and the scale suddenly showed 11 kg more. The dashed line shows how the weight changed without that.') }}</p>
       </div>
       <Card>
         <CardContent class="px-3 sm:px-6">
-          <h3 class="mb-3">Hmotnost úlu</h3>
+          <h3 class="mb-3">{{ t('Hmotnost úlu', 'Hive weight') }}</h3>
           <ClientOnly>
             <WeightChart
               :timestamps="demo.ts"
               :series="demo.series"
               :events="demo.events"
               :height="300"
-              aria-label="Ukázkový graf hmotnosti úlu za dva týdny snůšky"
+              :aria-label="t('Ukázkový graf hmotnosti úlu za dva týdny snůšky', 'Example chart of hive weight over two weeks of nectar flow')"
             />
             <template #fallback>
               <Skeleton class="h-[300px] w-full" />
@@ -290,27 +292,27 @@ const demo = buildDemoData()
     <section class="bg-primary py-14 text-primary-foreground md:py-18">
       <div class="shell grid items-start gap-8 lg:grid-cols-2">
         <div>
-          <h2 class="mb-6">Vaše data máte v rukou</h2>
+          <h2 class="mb-6">{{ t('Vaše data máte v rukou', 'Your data stays in your hands') }}</h2>
           <div class="flex flex-wrap gap-3">
             <Button as-child class="honey" size="lg">
-              <NuxtLink to="/registrace">Založit účet zdarma <ArrowRight class="size-5" aria-hidden="true" /></NuxtLink>
+              <NuxtLink :to="lp('/registrace')">{{ t('Založit účet zdarma', 'Create a free account') }} <ArrowRight class="size-5" aria-hidden="true" /></NuxtLink>
             </Button>
             <Button v-if="selfHostUrl" as-child variant="outline" size="lg" class="border-primary-foreground/60 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
-              <a :href="selfHostUrl" target="_blank" rel="noopener">Spustit na vlastním serveru</a>
+              <a :href="selfHostUrl" target="_blank" rel="noopener">{{ t('Spustit na vlastním serveru', 'Run it on your own server') }}</a>
             </Button>
           </div>
         </div>
         <ul class="grid gap-5 [&_li]:flex [&_li]:gap-4 [&_svg]:mt-1 [&_svg]:shrink-0 [&_svg]:text-honey">
-          <li><Cloud aria-hidden="true" />Měření ukládáme na našem serveru zdarma. Uvidíte je jen vy, dokud sami nezapnete sdílení.</li>
-          <li><FileSpreadsheet aria-hidden="true" />Data si kdykoli stáhnete v souboru CSV pro Excel nebo LibreOffice. Účet i s daty můžete smazat.</li>
-          <li><Share2 aria-hidden="true" />Graf můžete poslat ostatním včelařům odkazem nebo ho vložit na web svého spolku.</li>
-          <li><Server aria-hidden="true" />Náš server je jen nabídka. Celý systém je otevřený, takže si ho můžete spustit u sebe a data posílat tam.</li>
+          <li><Cloud aria-hidden="true" />{{ t('Měření ukládáme na našem serveru zdarma. Uvidíte je jen vy, dokud sami nezapnete sdílení.', 'We store your measurements on our server for free. Only you can see them until you turn on sharing.') }}</li>
+          <li><FileSpreadsheet aria-hidden="true" />{{ t('Data si kdykoli stáhnete v souboru CSV pro Excel nebo LibreOffice. Účet i s daty můžete smazat.', 'Download your data at any time as a CSV file for Excel or LibreOffice. You can delete the account with all its data.') }}</li>
+          <li><Share2 aria-hidden="true" />{{ t('Graf můžete poslat ostatním včelařům odkazem nebo ho vložit na web svého spolku.', 'Send the chart to other beekeepers as a link, or embed it on your club’s website.') }}</li>
+          <li><Server aria-hidden="true" />{{ t('Náš server je jen nabídka. Celý systém je otevřený, takže si ho můžete spustit u sebe a data posílat tam.', 'Our server is only an offer. The whole system is open, so you can run your own and send the data there.') }}</li>
         </ul>
       </div>
     </section>
 
     <section id="otazky" class="shell grid items-start gap-6 py-14 md:py-20 lg:grid-cols-[1fr_2fr]">
-      <h2>Časté otázky</h2>
+      <h2>{{ t('Časté otázky', 'FAQ') }}</h2>
       <Accordion type="single" collapsible>
         <AccordionItem v-for="item in faqs" :key="item.value" :value="item.value" class="first:border-t last:border-b">
           <AccordionTrigger class="py-5 text-xl">{{ item.q }}</AccordionTrigger>

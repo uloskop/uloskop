@@ -8,6 +8,8 @@ import { Badge } from '~/components/ui/badge'
 import { eventKindLabel, formatDateTime, formatDeltaKg, formatNumber, seriesDiffer } from '~/utils/format'
 import { mergeOutdoor, rainColumns } from '~/utils/weather'
 
+const { t } = useLang()
+
 const props = defineProps<{
   seriesData: SeriesResponse | PublicSeriesResponse | null
   loading: boolean
@@ -22,9 +24,9 @@ const emit = defineEmits<{
 
 const ranges = [
   { value: '1', label: '24 h', days: 1 },
-  { value: '7', label: '7 dní', days: 7 },
-  { value: '30', label: '30 dní', days: 30 },
-  { value: '365', label: '1 rok', days: 365 },
+  { value: '7', label: t('7 dní', '7 days'), days: 7 },
+  { value: '30', label: t('30 dní', '30 days'), days: 30 },
+  { value: '365', label: t('1 rok', '1 year'), days: 365 },
 ]
 
 const selectedTab = computed({
@@ -41,7 +43,7 @@ const weightSeries = computed<ChartSeriesSpec[]>(() => {
   if (!props.seriesData) return []
   const list: ChartSeriesSpec[] = [
     {
-      label: 'Naměřená hmotnost',
+      label: t('Naměřená hmotnost', 'Measured weight'),
       values: props.seriesData.kg,
       color: '#146347',
       width: 2,
@@ -52,7 +54,7 @@ const weightSeries = computed<ChartSeriesSpec[]>(() => {
   // Without any beekeeper intervention the dashed line would just cover the measured one.
   if (seriesDiffer(props.seriesData.kg, props.seriesData.net)) {
     list.push({
-      label: 'bez zásahů včelaře',
+      label: t('bez zásahů včelaře', 'without beekeeper changes'),
       values: props.seriesData.net,
       color: '#ac4c12',
       width: 2,
@@ -87,7 +89,7 @@ const tempSeries = computed<ChartSeriesSpec[]>(() => {
   const list: ChartSeriesSpec[] = []
   if (hasWeather.value) {
     list.push({
-      label: 'venku',
+      label: t('venku', 'outside'),
       values: tempChart.value.outdoor,
       color: '#176480',
       width: 2,
@@ -98,7 +100,7 @@ const tempSeries = computed<ChartSeriesSpec[]>(() => {
   if (!props.seriesData) return list
   if (props.seriesData.t_cell.some(v => v !== null && v !== undefined)) {
     list.push({
-      label: 'pod úlem',
+      label: t('pod úlem', 'under the hive'),
       values: tempChart.value.cell,
       color: '#a52e20',
       width: 2,
@@ -108,7 +110,7 @@ const tempSeries = computed<ChartSeriesSpec[]>(() => {
   }
   if (props.seriesData.t_box.some(v => v !== null && v !== undefined)) {
     list.push({
-      label: 'v krabici',
+      label: t('v krabici', 'in the box'),
       values: tempChart.value.box,
       color: '#146347',
       width: 2,
@@ -124,7 +126,7 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
   if (!props.seriesData) return []
   return [
     {
-      label: 'Napětí baterie',
+      label: t('Napětí baterie', 'Battery voltage'),
       values: props.seriesData.vbat,
       color: '#176480',
       width: 2,
@@ -138,9 +140,9 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
 <template>
   <div class="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-2" :aria-busy="loading">
     <div class="flex flex-wrap items-center justify-between gap-3 pt-3 lg:col-span-2">
-      <h2 class="text-3xl">{{ weatherOnly ? 'Průběh počasí' : 'Průběh měření' }}</h2>
+      <h2 class="text-3xl">{{ weatherOnly ? t('Průběh počasí', 'Weather') : t('Průběh měření', 'Measurements') }}</h2>
       <Tabs v-model="selectedTab" class="max-sm:w-full">
-        <TabsList aria-label="Období grafu" class="w-full border border-border bg-card p-1">
+        <TabsList :aria-label="t('Období grafu', 'Chart period')" class="w-full border border-border bg-card p-1">
           <TabsTrigger
             v-for="r in ranges"
             :key="r.value"
@@ -155,7 +157,7 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
 
     <Card v-if="!weatherOnly" class="lg:col-span-2">
       <CardHeader>
-        <CardTitle><h3>Hmotnost</h3></CardTitle>
+        <CardTitle><h3>{{ t('Hmotnost', 'Weight') }}</h3></CardTitle>
       </CardHeader>
       <CardContent class="space-y-4 max-sm:px-3">
         <Skeleton v-if="loading && !seriesData" class="h-[280px] w-full" />
@@ -166,7 +168,7 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
             :events="seriesData?.events ?? []"
             :range-days="days"
             :height="280"
-            aria-label="Graf hmotnosti úlu"
+            :aria-label="t('Graf hmotnosti úlu', 'Hive weight chart')"
           />
           <template #fallback>
             <Skeleton class="h-[280px] w-full" />
@@ -178,7 +180,7 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
           class="rounded-xl bg-muted p-4"
         >
           <h3 class="mb-2 text-base font-bold text-foreground">
-            Zaznamenané události
+            {{ t('Zaznamenané události', 'Recorded events') }}
           </h3>
           <ul class="space-y-2">
             <li
@@ -199,7 +201,7 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
 
     <Card v-if="hasTempData">
       <CardHeader>
-        <CardTitle><h3>Teplota</h3></CardTitle>
+        <CardTitle><h3>{{ t('Teplota', 'Temperature') }}</h3></CardTitle>
       </CardHeader>
       <CardContent class="max-sm:px-3">
         <ClientOnly>
@@ -208,7 +210,7 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
             :series="tempSeries"
             :range-days="days"
             :height="230"
-            aria-label="Graf teploty"
+            :aria-label="t('Graf teploty', 'Temperature chart')"
           />
           <template #fallback>
             <Skeleton class="h-[230px] w-full" />
@@ -219,19 +221,19 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
 
     <Card v-if="rain">
       <CardHeader>
-        <CardTitle><h3>Srážky</h3></CardTitle>
+        <CardTitle><h3>{{ t('Srážky', 'Rain') }}</h3></CardTitle>
         <p class="text-base text-muted-foreground">
-          {{ rain.total > 0 ? `Celkem ${formatNumber(rain.total, 1)} mm za zvolené období.` : 'Za zvolené období nepršelo.' }}
+          {{ rain.total > 0 ? `${t('Celkem za zvolené období:', 'Total in this period:')} ${formatNumber(rain.total, 1)} mm` : t('Za zvolené období nepršelo.', 'No rain in this period.') }}
         </p>
       </CardHeader>
       <CardContent v-if="rain.total > 0" class="max-sm:px-3">
         <ClientOnly>
           <WeightChart
             :timestamps="rain.ts"
-            :series="[{ label: rain.daily ? 'Srážky za den' : 'Srážky za hodinu', values: rain.mm, color: '#176480', unit: 'mm', decimals: 1, bars: true }]"
+            :series="[{ label: rain.daily ? t('Srážky za den', 'Rain per day') : t('Srážky za hodinu', 'Rain per hour'), values: rain.mm, color: '#176480', unit: 'mm', decimals: 1, bars: true }]"
             :range-days="days"
             :height="200"
-            aria-label="Graf srážek"
+            :aria-label="t('Graf srážek', 'Rain chart')"
           />
           <template #fallback>
             <Skeleton class="h-[200px] w-full" />
@@ -242,9 +244,9 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
 
     <Card v-if="!weatherOnly" :class="{ 'lg:col-span-2': hasTempData === !!rain }">
       <CardHeader>
-        <CardTitle><h3>Baterie</h3></CardTitle>
+        <CardTitle><h3>{{ t('Baterie', 'Battery') }}</h3></CardTitle>
         <p class="text-base text-muted-foreground text-pretty">
-          Napětí ve voltech. Nabitá baterie má kolem 4,2 V, pod 3,5 V je skoro vybitá.
+          {{ t('Napětí ve voltech. Nabitá baterie má kolem 4,2 V, pod 3,5 V je skoro vybitá.', 'Voltage in volts. A full battery is at about 4.2 V; below 3.5 V it is almost empty.') }}
         </p>
       </CardHeader>
       <CardContent class="max-sm:px-3">
@@ -255,7 +257,7 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
             :series="batterySeries"
             :range-days="days"
             :height="210"
-            aria-label="Graf napětí baterie"
+            :aria-label="t('Graf napětí baterie', 'Battery voltage chart')"
           />
           <template #fallback>
             <Skeleton class="h-[210px] w-full" />
