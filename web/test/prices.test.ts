@@ -8,6 +8,12 @@ test('reads price and stock from product pages', () => {
   expect(readOffer('<h1>nic</h1>')).toEqual({ price: undefined, stock: undefined })
 })
 
+test('the English list never falls back to Czech shops', () => {
+  const shops = localParts(tools, true).flatMap(p => p.links ?? []).map(l => l.shop)
+  expect(shops).not.toContain('Alza')
+  expect(shops).not.toContain('Hadex')
+})
+
 test('at most three shops per part, cheapest first', () => {
   for (const p of [...parts, ...tools, ...localParts([...parts, ...tools], true)]) {
     const sums = new Map<string, number>()

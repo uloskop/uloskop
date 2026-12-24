@@ -2,7 +2,7 @@
 import { Copy } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import { Button } from '~/components/ui/button'
-import { hasAffiliate, localParts, parts, pricesChecked, priceText, tools } from '~/data/parts'
+import { cheapTools, hasAffiliate, localParts, parts, pricesChecked, priceText, proTools, setPrice, sharedTools } from '~/data/parts'
 
 const { en, t, lp } = useLang()
 const config = useRuntimeConfig()
@@ -15,13 +15,14 @@ useHead({
 
 const line = (p: typeof parts[number]) => `- ${p.qty}${t(' ks', '×')}: ${p.name} (${p.use})${(p.links ?? []).map(l => `\n  ${l.shop}${l.label ? `, ${l.label}` : ''}${l.price ? `, ${priceText(l, en)}` : ''}: ${l.url}${l.affiliate ? ' (affiliate odkaz)' : ''}`).join('')}`
 const partLines = localParts(parts, en).map(line).join('\n')
-const toolLines = localParts(tools, en).map(line).join('\n')
+const toolLines = [[t('Levná sada', 'Low-cost set'), cheapTools], [t('Profesionální sada', 'Professional set'), proTools], [t('K oběma sadám', 'With either set'), sharedTools]]
+  .map(([name, list]) => `${name}:\n${localParts(list as typeof parts, en).map(line).join('\n')}`).join('\n')
 const prompt = t(`Stavím solární úlovou váhu podle návodu https://uloskop.cz/navod/ a potřebuji nakoupit díly s doručením do Česka.
 
 Díly na jednu váhu:
 ${partLines}
 
-Nářadí (zeptej se mě, co už mám):
+Nářadí (zeptej se mě, kterou sadu chci a co už mám):
 ${toolLines}
 
 Udělej pro mě prosím toto:
@@ -33,7 +34,7 @@ Nic neobjednávej, nákup dokončím sám.`, `I am building a solar beehive scal
 Parts for one scale:
 ${partLines}
 
-Tools (ask me which ones I already have):
+Tools (ask me which set I want and what I already have):
 ${toolLines}
 
 Please do this for me:
@@ -86,7 +87,13 @@ async function copyPrompt() {
     </section>
     <section class="space-y-4">
       <h2>{{ t('Nářadí, bez kterého to nepůjde', 'Tools you cannot do without') }}</h2>
-      <PartList :items="tools" />
+      <p class="max-w-prose">{{ t('Na jednu váhu stačí levná sada. Profesionální se vyplatí, když chcete postavit víc vah nebo pájíte častěji.', 'The low-cost set is enough for one scale. The professional set pays off if you want to build several or solder often.') }}</p>
+      <h3 class="pt-3 text-xl">{{ t(`Levná sada, asi ${setPrice(cheapTools).toLocaleString('cs-CZ')} Kč`, 'Low-cost set') }}</h3>
+      <PartList :items="cheapTools" heading="h4" />
+      <h3 class="pt-3 text-xl">{{ t(`Profesionální sada, asi ${setPrice(proTools).toLocaleString('cs-CZ')} Kč bez stojánku a zdroje k páječce`, 'Professional set') }}</h3>
+      <PartList :items="proTools" heading="h4" />
+      <h3 class="pt-3 text-xl">{{ t('K oběma sadám', 'With either set') }}</h3>
+      <PartList :items="sharedTools" heading="h4" />
       <p class="text-base text-muted-foreground">{{ t('Drobné nářadí, jako štípačky a šroubováky, je vypsané v', 'Small tools such as side cutters and screwdrivers are listed in the') }}&nbsp;<a :href="lp('/navod/')" class="font-bold underline underline-offset-4">{{ t('návodu', 'manual') }}</a>.</p>
     </section>
     <section class="space-y-4">

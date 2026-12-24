@@ -6,7 +6,7 @@
 export const pricesChecked = '2026-12-24'
 export interface ShopLink { shop: string, url: string, label?: string, price?: number, currency?: 'Kč' | 'USD' | 'EUR', affiliate?: boolean }
 interface Text { name: string, use: string, links?: ShopLink[] }
-export interface Part extends Text { id: string, qty: string, en: Text }
+export interface Part extends Text { id: string, img?: string, qty: string, en: Text }
 
 export const parts: Part[] = [
   { id: 'vaha', name: 'Plošinová váha Steinberg SBS-PF-150/10A, 150 kg, 50 × 40 cm', qty: '1', use: 'Rám, plošina a tenzometr', links: [{ shop: 'expondo', url: 'https://www.expondo.cz/steinberg-systems-plosinova-vaha-150-kg-10-g-50-x-40-cm-10030324', price: 1549 }], en: { name: 'Steinberg SBS-PF-150/10A platform scale, 150 kg, 50 × 40 cm', use: 'Frame, platform and load cell', links: [
@@ -82,15 +82,33 @@ export const parts: Part[] = [
   ] } },
 ]
 
-export const tools: Part[] = [
+// Two complete sets of tools; `sharedTools` are the same for both.
+export const cheapTools: Part[] = [
   { id: 'pajka', name: 'Páječka s regulací teploty, například Yihua 928D-V', qty: '1', use: 'Bez pájení váhu nesestavíte.', links: [{ shop: 'LaskaKit', url: 'https://www.laskakit.cz/yihua-928d-v---digitalni-hrotova-pajka-s-regulaci-teploty/', price: 358 }], en: { name: 'Soldering iron with temperature control, such as the Yihua 928D-V', use: 'You cannot build the scale without soldering.', links: [
     { shop: 'LaskaKit', url: 'https://www.laskakit.cz/en/yihua-928d-i---digitalni-hrotova-pajka-s-regulaci-teploty--100w/', price: 14.63, currency: 'EUR' },
   ] } },
-  { id: 'cin', name: 'Trubičkový cín 0,5 mm', qty: '1', use: 'Na konektory a propojku JP1', links: [{ shop: 'LaskaKit', url: 'https://www.laskakit.cz/trubickova-pajka-sn-99-3-cu-0-7-0-5mm-50g/', price: 198 }], en: { name: 'Flux-core solder wire, 0.5 mm', use: 'For the connectors and solder jumper JP1', links: [
-    { shop: 'LaskaKit', url: 'https://www.laskakit.cz/en/trubickova-pajka-sn-99-3-cu-0-7-0-5mm-50g/', price: 8.09, currency: 'EUR' },
+  { id: 'cin', name: 'Bezolovnatý trubičkový cín iFixit, 1 mm, 12 g', qty: '1', use: 'Na jednu váhu. Taví se při 227 °C. Na propojku JP1 ho dejte jen málo, drát je silnější.', links: [{ shop: 'Alza', url: 'https://www.alza.cz/hobby/ifixit-bezolovnaty-pajeci-drat-d13387570.htm', price: 145 }], en: { name: 'Lead-free flux-core solder, 1 mm or thinner', use: 'Melts at about 227 °C. Use very little on solder jumper JP1.', links: [
+    { shop: 'LaskaKit', label: '0.5 mm', url: 'https://www.laskakit.cz/en/trubickova-pajka-sn-99-3-cu-0-7-0-5mm-50g/', price: 8.09, currency: 'EUR' },
   ] } },
   { id: 'multimetr', name: 'Multimetr s prozváněčkou, například XL830L', qty: '1', use: 'Kontrola polarity a spojů', links: [{ shop: 'Hadex', url: 'https://www.hadex.cz/p/r119-multimetr-xl830l', price: 140 }], en: { name: 'Multimeter with a continuity buzzer, such as the XL830L', use: 'Checking polarity and joints' } },
-  { id: 'kleste', name: 'Odizolovací kleště na tenké vodiče, například iFixit (30–10 AWG)', qty: '1', use: 'Stažení izolace z kabelů. Běžné kleště od 0,2 mm² tenké vodiče konektorů JST nechytí.', links: [{ shop: 'Alza', url: 'https://www.alza.cz/hobby/ifixit-mandible-wire-strippers-d13073391.htm', price: 469 }], en: { name: 'Wire strippers for thin wires, such as iFixit (30–10 AWG)', use: 'Stripping the cables. Ordinary strippers that start at 0.2 mm² cannot grip the thin wires of JST connectors.' } },
+  { id: 'kleste', name: 'Odizolovací kleště ProsKit CP-3001D (30–20 AWG)', qty: '1', use: 'Stažení izolace z tenkých kabelů. Výrobce je uvádí pro pevné dráty, na lanku je nejdřív vyzkoušejte na odřezku.', links: [{ shop: 'GME', url: 'https://www.gme.cz/v/1505107/proskit-cp-3001d-odizolovacie-klieste-169mm', price: 199 }], en: { name: 'Wire strippers for thin wires, such as the ProsKit CP-3001D (30–20 AWG)', use: 'Stripping thin cables. The maker lists them for solid wire, so try them on a scrap of stranded wire first.' } },
+]
+
+export const proTools: Part[] = [
+  { id: 'pajka-pro', img: 'pajka', name: 'Páječka Pinecil V2', qty: '1', use: 'Rychle se zahřeje a drží teplotu. Přikupte stojánek a USB-C zdroj s PD, nejlépe 65 W, v balení nejsou.', links: [{ shop: 'RPishop', url: 'https://rpishop.cz/634766/pinecil-chytra-mini-prenosna-pajecka-v2/', price: 999 }, { shop: 'LaskaKit', label: 'momentálně vyprodáno', url: 'https://www.laskakit.cz/pine64-pinecil-pajeci-pero--sada/', price: 1198 }], en: { name: 'Pinecil V2 soldering iron', use: 'Heats up fast and holds its temperature. Also get a stand and a USB-C PD power supply, ideally 65 W; they are not included.', links: [
+    { shop: 'LaskaKit', label: 'sold out for now', url: 'https://www.laskakit.cz/en/pine64-pinecil-pajeci-pero--sada/', price: 48.96, currency: 'EUR' },
+    { shop: 'Pine64 EU', url: 'https://pine64eu.com/product/pinecil-smart-mini-portable-soldering-iron/', price: 67.5, currency: 'EUR' },
+  ] } },
+  { id: 'cin-pro', img: 'cin', name: 'Bezolovnatý trubičkový cín 0,5 mm, 32 g', qty: '1', use: 'Tenký drát se na konektorech a propojce JP1 lépe dávkuje.', links: [{ shop: 'LaskaKit', url: 'https://www.laskakit.cz/trubickova-pajka-sn-99-3-cu-0-7-0-5mm-50g/', price: 198 }], en: { name: 'Lead-free flux-core solder, 0.5 mm, 32 g', use: 'Thin wire is easier to dose on the connectors and solder jumper JP1.', links: [
+    { shop: 'LaskaKit', url: 'https://www.laskakit.cz/en/trubickova-pajka-sn-99-3-cu-0-7-0-5mm-50g/', price: 8.09, currency: 'EUR' },
+  ] } },
+  { id: 'multimetr-pro', img: 'multimetr', name: 'Multimetr UNI-T UT161D', qty: '1', use: 'Změří i mikroampéry, takže ověříte odběr váhy ve spánku, a má teplotní sondu.', links: [{ shop: 'Heureka', label: 'srovnání cen, od', url: 'https://ampermetry-a-voltmetry.heureka.cz/uni-t-ut161d/', price: 1499 }], en: { name: 'UNI-T UT161D multimeter', use: 'Also measures microamps, so you can check the sleep current of the scale, and has a temperature probe.', links: [
+    { shop: 'AliExpress', label: 'search', url: 'https://www.aliexpress.com/w/wholesale-UNI-T-UT161D.html' },
+  ] } },
+  { id: 'kleste-pro', img: 'kleste', name: 'Odizolovací kleště iFixit Mandible (30–10 AWG)', qty: '1', use: 'Zvládnou tenké vodiče konektorů JST i kabel panelu.', links: [{ shop: 'Alza', url: 'https://www.alza.cz/hobby/ifixit-mandible-wire-strippers-d13073391.htm', price: 469 }], en: { name: 'iFixit Mandible wire strippers (30–10 AWG)', use: 'For both the thin wires of JST connectors and the panel cable.' } },
+]
+
+export const sharedTools: Part[] = [
   { id: 'buzirky', name: 'Sada smršťovacích bužírek', qty: '1', use: 'Izolace každého spoje', links: [{ shop: 'Drátek', url: 'https://dratek.cz/arduino-platforma/1617-127-ks-sada-cernych-odolnych-smrstujicich-trubic.html', price: 45 }, { shop: 'LaskaKit', url: 'https://www.laskakit.cz/laskakit-sada-smrstovacich-buzirek-v-boxu-560ks/', price: 158 }], en: { name: 'Heat-shrink tubing set', use: 'Insulates every joint', links: [
     { shop: 'LaskaKit', url: 'https://www.laskakit.cz/en/laskakit-sada-smrstovacich-buzirek-v-boxu-560ks/', price: 6.46, currency: 'EUR' },
     { shop: 'AliExpress', label: 'search', url: 'https://www.aliexpress.com/w/wholesale-heat-shrink-tubing-set.html' },
@@ -98,8 +116,13 @@ export const tools: Part[] = [
   { id: 'vrtacka', name: 'Vrtačka a stupňovitý vrták se stupněm 13 mm', qty: '1', use: 'Otvory pro konektory v krabici', en: { name: 'Drill and a step drill bit with a 13 mm step', use: 'Holes for the connectors in the box' } },
 ]
 
+export const tools = [...cheapTools, ...proTools, ...sharedTools]
+
+/** Price of a set at the first listed shop, rounded to tens of Kč. */
+export const setPrice = (list: Part[]) => Math.round(list.reduce((sum, p) => sum + (p.links?.[0]?.price ?? 0), 0) / 10) * 10
+
 /** The list in the language of the page. */
-export const localParts = (list: Part[], en: boolean) => en ? list.map(p => ({ ...p, ...p.en })) : list
+export const localParts = (list: Part[], en: boolean) => en ? list.map(p => ({ ...p, links: undefined, ...p.en })) : list
 
 export const hasAffiliate = (en: boolean) => localParts([...parts, ...tools], en).some(p => p.links?.some(l => l.affiliate))
 
