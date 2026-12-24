@@ -6,6 +6,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '~/
 import { Button } from '~/components/ui/button'
 import { Skeleton } from '~/components/ui/skeleton'
 import { Card, CardContent } from '~/components/ui/card'
+import { hasAffiliate } from '~/data/parts'
 
 const config = useRuntimeConfig()
 const siteName = computed(() => config.public.siteName)
@@ -83,12 +84,13 @@ const faqs = [
   {
     value: 'faq-5',
     q: 'Kolik to stojí?',
-    a: 'Účet a ukládání dat jsou zdarma. Díly na váhu si kupujete sami, jejich seznam je v návodu.',
+    a: 'Účet a ukládání dat jsou zdarma. Díly na váhu si kupujete sami, jejich seznam s odkazy do obchodů je na stránce Díly.',
   },
   {
     value: 'faq-6',
     q: 'Proč je to zdarma?',
-    a: 'Protože provoz stojí skoro nic. Jedna váha pošle za den jen pár desítek kilobajtů, takže se nám nevyplatí za ukládání dat účtovat.',
+    a: 'Protože provoz stojí skoro nic. Jedna váha pošle za den jen pár desítek kilobajtů, takže se nám nevyplatí za ukládání dat účtovat.'
+      + (hasAffiliate ? ' Projekt podpoříte i nákupem dílů přes odkazy označené Affiliate, ze kterých dostáváme provizi.' : ''),
   },
 ]
 
@@ -243,6 +245,7 @@ const demo = buildDemoData()
                   <NuxtLink :to="step.href" :external="step.external" class="text-link">
                     {{ step.linkLabel }} <ArrowRight class="size-5" aria-hidden="true" />
                   </NuxtLink>
+                  <NuxtLink v-if="i === 0" to="/dily" class="text-link">Koupit díly</NuxtLink>
                   <a v-if="i === 0" class="text-link" href="/navod/navod-sestaveni-ulove-vahy.pdf" download aria-label="Stáhnout návod v PDF">
                     <Download class="size-4" aria-hidden="true" /> PDF
                   </a>

@@ -55,7 +55,10 @@ useHead(() => ({
         K čemu údaje používáme
       </h2>
       <p>
-        Všechny údaje slouží výhradně k provozu této služby — tedy k ukládání a zobrazování měření vašich úlových vah a správě vašeho účtu. Na webu nejsou žádné reklamy ani analytické nebo sledovací nástroje třetích stran.
+        Všechny údaje slouží výhradně k provozu této služby — tedy k ukládání a zobrazování měření vašich úlových vah a správě vašeho účtu. Na webu nejsou reklamní bannery ani analytické nebo sledovací nástroje třetích stran.
+      </p>
+      <p>
+        Na stránce <NuxtLink to="/dily" class="font-bold underline underline-offset-4">Díly</NuxtLink> odkazujeme do obchodů. Partnerské (affiliate) odkazy jsou tam vždy označené. Po kliknutí na ně může obchod nebo jeho partnerská síť uložit do prohlížeče cookie, podle které pozná, že jste přišli od nás. Údaje z vašeho účtu jim nepředáváme.
       </p>
       <p>
         Transakční e-maily (ověření registrace a obnova zapomenutého hesla) odesíláme prostřednictvím služby Resend.

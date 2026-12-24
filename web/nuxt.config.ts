@@ -37,6 +37,7 @@ export default defineNuxtConfig({
     '/registrace': { prerender: true },
     '/zapomenute-heslo': { prerender: true },
     '/soukromi': { prerender: true },
+    '/dily': { prerender: true },
     '/app': { ssr: false },
     '/app/**': { ssr: false },
     '/s/**': { ssr: false },
@@ -53,7 +54,7 @@ export default defineNuxtConfig({
       },
     },
     prerender: {
-      routes: ['/', '/prihlaseni', '/registrace', '/zapomenute-heslo', '/soukromi'],
+      routes: ['/', '/prihlaseni', '/registrace', '/zapomenute-heslo', '/soukromi', '/dily'],
       crawlLinks: false,
     },
   },

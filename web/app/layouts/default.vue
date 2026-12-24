@@ -125,6 +125,7 @@ async function onLogout() {
         <nav class="flex flex-wrap gap-x-6 text-base font-bold underline-offset-4 [&>a]:py-3 hover:[&>a]:underline" aria-label="Zápatí">
           <a v-if="repoUrl" :href="repoUrl" target="_blank" rel="noopener">Zdrojový kód</a>
           <a href="/navod/">Návod</a>
+          <NuxtLink to="/dily">Díly</NuxtLink>
           <a href="/flash/">Nastavení váhy</a>
           <NuxtLink to="/soukromi">Ochrana údajů</NuxtLink>
         </nav>
