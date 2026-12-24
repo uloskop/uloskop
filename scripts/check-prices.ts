@@ -12,7 +12,13 @@ if (import.meta.main) {
   const all = [...parts, ...tools]
   const links = [...all, ...localParts(all, true)].flatMap(p => (p.links ?? []).map(l => ({ ...l, id: p.id })))
     .filter((l, i, list) => list.findIndex(o => o.url === l.url) === i)
+  const lastVisit = new Map<string, Promise<unknown>>()
   const rows = await Promise.all(links.filter(l => l.price).map(async (l) => {
+    // One page per second from each shop: LaskaKit answers 429 to a burst.
+    const host = new URL(l.url).host
+    const turn = (lastVisit.get(host) ?? Promise.resolve()).then(() => Bun.sleep(1000))
+    lastVisit.set(host, turn)
+    await turn
     const where = `${l.id} / ${l.shop}${l.label ? ` ${l.label}` : ''}`
     try {
       const res = await fetch(l.url, { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20_000) })
