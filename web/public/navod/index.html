@@ -287,12 +287,12 @@ html.bw .bw-only{display:inline}
 <tr><td><span class="box"></span></td><td colspan="3">Neutrální sanitární silikon · ochranný lak na osazené DPS · smršťovací bužírky · stahovací pásky · oboustranná lepicí páska · propojovací drát 24AWG · cín</td></tr>
 </table></div>
 
-<h3>Nářadí</h3>
+<h3>Nářadí (odkazy na <a href="https://uloskop.cz/dily/#pajka">uloskop.cz/dily</a>)</h3>
 <div class="grid2">
 <ul>
   <li><strong>Páječka s tenkým hrotem</strong>, trubičkový cín a tavidlo. Bez pájení váhu nesestavíte.</li>
   <li>Multimetr (odpor, napětí, prozvánění)</li>
-  <li>Odizolovací kleště, štípačky</li>
+  <li>Odizolovací kleště na tenké vodiče (30 AWG), štípačky</li>
   <li>Malý plochý šroubovák, imbusový klíč na M5</li>
 </ul>
 <ul>
@@ -427,6 +427,9 @@ html.bw .bw-only{display:inline}
 </section>
 
 <h3>B · Elektronika</h3>
+<p>Přehled konektorů na desce. Pin 1 je na všech konektorech µŠup GND. VSENSOR je napájení 3,3 V pro čidla, v tomto návodu označené 3V3.</p>
+<div class="diagram"><img src="meteo-mini-pinout.svg" width="1557" height="849" style="display:block;width:100%;min-width:560px;height:auto" alt="Deska Meteo Mini s popsanými konektory: baterie, solární panel, µŠup I2C, µŠup SPI, µŠup IO1 a µŠup IO10 pro teploměry. IO10 má pin 1 GND, pin 2 VSENSOR a pin 3 GPIO10."></div>
+<p class="cap">Pinout: <a href="https://chiptron.cz/pinouty/laskakit-meteo-mini-pinout/">chiptron.cz</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.cs">CC BY 4.0</a>, upraveno.</p>
 
 <section class="step">
   <div class="badge">6</div>
@@ -456,62 +459,44 @@ html.bw .bw-only{display:inline}
   <h3>Teploměry: propojka JP1 a třípinový SP13 <span class="t">≈ 45 min · pájení</span></h3>
   <p><strong>Propojka JP1:</strong> bez ní váha teploměry často nenajde nebo je čte nespolehlivě. Odpojte od desky USB i baterii. Obě plošky JP1 krátce prohřejte tenkým hrotem a spojte je jednou kapkou cínu. Cín se nesmí dotknout rezistoru R15 ani modulu.</p>
   <div class="diagram">
-  <svg viewBox="0 0 900 420" role="img" aria-label="Kde je propojka JP1: na straně desky Meteo Mini s moduly, v pravém dolním rohu mezi modulem ESP32 a pravým konektorem µŠup IO, hned vpravo od rezistoru R15. Jsou to dvě plošky nad sebou; spojte je jednou kapkou cínu.">
-    <text x="20" y="26" class="tb">1 · Najděte roh desky</text>
-    <text x="350" y="26" class="tb">2 · Najděte JP1</text>
+  <svg viewBox="0 0 900 470" role="img" aria-label="Kde je propojka JP1: na straně desky se součástkami, mezi konektorem µŠup IO10 a modulem ESP32, u výřezu na okraji desky, hned vedle rezistoru R15. Jsou to dvě plošky vedle sebe; spojte je jednou kapkou cínu.">
+    <text x="20" y="26" class="tb">1 · Otočte desku takto</text>
+    <text x="330" y="26" class="tb">2 · Najděte JP1</text>
     <text x="700" y="26" class="tb">3 · Spojte plošky cínem</text>
-    <!-- whole board -->
-    <path d="M30 90 q0-10 10-10 H284 q16 0 16 16 t-16 16 H268 V268 H284 q16 0 16 16 t-16 16 H40 q-10 0-10-10 Z" fill="#c0262f" stroke="#7d1219" stroke-width="1.5"/>
-    <g fill="#fff"><circle cx="44" cy="94" r="6"/><circle cx="44" cy="286" r="6"/><circle cx="284" cy="96" r="6"/><circle cx="284" cy="284" r="6"/></g>
-    <rect x="62" y="82" width="42" height="20" fill="#55585c"/>
-    <rect x="114" y="82" width="34" height="18" fill="#efe2bd"/><rect x="154" y="82" width="50" height="18" fill="#efe2bd"/>
-    <rect x="30" y="122" width="32" height="46" fill="#efe2bd"/><rect x="30" y="178" width="32" height="46" fill="#efe2bd"/>
-    <rect x="62" y="262" width="46" height="42" rx="4" fill="#b9bcc0" stroke="#6d7175"/>
-    <rect x="200" y="140" width="76" height="88" fill="#c9ccc8" stroke="#33363a" stroke-width="2"/>
-    <rect x="178" y="276" width="34" height="20" fill="#efe2bd"/><rect x="220" y="276" width="34" height="20" fill="#efe2bd"/>
-    <g style="font-size:10px"><text x="70" y="149" style="fill:#fff;font-size:10px">BATTERY</text><text x="70" y="205" style="fill:#fff;font-size:10px">SOLAR</text><text x="85" y="287" text-anchor="middle" style="fill:#182f26;font-size:10px">USB-C</text><text x="238" y="188" text-anchor="middle" style="fill:#182f26;font-size:10px">ESP32-C3</text></g>
-    <rect x="248" y="238" width="10" height="4" fill="#e9ebee"/><rect x="248" y="244" width="10" height="4" fill="#e9ebee"/>
-    <rect x="170" y="222" width="104" height="82" rx="6" fill="none" stroke="#e6a412" stroke-width="4"/>
-    <path d="M276 262 H342" class="dim"/>
-    <text x="150" y="330" text-anchor="middle" class="ts">strana se součástkami, USB-C dole vlevo</text>
-    <!-- zoom -->
-    <clipPath id="jpz"><rect x="350" y="46" width="320" height="290" rx="10"/></clipPath>
-    <g clip-path="url(#jpz)">
-      <rect x="350" y="46" width="320" height="290" fill="var(--bg)"/>
-      <path d="M340 40 H640 V206 H690 V320 H340 Z" fill="#c0262f" stroke="#7d1219" stroke-width="2"/>
-      <rect x="380" y="20" width="274" height="66" fill="#c9ccc8" stroke="#33363a" stroke-width="4"/>
-      <text x="517" y="68" text-anchor="middle" style="fill:#182f26">modul ESP32-C3</text>
-      <text x="362" y="118" style="fill:#fff">4k7 pull-up</text><text x="362" y="134" style="fill:#fff">IO10 - DS18B20</text>
-      <text x="508" y="112" style="fill:#fff">R15</text>
-      <rect x="502" y="122" width="42" height="20" fill="#e9ebee"/><rect x="513" y="122" width="20" height="20" fill="#1d1f21"/>
-      <text x="578" y="112" style="fill:#fff">JP1</text>
-      <rect x="568" y="120" width="44" height="17" fill="#e9ebee"/><rect x="568" y="141" width="44" height="17" fill="#e9ebee"/>
-      <rect x="408" y="172" width="160" height="30" rx="3" fill="#fff"/><text x="488" y="192" text-anchor="middle" style="fill:#a11c25;font-size:14px">IO  µŠup  IO</text>
-      <g fill="#efe2bd" stroke="#9c8a55" stroke-width="2"><rect x="380" y="216" width="112" height="66" rx="4"/><rect x="510" y="216" width="112" height="66" rx="4"/></g>
-      <text x="436" y="254" text-anchor="middle" style="fill:#182f26">IO1</text><text x="566" y="246" text-anchor="middle" style="fill:#182f26">IO10</text><text x="566" y="264" text-anchor="middle" style="fill:#182f26">teploměry</text>
-      <circle cx="590" cy="131" r="42" fill="none" stroke="#e6a412" stroke-width="5"/>
-    </g>
-    <rect x="350" y="46" width="320" height="290" rx="10" fill="none" stroke="var(--block-stroke)" stroke-width="1.5"/>
-    <text x="510" y="358" text-anchor="middle" class="ts">zjednodušená kresba, není v měřítku</text>
-    <!-- before / after -->
-    <g>
-      <rect x="700" y="46" width="180" height="136" rx="10" fill="#c0262f"/>
-      <text x="714" y="68" style="fill:#fff">z výroby: rozpojeno</text>
-      <rect x="745" y="82" width="90" height="36" fill="#e9ebee"/><rect x="745" y="128" width="90" height="36" fill="#e9ebee"/>
-      <rect x="700" y="200" width="180" height="136" rx="10" fill="#c0262f"/>
-      <text x="714" y="222" style="fill:#fff">hotovo: spojeno</text>
-      <rect x="745" y="236" width="90" height="36" fill="#e9ebee"/><rect x="745" y="282" width="90" height="36" fill="#e9ebee"/>
-      <path d="M757 252 q33-20 66 0 q9 25 0 50 q-33 20-66 0 q-9-25 0-50Z" fill="#aeb4ba" stroke="#747b82" stroke-width="1.5"/>
-      <path d="M770 258 q20-9 38-2" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-    </g>
-    <text x="790" y="358" text-anchor="middle" class="ts">jedna kapka přes obě plošky</text>
-    <text x="450" y="398" text-anchor="middle" class="ts">JP1 připojí rezistor R15 (4,7 kΩ), který už na desce je. Samostatný rezistor nekupujte.</text>
+    <svg x="20" y="42" width="273" height="390" viewBox="-21.96 -6 424 606"><image href="meteo-mini-deska.svg" x="-21.96" y="-6" width="424" height="606"/><rect x="82.5" y="500" width="7.8" height="16" fill="#e9ebee"/><rect x="92.2" y="500" width="7.8" height="16" fill="#e9ebee"/><rect x="91" y="474" width="8" height="18" fill="#e9ebee"/><rect x="91" y="478.5" width="8" height="9" fill="#1d1f21"/>
+      <rect x="2" y="440" width="150" height="156" rx="8" fill="none" stroke="#e6a412" stroke-width="7"/>
+      <text x="114" y="106" text-anchor="middle" style="fill:#fff;font-size:18px">SOLAR</text><text x="221" y="106" text-anchor="middle" style="fill:#fff;font-size:18px">BATTERY</text><text x="37" y="158" text-anchor="middle" style="fill:#182f26;font-size:18px">USB-C</text>
+    </svg>
+    <text x="156" y="452" text-anchor="middle" class="ts">strana se součástkami, USB-C vlevo</text>
+    <path d="M118 380 H326" class="dim"/>
+    <rect x="330" y="42" width="340" height="353" rx="10" fill="#fff"/>
+    <svg x="330" y="42" width="340" height="353" viewBox="2 440 150 156"><image href="meteo-mini-deska.svg" x="-21.96" y="-6" width="424" height="606"/><rect x="82.5" y="500" width="7.8" height="16" fill="#e9ebee"/><rect x="92.2" y="500" width="7.8" height="16" fill="#e9ebee"/><rect x="91" y="474" width="8" height="18" fill="#e9ebee"/><rect x="91" y="478.5" width="8" height="9" fill="#1d1f21"/>
+      <text x="29" y="498" text-anchor="middle" style="fill:#182f26;font-size:7px">IO10</text>
+      <text x="29" y="463" text-anchor="middle" style="fill:#fff;font-size:6px">teploměry</text>
+      <text x="95" y="470" text-anchor="middle" style="fill:#fff;font-size:6px">R15</text>
+      <text x="135" y="490" text-anchor="middle" style="fill:#182f26;font-size:6px">modul</text>
+      <circle cx="91.3" cy="508" r="14.5" fill="none" stroke="#e6a412" stroke-width="2.4"/>
+      <text x="91" y="535" text-anchor="middle" style="fill:#182f26;font-size:9px;font-weight:700">JP1</text>
+    </svg>
+    <rect x="330" y="42" width="340" height="353" rx="10" fill="none" stroke="var(--block-stroke)" stroke-width="1.5"/>
+    <text x="500" y="416" text-anchor="middle" class="ts">mezi konektorem IO10 a modulem, u výřezu desky</text>
+    <rect x="700" y="42" width="180" height="168" rx="10" fill="#b3261e"/>
+    <text x="714" y="66" style="fill:#fff">z výroby: rozpojeno</text>
+    <rect x="744" y="84" width="42" height="100" fill="#e9ebee"/><rect x="796" y="84" width="42" height="100" fill="#e9ebee"/>
+    <rect x="700" y="227" width="180" height="168" rx="10" fill="#b3261e"/>
+    <text x="714" y="251" style="fill:#fff">hotovo: spojeno</text>
+    <rect x="744" y="269" width="42" height="100" fill="#e9ebee"/><rect x="796" y="269" width="42" height="100" fill="#e9ebee"/>
+    <path d="M761 288 q30-9 60 0 q20 31 0 62 q-30 9-60 0 q-20-31 0-62Z" fill="#aeb4ba" stroke="#747b82" stroke-width="1.5"/>
+    <path d="M770 297 q20-7 38-1" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <text x="790" y="416" text-anchor="middle" class="ts">jedna kapka přes obě plošky</text>
+    <text x="608" y="452" text-anchor="middle" class="ts">JP1 připojí rezistor R15 (4,7 kΩ), který už na desce je. Další nekupujte.</text>
   </svg>
   </div>
+  <p class="cap">Kresba desky: <a href="https://chiptron.cz/pinouty/laskakit-meteo-mini-pinout/">chiptron.cz</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.cs">CC BY 4.0</a>, upraveno.</p>
   <ul>
     <li><strong>Test sond:</strong> všechny teploměry nechte 10 minut vedle sebe ve stejné teplotě. Kus, který se liší o víc než asi 0,5 °C, vyřaďte.</li>
     <li><strong>Vidlice sondy #1:</strong> navlékněte matici, těsnění a tělo vidlice a připájejte <strong>1 černý (GND), 2 červený (3V3), 3 žlutý (data)</strong>. Na každý spoj dejte bužírku.</li>
-    <li>Kabel JST-SH 3pin přestřihněte v půlce. Jedna půlka je přívod do desky, druhá je rezerva. Zasuňte ho do <strong>pravého</strong> konektoru µŠup IO (IO10), ne do levého (IO1).</li>
+    <li>Kabel JST-SH 3pin přestřihněte v půlce. Jedna půlka je přívod do desky, druhá je rezerva. Zasuňte ho do konektoru <strong>µŠup IO10</strong>, toho blíž k JP1, ne do sousedního IO1.</li>
     <li><strong>Než začnete pájet přívod, určete jeho vodiče podle desky, ne podle barev.</strong> Pořadí pinů je GND / 3V3 / IO10. Prozvoňte, který vodič je spojený s mínusem desky: to je GND. Prostřední je 3V3, zbývající IO10. Potom kabel z desky vytáhněte.</li>
     <li><strong>Zásuvka v krabici:</strong> na každý pin připájejte dva zkroucené vodiče: jeden ze sondy #2 a jeden z přívodu. Spoje přetáhněte bužírkou a zásuvku dotáhněte maticí v prostředním otvoru. Sonda #2 zůstane celá uvnitř.</li>
   </ul>
@@ -809,7 +794,7 @@ html.bw .bw-only{display:inline}
 <tr><td>I²C nenajde 0x2A</td><td>Prohozené Dupont konce nebo nezapnuté napájení µŠup (IO4). Prozvoňte kabel podle tabulky B.</td></tr>
 <tr><td>Hmotnost skáče nebo je nesmyslná</td><td>Není dotažený čtyřpinový konektor tenzometru, nebo má studený spoj. Změřte odpory podle kroku 6.</td></tr>
 <tr><td>Hmotnost při zatížení klesá</td><td>Prohoďte A+ a A− (zelený a červený) na svorkách Clicku.</td></tr>
-<tr><td>Najde se jen 1 sonda nebo žádná</td><td>Nespojená propojka JP1 (krok 8), studený spoj v třípinovém konektoru, přívod v levém konektoru IO1 místo IO10 nebo prohozené vodiče.</td></tr>
+<tr><td>Najde se jen 1 sonda nebo žádná</td><td>Nespojená propojka JP1 (krok 8), studený spoj v třípinovém konektoru, přívod v konektoru IO1 místo IO10 nebo prohozené vodiče.</td></tr>
 <tr><td>V zimě se baterie nenabíjí</td><td>Je to v pořádku. Pod 0 °C nabíjení blokuje čidlo NTC, aby se Li-Ion nepoškodil. Váha jede z baterie.</td></tr>
 <tr><td>V létě se baterie nenabíjí</td><td>Krabice je na slunci a uvnitř je přes 50 °C. Přesuňte ji do stínu.</td></tr>
 <tr><td>Ráno hmotnost poskočí</td><td>Slunce ohřívá tenzometr. Přidejte stínítko.</td></tr>

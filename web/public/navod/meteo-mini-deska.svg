@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram pinout thumb" width="424" height="606" viewBox="-21.96 -6 424 606"><title>LaskaKit Meteo Mini v4.1</title><style>/* Styl pinoutů chiptron.cz – vkládá se přímo do SVG (embed), takže obrázek funguje i samostatně
+   (web, PNG přes resvg). Bez !important: základní písmo se dědí z kořene SVG. */
+
+.diagram {
+    font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 13px;
+}
+.bg { fill: #ffffff; }
+.title { font-size: 26px; font-weight: 700; fill: #0f172a; }
+.credit { font-size: 13px; font-weight: 600; fill: #94a3b8; }
+.trademark { font-size: 11px; fill: #94a3b8; }
+
+/* ---- deska ---- */
+.board { fill: #1f7a3a; stroke: #14532d; stroke-width: 2; }
+.board.black { fill: #1c1c1f; stroke: #000000; }
+.board.blue { fill: #1f5fbf; stroke: #173e7a; }
+.board.red { fill: #b3261e; stroke: #6f1410; }
+.board.purple { fill: #5f2a96; stroke: #3a1660; }
+.board.arduino { fill: #0f7c9c; stroke: #0a5870; }
+.board.tuya { fill: #1e88c8; stroke: #155f8c; }
+.board.white { fill: #f5f5f4; stroke: #a8a29e; }
+.board.alu { fill: #c9ced6; stroke: #8b94a3; }
+.art-alu .board-text { fill: #1f2937; }
+.art-white .board-text { fill: #27272a; }
+.art-white .outline { stroke: #52525b; }
+.art-tuya .antenna { fill: #2b95d6; }
+.art-tuya .antenna-trace { stroke: #e2b23c; }
+.art-black .chip, .art-black .ic { stroke: #52525b; stroke-width: 1.5; }
+.art-black .antenna { fill: #3f3f46; }
+.art-black .antenna-trace { stroke: #a1a1aa; }
+.art-blue .antenna { fill: #2a6ad0; }
+.art-blue .antenna-trace { stroke: #93c5fd; }
+.art-red .antenna { fill: #c9372e; }
+.art-red .antenna-trace { stroke: #fca5a5; }
+.art-purple .antenna { fill: #7039aa; }
+.art-purple .antenna-trace { stroke: #d8b4fe; }
+.hole-ring { fill: #e2b23c; stroke: #a16207; stroke-width: 1.5; }
+.hole { fill: #ffffff; }
+.usb { fill: #cbd5e1; stroke: #64748b; stroke-width: 2; }
+.usb-text { fill: #334155; font-size: 13px; font-weight: 700; dominant-baseline: central; }
+.chip { fill: #1f2937; }
+.chip-text { fill: #e5e7eb; font-size: 13px; font-weight: 700; dominant-baseline: central; }
+.chip-text.small { font-size: 10px; }
+.flash, .ic { fill: #1f2937; }
+.inductor { fill: #111827; stroke: #374151; stroke-width: 1; }
+.cap { fill: #c8a165; }
+.crystal { fill: #cbd5e1; stroke: #94a3b8; stroke-width: 1; }
+.crystal-top { fill: #e2e8f0; }
+.led { fill: #86efac; stroke: #f8fafc; stroke-width: 1; }
+.led-blue { fill: #60a5fa; stroke: #f8fafc; stroke-width: 1; }
+.led-red { fill: #ef4444; stroke: #f8fafc; stroke-width: 1; }
+.led-orange { fill: #fb923c; stroke: #f8fafc; stroke-width: 1; }
+.led-yellow { fill: #facc15; stroke: #f8fafc; stroke-width: 1; }
+.led-green { fill: #4ade80; stroke: #f8fafc; stroke-width: 1; }
+.led-white { fill: #f8fafc; stroke: #94a3b8; stroke-width: 1; }
+.res { fill: #27272a; stroke: #a1a1aa; stroke-width: 1; }
+.ceramic { fill: #f3d9d0; stroke: #a1a1aa; stroke-width: 1; }
+.ceramic-end { fill: #a1a1aa; }
+.ufl { fill: #a1a1aa; }
+.ufl-ring { fill: none; stroke: #e2b23c; stroke-width: 3; }
+.ufl-pin { fill: #27272a; }
+.connector { fill: #111827; stroke: #71717a; stroke-width: 1; }
+.connector-slot { fill: #3f3f46; }
+.connector-pin { stroke: #e2b23c; stroke-width: 1.2; fill: none; }
+.module { fill: #27272a; stroke: #52525b; stroke-width: 1; }
+.castellation { fill: #e2b23c; }
+.metal { fill: #d4d4d8; stroke: #a1a1aa; stroke-width: 1; }
+.tant { fill: #eab308; stroke: #a16207; stroke-width: 1; }
+.header { fill: #18181b; stroke: #3f3f46; stroke-width: 1.5; }
+.socket { fill: #1f2937; stroke: #111827; stroke-width: 1.5; }
+.socket-hole { fill: #4b5563; }
+.pin-square { fill: #e2b23c; }
+.lqfp-leads { fill: none; stroke: #a1a1aa; }
+.cut-line { fill: none; stroke: #a8a29e; stroke-width: 2; stroke-dasharray: 10 6; }
+.rgbled { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1; }
+.rgb-r { fill: #ef4444; }
+.rgb-g { fill: #22c55e; }
+.rgb-b { fill: #3b82f6; }
+/* samotný čip: pouzdro s vývody */
+.board.package { fill: #27272a; stroke: #52525b; }
+.lead { fill: #d4d4d8; stroke: #71717a; stroke-width: 1; }
+.pin1 { fill: #52525b; }
+.notch { fill: #3f3f46; }
+.package-name { fill: #e4e4e7; font-size: 13px; font-weight: 700; dominant-baseline: central; }
+.package-type { fill: #a1a1aa; font-size: 10px; font-weight: 600; dominant-baseline: central; }
+/* displej, šroubky, konektory JST */
+.camera { fill: #18181b; stroke: #52525b; stroke-width: 1.5; }
+.camera-lens { fill: #27272a; stroke: #71717a; stroke-width: 2; }
+.camera-glass { fill: #1e3a5f; stroke: #0b1220; stroke-width: 1; }
+.oled { fill: #27272a; stroke: #52525b; stroke-width: 1; }
+.oled-glass { fill: #18181b; }
+.oled-screen { fill: #0b1220; stroke: #1e3a5f; stroke-width: 1; }
+.screw { fill: #a1a1aa; stroke: #71717a; stroke-width: 1; }
+.screw-slot { stroke: #52525b; stroke-width: 1.2; fill: none; }
+.jst { fill: #e7e5e4; stroke: #a8a29e; stroke-width: 1; }
+.jst-inner { fill: #d6d3d1; }
+.jack { fill: #18181b; stroke: #52525b; stroke-width: 1; }
+.jack-hole { fill: #3f3f46; stroke: #71717a; stroke-width: 1; }
+.ecap { fill: #cbd5e1; stroke: #94a3b8; stroke-width: 1; }
+.ecap-minus { fill: none; stroke: #334155; stroke-width: 3; }
+.button { fill: #e5e7eb; stroke: #94a3b8; stroke-width: 1; }
+.button-cap { fill: #f8fafc; stroke: #cbd5e1; }
+.button-cap.cap-blue { fill: #2563eb; stroke: #1e40af; }
+.button-cap.cap-black { fill: #27272a; stroke: #09090b; }
+.board-text { fill: #f0fdf4; font-size: 12px; font-weight: 600; letter-spacing: 0.5px; }
+.board-text.small { font-size: 10px; }
+.board-text.tiny { font-size: 8.5px; }
+.board-text.micro { font-size: 7px; font-weight: 700; dominant-baseline: central; }
+.board-name { fill: #f0fdf4; font-size: 12.5px; font-weight: 600; letter-spacing: 1px; dominant-baseline: central; }
+.board-title { fill: #f0fdf4; font-size: 30px; font-weight: 600; dominant-baseline: central; }
+.shield { fill: #cbd5e1; stroke: #94a3b8; stroke-width: 1.5; }
+.shield-inner { fill: none; stroke: #e2e8f0; stroke-width: 1.5; }
+.shield-title { fill: #334155; font-size: 15px; font-weight: 700; dominant-baseline: central; }
+.shield-text { fill: #64748b; font-size: 11px; font-weight: 600; dominant-baseline: central; }
+.antenna { fill: #2f9e57; }
+.antenna-trace { fill: none; stroke: #e2b23c; stroke-width: 2; stroke-linejoin: round; }
+.outline { fill: none; stroke: #f0fdf4; stroke-width: 1.2; }
+.callout .pinlabel__leader { stroke: #334155; }
+.bottom-leader { fill: none; stroke: #94a3b8; stroke-width: 2; }
+.swd-label { fill: #334155; font-size: 11px; font-weight: 700; }
+.pad { fill: #e2b23c; stroke: #a16207; stroke-width: 2; }
+
+/* ---- popisky pinů ---- */
+.pinlabel__leader { stroke-width: 2; fill: none; }
+.pinlabel__text {
+    dominant-baseline: central;
+    fill: #ffffff;
+    font-weight: 700;
+    stroke-width: 0;
+    text-anchor: middle;
+}
+
+.gpio .pinlabel__body, .gpio .swatch__body { fill: #334155; }
+.gpio .pinlabel__leader { stroke: #334155; }
+.uart .pinlabel__body, .uart .swatch__body { fill: #7c3aed; }
+.uart .pinlabel__leader { stroke: #7c3aed; }
+.i2c .pinlabel__body, .i2c .swatch__body { fill: #0e7490; }
+.i2c .pinlabel__leader { stroke: #0e7490; }
+.spi .pinlabel__body, .spi .swatch__body { fill: #c2410c; }
+.spi .pinlabel__leader { stroke: #c2410c; }
+.adc .pinlabel__body, .adc .swatch__body { fill: #15803d; }
+.adc .pinlabel__leader { stroke: #15803d; }
+.pwr .pinlabel__body, .pwr .swatch__body { fill: #b91c1c; }
+.pwr .pinlabel__leader { stroke: #b91c1c; }
+.gnd .pinlabel__body, .gnd .swatch__body { fill: #111827; }
+.gnd .pinlabel__leader { stroke: #111827; }
+.ctrl .pinlabel__body, .ctrl .swatch__body { fill: #a16207; }
+.ctrl .pinlabel__leader { stroke: #a16207; }
+.touch .pinlabel__body, .touch .swatch__body { fill: #be185d; }
+.touch .pinlabel__leader { stroke: #be185d; }
+/* jméno pinu v Arduinu (D0/A0) – obrysový štítek */
+.alias .pinlabel__body, .alias .swatch__body { fill: #ffffff; stroke: #334155; stroke-width: 1.5; }
+.alias .pinlabel__leader { stroke: #334155; }
+.alias .pinlabel__text { fill: #0f172a; }
+.dac .pinlabel__body, .dac .swatch__body { fill: #4d7c0f; }
+.dac .pinlabel__leader { stroke: #4d7c0f; }
+.pwm .pinlabel__body, .pwm .swatch__body { fill: #1d4ed8; }
+.pwm .pinlabel__leader { stroke: #1d4ed8; }
+.i2s .pinlabel__body, .i2s .swatch__body { fill: #a21caf; }
+.i2s .pinlabel__leader { stroke: #a21caf; }
+.can .pinlabel__body, .can .swatch__body { fill: #78350f; }
+.can .pinlabel__leader { stroke: #78350f; }
+/* nezapojený pin a GPIO obsazené flash pamětí – šedé */
+.nc .pinlabel__body, .nc .swatch__body { fill: #cbd5e1; }
+.nc .pinlabel__leader { stroke: #94a3b8; }
+.nc .pinlabel__text { fill: #334155; }
+.flash .pinlabel__body, .flash .swatch__body { fill: #94a3b8; }
+.flash .pinlabel__leader { stroke: #94a3b8; }
+/* strapping pin – červený rámeček kolem názvu GPIO */
+.strap .pinlabel__body, .strap .swatch__body { stroke: #ef4444; stroke-width: 3; }
+.strap .swatch__body { fill: #334155; }
+
+.num .pinlabel__body { fill: #e2e8f0; }
+.num .pinlabel__leader { stroke: #94a3b8; }
+.num .pinlabel__text { fill: #334155; font-size: 12px; }
+
+.note .pinlabel__body, .dir .pinlabel__body { fill: #f1f5f9; stroke: #cbd5e1; stroke-width: 1; }
+.note .pinlabel__leader, .dir .pinlabel__leader { stroke: #cbd5e1; }
+.note .pinlabel__text { fill: #334155; font-weight: 500; }
+.dir .pinlabel__text { fill: #0f172a; font-size: 20px; font-weight: 700; }
+
+.spacer .pinlabel__body, .spacer .pinlabel__leader { fill: none; stroke: none; }
+.after-spacer .pinlabel__leader { stroke: none; }
+
+/* ---- legenda ---- */
+.legend__body { fill: none; }
+.legendentry text { fill: #334155; dominant-baseline: central; font-weight: 600; }
+</style><g class="art-red"><polygon class="board red" points="381.84,0 396.24,14.4 396.24,579.96 381.84,594.36 349.68,594.36 335.28,579.96 335.28,525.78 60.96,525.78 60.96,579.96 46.56,594.36 14.4,594.36 0,579.96 0,14.4 14.4,0"/><rect class="hole" x="-0.12" y="243.84" width="38.4" height="15.24" rx="2.4"/><rect class="hole" x="-0.12" y="304.8" width="38.4" height="15.24" rx="2.4"/><rect class="shield" x="119.04" y="393.6" width="158.4" height="139.2" rx="6.0"/><rect class="shield-inner" x="125.04" y="399.6" width="146.4" height="127.2" rx="3.6"/><rect class="antenna" x="119.04" y="525.6" width="158.4" height="67.2" rx="4.8"/><path class="antenna-trace" d="M131.04 536.4 V553.2 H145.44 V536.4 H159.84 V553.2 H174.24 V536.4 H188.64 V553.2 H203.04 V536.4 H217.44 V553.2 H231.84 V536.4 H246.24 V553.2 H260.64"/><rect class="ic" x="192.0" y="126.48" width="36.0" height="36.0" rx="2.4"/><rect class="ic" x="126.12" y="266.64" width="36.0" height="36.0" rx="2.4"/><rect class="ic" x="196.8" y="268.44" width="24.0" height="24.0" rx="2.4"/><rect class="ic" x="260.76" y="268.44" width="24.0" height="24.0" rx="2.4"/><rect class="button" x="329.76" y="96.96" width="31.2" height="79.2" rx="4.8"/><circle class="button-cap cap-black" cx="345.36" cy="136.56" r="10.92"/><rect class="button" x="356.28" y="450.84" width="31.2" height="43.2" rx="4.8"/><circle class="button-cap" cx="371.88" cy="472.44" r="10.92"/><rect class="button" x="283.2" y="0.0" width="43.2" height="21.6" rx="4.8"/><circle class="button-cap" cx="304.8" cy="10.8" r="7.56"/><rect class="rgbled" x="18.48" y="346.2" width="24.0" height="24.0" rx="3.0"/><circle class="rgb-r" cx="36.48" cy="362.52" r="2.16"/><circle class="rgb-g" cx="36.48" cy="353.88" r="2.16"/><circle class="rgb-b" cx="25.68" cy="358.2" r="2.16"/><rect class="led-red" x="365.88" y="423.72" width="19.2" height="9.6" rx="1.8"/><rect class="led-green" x="365.88" y="409.44" width="19.2" height="9.6" rx="1.8"/><rect class="jst" x="324.24" y="218.34" width="72" height="51.0" rx="3.6" transform="rotate(90 360.24 243.84)"/><rect class="jst-inner" x="331.44" y="232.37" width="57.6" height="22.95" rx="2.4" transform="rotate(90 360.24 243.84)"/><rect class="jst" x="312.24" y="317.4" width="96" height="51.0" rx="3.6" transform="rotate(90 360.24 342.9)"/><rect class="jst-inner" x="321.84" y="331.42" width="76.8" height="22.95" rx="2.4" transform="rotate(90 360.24 342.9)"/><rect class="jst" x="6.24" y="398.17" width="60" height="51.0" rx="3.6" transform="rotate(90 36.24 423.67)"/><rect class="jst-inner" x="12.24" y="412.2" width="48.0" height="22.95" rx="2.4" transform="rotate(90 36.24 423.67)"/><rect class="jst" x="6.24" y="469.8" width="60" height="51.0" rx="3.6" transform="rotate(90 36.24 495.3)"/><rect class="jst-inner" x="12.24" y="483.83" width="48.0" height="22.95" rx="2.4" transform="rotate(90 36.24 495.3)"/><rect class="jst" x="185.04" y="-8.4" width="72" height="93.6" rx="3.6"/><rect class="jst-inner" x="192.24" y="17.34" width="57.6" height="42.12" rx="2.4"/><rect class="jst" x="78.24" y="-8.4" width="72" height="93.6" rx="3.6"/><rect class="jst-inner" x="85.44" y="17.34" width="57.6" height="42.12" rx="2.4"/><rect class="usb" x="-15.96" y="108.6" width="106.8" height="87.6" rx="14.4" transform="rotate(90 37.44 152.4)"/><text class="board-text tiny" x="336.24" y="472.44" text-anchor="middle">RESET</text><text class="board-text tiny" x="309.84" y="136.56" text-anchor="middle">ON/OFF</text><text class="board-text tiny" x="300.24" y="36" text-anchor="start">IO5</text><circle class="hole-ring" cx="365.76" cy="30.48" r="19.2"/><circle class="hole" cx="365.76" cy="30.48" r="12.6"/><circle class="hole-ring" cx="30.48" cy="30.48" r="19.2"/><circle class="hole" cx="30.48" cy="30.48" r="12.6"/><circle class="hole-ring" cx="365.76" cy="563.88" r="19.2"/><circle class="hole" cx="365.76" cy="563.88" r="12.6"/><circle class="hole-ring" cx="30.48" cy="563.88" r="19.2"/><circle class="hole" cx="30.48" cy="563.88" r="12.6"/><rect class="pad square pad-p1" data-pin="1" x="345.15" y="221.84000000000003" width="7.999999999999972" height="7.999999999999972" rx="1.5"/><circle class="pad pad-p2" data-pin="2" cx="349.15" cy="237.84" r="3.999999999999986"/><circle class="pad pad-p3" data-pin="3" cx="349.15" cy="249.84" r="3.999999999999986"/><circle class="pad pad-p4" data-pin="4" cx="349.15" cy="261.84" r="3.999999999999986"/><rect class="pad square pad-p5" data-pin="5" x="345.15" y="308.9" width="7.999999999999972" height="7.999999999999972" rx="1.5"/><circle class="pad pad-p6" data-pin="6" cx="349.15" cy="324.9" r="3.999999999999986"/><circle class="pad pad-p7" data-pin="7" cx="349.15" cy="336.9" r="3.999999999999986"/><circle class="pad pad-p8" data-pin="8" cx="349.15" cy="348.9" r="3.999999999999986"/><circle class="pad pad-p9" data-pin="9" cx="349.15" cy="360.9" r="3.999999999999986"/><circle class="pad pad-p10" data-pin="10" cx="349.15" cy="372.9" r="3.999999999999986"/><rect class="pad square pad-p11" data-pin="11" x="43.09000000000002" y="431.67" width="7.999999999999972" height="7.999999999999972" rx="1.5"/><circle class="pad pad-p12" data-pin="12" cx="47.09" cy="423.67" r="3.999999999999986"/><circle class="pad pad-p13" data-pin="13" cx="47.09" cy="411.67" r="3.999999999999986"/><rect class="pad square pad-p14" data-pin="14" x="43.09000000000002" y="503.3" width="7.999999999999972" height="7.999999999999972" rx="1.5"/><circle class="pad pad-p15" data-pin="15" cx="47.09" cy="495.3" r="3.999999999999986"/><circle class="pad pad-p16" data-pin="16" cx="47.09" cy="483.3" r="3.999999999999986"/><circle class="pad pad-p17" data-pin="17" cx="208.98" cy="59.46" r="3.999999999999986"/><rect class="pad square pad-p18" data-pin="18" x="228.98000000000002" y="55.460000000000015" width="7.999999999999972" height="7.999999999999972" rx="1.5"/><circle class="pad pad-p19" data-pin="19" cx="102.3" cy="59.46" r="3.999999999999986"/><rect class="pad square pad-p20" data-pin="20" x="122.30000000000001" y="55.460000000000015" width="7.999999999999972" height="7.999999999999972" rx="1.5"/></g></svg>

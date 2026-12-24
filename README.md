@@ -53,3 +53,5 @@ firmware/build.sh                              # přeloží firmware (arduino-cl
 ## Licence
 
 MIT.
+
+Výjimka: `web/public/navod/meteo-mini-*.svg` jsou kresby z [chiptron.cz](https://chiptron.cz/pinouty/laskakit-meteo-mini-pinout/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.cs), upraveno.

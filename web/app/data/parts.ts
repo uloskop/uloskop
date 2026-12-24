@@ -29,9 +29,12 @@ export const parts: Part[] = [
 ]
 
 export const tools: Part[] = [
-  { id: 'pajka', name: 'Páječka s tenkým hrotem a regulací teploty', qty: '1', use: 'Bez pájení váhu nesestavíte. Přidejte trubičkový cín a tavidlo.', links: [{ shop: 'LaskaKit', url: 'https://www.laskakit.cz/yihua-928d-v---digitalni-hrotova-pajka-s-regulaci-teploty/' }] },
-  { id: 'multimetr', name: 'Multimetr', qty: '1', use: 'Kontrola polarity a spojů. Stačí levný, který měří napětí, odpor a pípá při prozvánění.' },
-  { id: 'vrtacka', name: 'Vrtačka a stupňovitý vrták do 13 mm', qty: '1', use: 'Otvory pro konektory v krabici' },
+  { id: 'pajka', name: 'Páječka s regulací teploty, například Yihua 928D-V', qty: '1', use: 'Bez pájení váhu nesestavíte.', links: [{ shop: 'LaskaKit', url: 'https://www.laskakit.cz/yihua-928d-v---digitalni-hrotova-pajka-s-regulaci-teploty/' }] },
+  { id: 'cin', name: 'Trubičkový cín 0,5 mm', qty: '1', use: 'Na konektory a propojku JP1', links: [{ shop: 'LaskaKit', url: 'https://www.laskakit.cz/trubickova-pajka-sn-99-3-cu-0-7-0-5mm-50g/' }] },
+  { id: 'multimetr', name: 'Multimetr s prozváněčkou, například XL830L', qty: '1', use: 'Kontrola polarity a spojů', links: [{ shop: 'Hadex', url: 'https://www.hadex.cz/p/r119-multimetr-xl830l' }] },
+  { id: 'kleste', name: 'Odizolovací kleště na tenké vodiče, například iFixit (30–10 AWG)', qty: '1', use: 'Stažení izolace z kabelů. Běžné kleště od 0,2 mm² tenké vodiče konektorů JST nechytí.', links: [{ shop: 'Alza', url: 'https://www.alza.cz/hobby/ifixit-mandible-wire-strippers-d13073391.htm' }] },
+  { id: 'buzirky', name: 'Sada smršťovacích bužírek', qty: '1', use: 'Izolace každého spoje', links: [{ shop: 'LaskaKit', url: 'https://www.laskakit.cz/laskakit-sada-smrstovacich-buzirek-v-boxu-560ks/' }] },
+  { id: 'vrtacka', name: 'Vrtačka a stupňovitý vrták se stupněm 13 mm', qty: '1', use: 'Otvory pro konektory v krabici' },
 ]
 
 export const hasAffiliate = [...parts, ...tools].some(p => p.links?.some(l => l.affiliate))

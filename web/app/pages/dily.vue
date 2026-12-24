@@ -46,6 +46,7 @@ async function copyPrompt() {
       <p v-if="hasAffiliate" id="affiliate" class="notice">
         <strong>Reklama:</strong> odkazy označené „Affiliate“ jsou partnerské. Když přes ně nakoupíte, obchod nám zaplatí provizi a tím projekt podpoří. Vás to nestojí nic navíc.
       </p>
+      <p v-else class="text-base text-muted-foreground">Některé odkazy mohou být partnerské (affiliate). Každý, ze kterého máme provizi, u tlačítka označíme.</p>
       <p class="notice">
         <strong>Váha je v rané fázi vývoje.</strong> Zatím jsme ji zkoušeli krátce a jen uvnitř. Dlouhodobý provoz venku se solárním panelem a teploměry ještě ověřený není, proto počítejte s možnými chybami. Stavíte a používáte ji na vlastní odpovědnost. Za případné škody neodpovídáme v rozsahu, v jakém to zákon dovoluje.
       </p>
@@ -58,7 +59,7 @@ async function copyPrompt() {
     <section class="space-y-4">
       <h2>Nářadí, bez kterého to nepůjde</h2>
       <PartList :items="tools" />
-      <p class="text-base text-muted-foreground">Drobné nářadí, jako kleště a šroubováky, je vypsané v&nbsp;<a href="/navod/" class="font-bold underline underline-offset-4">návodu</a>.</p>
+      <p class="text-base text-muted-foreground">Drobné nářadí, jako štípačky a šroubováky, je vypsané v&nbsp;<a href="/navod/" class="font-bold underline underline-offset-4">návodu</a>.</p>
     </section>
     <section class="space-y-4">
       <h2>Nechte si nákup připravit od Claude</h2>
