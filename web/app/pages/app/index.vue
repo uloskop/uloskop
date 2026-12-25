@@ -125,6 +125,7 @@ async function onCreateSubmit() {
   const trimmedName = newName.value.trim()
   if (!trimmedName) {
     createError.value = t('Zadejte prosím název váhy.', 'Please enter a name for the scale.')
+    focusField('scale-name')
     return
   }
 
@@ -142,6 +143,7 @@ async function onCreateSubmit() {
   }
   catch (err) {
     createError.value = err instanceof Error ? err.message : t('Váhu se nepodařilo přidat.', 'Could not add the scale.')
+    focusField('scale-name')
   }
   finally {
     creating.value = false
@@ -337,7 +339,7 @@ onMounted(() => {
               maxlength="60"
               required
               :placeholder="t('Např. Úl č. 3', 'e.g. Hive 3')"
-              :disabled="creating"
+              :readonly="creating"
             />
           </div>
 

@@ -74,7 +74,7 @@ dt {
   font-size: 1rem;
 }
 dt svg { width: 1.2rem; color: var(--muted-foreground); }
-.readings > div:first-child svg { color: #ffba32; }
+.readings > div:first-child svg { color: var(--color-honey); }
 dd {
   margin-top: .35rem;
   font-size: clamp(1.3rem, 2.45vw, 2rem);

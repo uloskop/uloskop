@@ -11,7 +11,7 @@ defineProps<{ title: string }>()
         <h1 class="mb-6 text-[clamp(2rem,4vw,2.6rem)]">{{ title }}</h1>
         <slot />
       </CardContent>
-      <div class="hidden min-h-[26rem] bg-[url(/img/vcelnice.webp)] bg-cover bg-[position:79%_center] md:block" />
+      <div class="hidden min-h-[26rem] bg-[url(/img/vcelnice-1600.webp)] bg-cover bg-[position:79%_center] md:block" />
     </Card>
   </div>
 </template>

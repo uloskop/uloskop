@@ -35,6 +35,7 @@ async function onSubmit() {
   }
   catch (err) {
     errorMessage.value = err instanceof Error ? err.message : t('Přihlášení se nezdařilo.', 'Sign-in failed.')
+    focusField('login-password')
   }
   finally {
     submitting.value = false
@@ -62,7 +63,7 @@ async function onSubmit() {
           name="email"
           autocomplete="email"
           required
-          :disabled="submitting"
+          :readonly="submitting"
         />
       </div>
 
@@ -75,7 +76,7 @@ async function onSubmit() {
           name="password"
           autocomplete="current-password"
           required
-          :disabled="submitting"
+          :readonly="submitting"
         />
       </div>
 

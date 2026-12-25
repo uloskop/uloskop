@@ -29,6 +29,7 @@ async function onSubmit() {
   }
   catch (err) {
     errorMessage.value = err instanceof Error ? err.message : t('Požadavek se nepodařilo odeslat.', 'Could not send the request.')
+    focusField('forgot-email')
   }
   finally {
     submitting.value = false
@@ -70,7 +71,7 @@ async function onSubmit() {
           name="email"
           autocomplete="email"
           required
-          :disabled="submitting"
+          :readonly="submitting"
         />
       </div>
 

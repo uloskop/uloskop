@@ -29,6 +29,7 @@ async function onSubmit() {
   }
   if (password.value.length < 10) {
     errorMessage.value = t('Heslo musí mít alespoň 10 znaků.', 'The password must have at least 10 characters.')
+    focusField('new-password')
     return
   }
 
@@ -47,6 +48,7 @@ async function onSubmit() {
   }
   catch (err) {
     errorMessage.value = err instanceof Error ? err.message : t('Registraci se nepodařilo dokončit.', 'Could not finish the sign-up.')
+    focusField('new-password')
   }
   finally {
     submitting.value = false
@@ -94,7 +96,7 @@ async function onSubmit() {
           maxlength="200"
           required
           aria-describedby="new-password-hint"
-          :disabled="submitting"
+          :readonly="submitting"
         />
         <p id="new-password-hint" class="text-sm text-muted-foreground">
           {{ t('Heslo musí mít alespoň 10 znaků.', 'The password must have at least 10 characters.') }}

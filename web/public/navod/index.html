@@ -272,7 +272,7 @@ html.bw .bw-only{display:inline}
 <h2 class="newpage"><span class="n">02</span>Díly na jednu váhu</h2>
 <p>Před začátkem si díly rozložte a odškrtejte. Spotřební materiál ze spodní části tabulky vystačí na několik vah. Odkazy do obchodů najdete na stránce <a href="https://uloskop.cz/dily/">uloskop.cz/dily</a>.</p>
 <div class="tbl"><table>
-<tr><th style="width:30px"></th><th>Díl</th><th>Ks</th><th>K čemu slouží</th></tr>
+<tr><th style="width:30px" aria-label="Hotovo"></th><th>Díl</th><th>Ks</th><th>K čemu slouží</th></tr>
 <tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/dily/#vaha">Plošinová váha Steinberg SBS-PF-150/10A</a>, 150 kg, 50 × 40 cm</td><td class="c">1</td><td>Rám, plošina a tenzometr. Původní indikátor se nepoužije.</td></tr>
 <tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/dily/#deska">LaskaKit Meteo Mini v4.1</a> (ESP32-C3)</td><td class="c">1</td><td>Řídicí deska s Wi-Fi a solární nabíječkou</td></tr>
 <tr><td><span class="box"></span></td><td><a href="https://uloskop.cz/dily/#prevodnik">MIKROE Load Cell 2 Click</a> (NAU7802)</td><td class="c">1</td><td>24bitový převodník pro tenzometr</td></tr>
@@ -289,7 +289,7 @@ html.bw .bw-only{display:inline}
 <tr><td><span class="box"></span></td><td>Šroub M5 × 10 nerez s půlkulatou hlavou + matice M5</td><td class="c">4+4</td><td>Upevnění krabice k rámu váhy</td></tr>
 <tr><td><span class="box"></span></td><td>Nosná destička z PETG (3D tisk)</td><td class="c">1</td><td>Podklad pro desky v krabici</td></tr>
 <tr><td><span class="box"></span></td><td>Silikagel (pohlcovač vlhkosti)</td><td class="c">1 sáček</td><td>Proti kondenzaci v krabici</td></tr>
-<tr><th></th><th colspan="3">Společný spotřební materiál</th></tr>
+<tr><td style="background:var(--code-bg)"></td><th colspan="3">Společný spotřební materiál</th></tr>
 <tr><td><span class="box"></span></td><td colspan="3">Neutrální sanitární silikon · ochranný lak na osazené DPS · smršťovací bužírky · stahovací pásky · oboustranná lepicí páska · propojovací drát 24AWG · cín</td></tr>
 </table></div>
 
@@ -854,6 +854,14 @@ Podklady: dokumentace LaskaKit Meteo Mini, MIKROE Load Cell 2 Click, knihovna Sp
 document.querySelectorAll('#wires path, #wires2 path').forEach(function(p){
   var c = p.cloneNode(); c.setAttribute('class','casing'); p.parentNode.insertBefore(c, p);
 });
+// Diagrams and tables wider than the window can also be scrolled with the keyboard.
+function scrollable(){
+  document.querySelectorAll('.diagram, .tbl').forEach(function(d){
+    if (d.scrollWidth > d.clientWidth) { d.tabIndex = 0; d.setAttribute('role','group'); d.setAttribute('aria-label','Obsah jde posouvat do stran'); }
+    else { d.removeAttribute('tabindex'); d.removeAttribute('role'); d.removeAttribute('aria-label'); }
+  });
+}
+scrollable(); addEventListener('load', scrollable); addEventListener('resize', scrollable);
 </script>
 <script src="/site-chrome.js"></script>
 </body>

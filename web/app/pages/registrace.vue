@@ -31,6 +31,7 @@ async function onSubmit() {
   }
   catch (err) {
     errorMessage.value = err instanceof Error ? err.message : t('Registraci se nepodařilo dokončit.', 'Could not finish the sign-up.')
+    focusField('reg-email')
   }
   finally {
     submitting.value = false
@@ -75,7 +76,7 @@ async function onSubmit() {
           name="email"
           autocomplete="email"
           required
-          :disabled="submitting"
+          :readonly="submitting"
         />
       </div>
 

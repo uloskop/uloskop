@@ -15,7 +15,6 @@ const siteName = computed(() => config.public.siteName)
 const selfHostUrl = computed(() => config.public.repoUrl ? `${config.public.repoUrl}${en ? '/blob/main/README.en.md#run-your-own-server' : '#spuštění-na-vlastním-serveru'}` : '')
 
 const metaDescription = t('Návod na stavbu úlové váhy s Wi-Fi a bezplatné místo pro vaše data.', 'How to build a beehive scale with Wi-Fi, with free storage for your data.')
-const heroImageSrc = '/img/vcelnice.webp'
 
 useHead(() => ({
   title: siteName.value,
@@ -164,7 +163,7 @@ function buildDemoData() {
     {
       label: t('Naměřená hmotnost', 'Measured weight'),
       values: kg,
-      color: '#146347',
+      color: chartColors.green,
       width: 2,
       unit: 'kg',
       decimals: 2,
@@ -172,7 +171,7 @@ function buildDemoData() {
     {
       label: t('bez zásahů včelaře', 'without beekeeper changes'),
       values: netRaw,
-      color: '#ac4c12',
+      color: chartColors.orange,
       width: 2,
       dash: [6, 4],
       unit: 'kg',
@@ -215,8 +214,13 @@ const demo = buildDemoData()
           </div>
         </div>
       </div>
-      <img :src="heroImageSrc" :alt="t('Dřevěný úl na plošinové váze se solárním panelem na rozkvetlé louce', 'A wooden beehive on a platform scale with a solar panel in a flowering meadow')"
-        width="1983" height="793" fetchpriority="high">
+      <picture>
+        <!-- The right part of the same picture: phones never show the rest. -->
+        <source media="(max-width: 33rem)" type="image/avif" srcset="/img/vcelnice-mobil.avif" width="900" height="648">
+        <source type="image/avif" srcset="/img/vcelnice-1200.avif 1200w, /img/vcelnice-1600.avif 1600w, /img/vcelnice-1983.avif 1983w" sizes="(max-width: 54rem) 60rem, 108vw">
+        <img src="/img/vcelnice.webp" :alt="t('Dřevěný úl na plošinové váze se solárním panelem na rozkvetlé louce', 'A wooden beehive on a platform scale with a solar panel in a flowering meadow')"
+          width="1983" height="793" fetchpriority="high">
+      </picture>
     </section>
 
     <section id="funkce" class="shell py-10 lg:py-13">
@@ -272,7 +276,7 @@ const demo = buildDemoData()
         <CardContent class="px-3 sm:px-6">
           <h3 class="mb-3">{{ t('Hmotnost úlu', 'Hive weight') }}</h3>
           <ClientOnly>
-            <WeightChart
+            <LazyWeightChart
               :timestamps="demo.ts"
               :series="demo.series"
               :events="demo.events"
@@ -327,6 +331,7 @@ const demo = buildDemoData()
   isolation: isolate;
   background: #ffefd2;
 }
+.meadow picture { display: contents; }
 .meadow img {
   position: absolute;
   inset: 0;

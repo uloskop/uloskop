@@ -173,7 +173,7 @@ footer a:focus-visible { outline-color: #ffba32; box-shadow: none; }
 .form-error {
   background: #fff0ec;
   color: var(--destructive);
-  border-left: 4px solid;
+  border: 1px solid;
 }
 
 /* Shared shadcn surfaces and controls */

@@ -46,6 +46,23 @@ const hasData = computed(() => {
   return props.series.some(s => s.values.some(v => v !== null && v !== undefined && Number.isFinite(v)))
 })
 
+// What the picture shows, in words for screen readers.
+const summary = computed(() => [
+  ...props.series.flatMap((s) => {
+    const values = s.values.filter(v => v != null)
+    if (!values.length) return []
+    const text = (v: number) => `${formatNumber(v, s.decimals ?? 2)} ${s.unit}`
+    let min = values[0]!
+    let max = min
+    for (const v of values) {
+      if (v < min) min = v
+      if (v > max) max = v
+    }
+    return t(`${s.label}: nejméně ${text(min)}, nejvíce ${text(max)}, naposledy ${text(values.at(-1)!)}.`, `${s.label}: lowest ${text(min)}, highest ${text(max)}, latest ${text(values.at(-1)!)}.`)
+  }),
+  ...props.events.map(ev => `${formatShortDateTime(ev.ts)}: ${ev.label || formatDeltaKg(ev.delta, 1)}.`),
+].join(' '))
+
 function destroyPlot() {
   if (plot) {
     plot.destroy()
@@ -122,7 +139,7 @@ function buildPlot() {
             if (x < u.bbox.left || x > u.bbox.left + u.bbox.width) continue
 
             const isSwarm = ev.kind === 'roj?'
-            ctx.strokeStyle = isSwarm ? '#a52e20' : '#146347'
+            ctx.strokeStyle = isSwarm ? chartColors.red : chartColors.green
             ctx.lineWidth = 1.5 * dpr
             ctx.setLineDash([4 * dpr, 4 * dpr])
             ctx.beginPath()
@@ -144,12 +161,12 @@ function buildPlot() {
               }
               bx = Math.max(u.bbox.left, bx)
               const by = top + 4 * dpr
-              ctx.fillStyle = '#fff1c8'
-              ctx.strokeStyle = isSwarm ? '#a52e20' : '#146347'
+              ctx.fillStyle = chartColors.label
+              ctx.strokeStyle = isSwarm ? chartColors.red : chartColors.green
               ctx.lineWidth = 1 * dpr
               ctx.fillRect(bx, by, boxW, boxH)
               ctx.strokeRect(bx, by, boxW, boxH)
-              ctx.fillStyle = '#182f26'
+              ctx.fillStyle = chartColors.text
               ctx.textBaseline = 'middle'
               ctx.textAlign = 'left'
               ctx.fillText(tag, bx + padX, by + boxH / 2)
@@ -190,21 +207,21 @@ function buildPlot() {
     series: uSeries,
     axes: [
       {
-        stroke: '#415649',
+        stroke: chartColors.axis,
         font: '14px "Atkinson Hyperlegible", sans-serif',
-        grid: { stroke: '#dde4d9', width: 1 },
-        ticks: { stroke: '#dde4d9', width: 1 },
+        grid: { stroke: chartColors.grid, width: 1 },
+        ticks: { stroke: chartColors.grid, width: 1 },
         // Beyond 36 hours, labels show only the date. Allow at most one tick per day.
         space: (_u, _idx, _min, _max, pixels) =>
           spanSec > 36 * 3600 ? Math.max(56, pixels * 86400 / spanSec * 0.95) : 56,
         values: (_u, splits) => splits.map(v => formatChartAxisTick(v, spanSec)),
       },
       {
-        stroke: '#415649',
+        stroke: chartColors.axis,
         font: '14px "Atkinson Hyperlegible", sans-serif',
         size: props.compact ? 62 : 72,
-        grid: { stroke: '#dde4d9', width: 1 },
-        ticks: { stroke: '#dde4d9', width: 1 },
+        grid: { stroke: chartColors.grid, width: 1 },
+        ticks: { stroke: chartColors.grid, width: 1 },
         values: (_u, splits) =>
           splits.map(v => (v == null ? '' : `${formatNumber(v, 1)}${unit ? ` ${unit}` : ''}`)),
       },
@@ -271,6 +288,7 @@ onBeforeUnmount(() => {
       :aria-label="ariaLabel"
       class="w-full overflow-hidden"
     />
+    <p v-if="hasData" class="sr-only">{{ summary }}</p>
     <div
       v-else
       class="flex items-center justify-center rounded-md border border-border bg-secondary/50 px-4 py-10 text-center text-muted-foreground"

@@ -45,7 +45,7 @@ const weightSeries = computed<ChartSeriesSpec[]>(() => {
     {
       label: t('Naměřená hmotnost', 'Measured weight'),
       values: props.seriesData.kg,
-      color: '#146347',
+      color: chartColors.green,
       width: 2,
       unit: 'kg',
       decimals: 2,
@@ -56,7 +56,7 @@ const weightSeries = computed<ChartSeriesSpec[]>(() => {
     list.push({
       label: t('bez zásahů včelaře', 'without beekeeper changes'),
       values: props.seriesData.net,
-      color: '#ac4c12',
+      color: chartColors.orange,
       width: 2,
       dash: [6, 4],
       unit: 'kg',
@@ -91,7 +91,7 @@ const tempSeries = computed<ChartSeriesSpec[]>(() => {
     list.push({
       label: t('venku', 'outside'),
       values: tempChart.value.outdoor,
-      color: '#176480',
+      color: chartColors.blue,
       width: 2,
       unit: '°C',
       decimals: 1,
@@ -102,7 +102,7 @@ const tempSeries = computed<ChartSeriesSpec[]>(() => {
     list.push({
       label: t('pod úlem', 'under the hive'),
       values: tempChart.value.cell,
-      color: '#a52e20',
+      color: chartColors.red,
       width: 2,
       unit: '°C',
       decimals: 1,
@@ -112,7 +112,7 @@ const tempSeries = computed<ChartSeriesSpec[]>(() => {
     list.push({
       label: t('v krabici', 'in the box'),
       values: tempChart.value.box,
-      color: '#146347',
+      color: chartColors.green,
       width: 2,
       dash: [5, 4],
       unit: '°C',
@@ -128,7 +128,7 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
     {
       label: t('Napětí baterie', 'Battery voltage'),
       values: props.seriesData.vbat,
-      color: '#176480',
+      color: chartColors.blue,
       width: 2,
       unit: 'V',
       decimals: 2,
@@ -230,7 +230,7 @@ const batterySeries = computed<ChartSeriesSpec[]>(() => {
         <ClientOnly>
           <WeightChart
             :timestamps="rain.ts"
-            :series="[{ label: rain.daily ? t('Srážky za den', 'Rain per day') : t('Srážky za hodinu', 'Rain per hour'), values: rain.mm, color: '#176480', unit: 'mm', decimals: 1, bars: true }]"
+            :series="[{ label: rain.daily ? t('Srážky za den', 'Rain per day') : t('Srážky za hodinu', 'Rain per hour'), values: rain.mm, color: chartColors.blue, unit: 'mm', decimals: 1, bars: true }]"
             :range-days="days"
             :height="200"
             :aria-label="t('Graf srážek', 'Rain chart')"

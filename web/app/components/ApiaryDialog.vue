@@ -103,6 +103,7 @@ async function onSubmit() {
   const trimmed = name.value.trim()
   if (!trimmed) {
     error.value = t('Zadejte prosím název stanoviště.', 'Please enter a name for the apiary.')
+    focusField('apiary-name')
     return
   }
   if (hasCoords.value && !position.value) {
@@ -121,6 +122,7 @@ async function onSubmit() {
   }
   catch (err) {
     error.value = err instanceof Error ? err.message : t('Stanoviště se nepodařilo uložit.', 'Could not save the apiary.')
+    focusField('apiary-name')
   }
   finally {
     saving.value = false
@@ -168,7 +170,7 @@ async function onConfirmDelete() {
             maxlength="80"
             required
             :placeholder="t('Např. Zahrada za stodolou', 'e.g. Garden behind the barn')"
-            :disabled="saving"
+            :readonly="saving"
           />
         </div>
 
@@ -206,11 +208,11 @@ async function onConfirmDelete() {
           <div class="grid grid-cols-2 gap-3">
             <div class="space-y-1.5">
               <Label for="apiary-lat">{{ t('Zeměpisná šířka', 'Latitude') }}</Label>
-              <Input id="apiary-lat" v-model="latText" inputmode="decimal" autocomplete="off" :placeholder="t('např. 49,19506', 'e.g. 49.19506')" :disabled="saving" />
+              <Input id="apiary-lat" v-model="latText" inputmode="decimal" autocomplete="off" :placeholder="t('např. 49,19506', 'e.g. 49.19506')" :readonly="saving" />
             </div>
             <div class="space-y-1.5">
               <Label for="apiary-lon">{{ t('Zeměpisná délka', 'Longitude') }}</Label>
-              <Input id="apiary-lon" v-model="lonText" inputmode="decimal" autocomplete="off" :placeholder="t('např. 16,60684', 'e.g. 16.60684')" :disabled="saving" />
+              <Input id="apiary-lon" v-model="lonText" inputmode="decimal" autocomplete="off" :placeholder="t('např. 16,60684', 'e.g. 16.60684')" :readonly="saving" />
             </div>
           </div>
           <Button v-if="hasCoords" type="button" variant="ghost" class="-ml-3" :disabled="saving" @click="position = null">

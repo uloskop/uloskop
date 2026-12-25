@@ -187,6 +187,7 @@ async function onSaveSettings() {
   const trimmedName = editName.value.trim()
   if (!trimmedName) {
     settingsError.value = t('Název váhy nesmí být prázdný.', 'The name cannot be empty.')
+    focusField('edit-scale-name')
     return
   }
 
@@ -214,6 +215,7 @@ async function onSaveSettings() {
   }
   catch (err) {
     settingsError.value = err instanceof Error ? err.message : t('Změny se nepodařilo uložit.', 'Could not save the changes.')
+    focusField('edit-scale-name')
   }
   finally {
     savingSettings.value = false
@@ -490,7 +492,7 @@ watch(days, () => {
                         type="text"
                         maxlength="60"
                         required
-                        :disabled="savingSettings"
+                        :readonly="savingSettings"
                       />
                     </div>
 

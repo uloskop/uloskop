@@ -57,6 +57,7 @@ async function onDeleteAccount() {
   deleteError.value = ''
   if (user.value?.has_password && !deletePassword.value) {
     deleteError.value = t('Zadejte své aktuální heslo.', 'Enter your current password.')
+    focusField('delete-account-password')
     return
   }
 
@@ -73,6 +74,7 @@ async function onDeleteAccount() {
   }
   catch (err) {
     deleteError.value = err instanceof Error ? err.message : t('Účet se nepodařilo smazat.', 'Could not delete the account.')
+    focusField('delete-account-password')
   }
   finally {
     deleting.value = false
@@ -170,7 +172,7 @@ async function onDeleteAccount() {
               name="password"
               autocomplete="current-password"
               required
-              :disabled="deleting"
+              :readonly="deleting"
             />
           </div>
 

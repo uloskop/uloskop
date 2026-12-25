@@ -43,7 +43,7 @@ const weightSeries = computed<ChartSeriesSpec[]>(() => {
     {
       label: t('Hmotnost', 'Weight'),
       values: seriesData.value.kg,
-      color: '#146347',
+      color: chartColors.green,
       width: 2,
       unit: 'kg',
       decimals: 2,
@@ -55,7 +55,7 @@ const weightSeries = computed<ChartSeriesSpec[]>(() => {
     {
       label: t('bez zásahů včelaře', 'without beekeeper changes'),
       values: seriesData.value.net,
-      color: '#ac4c12',
+      color: chartColors.orange,
       width: 2,
       dash: [5, 4],
       unit: 'kg',
@@ -90,74 +90,76 @@ onMounted(async () => {
 </script>
 
 <template>
-  <Card class="w-full p-3 sm:p-4">
-    <p v-if="invalid" class="py-6 text-center text-base text-muted-foreground">
-      {{ t('Graf není dostupný.', 'The chart is not available.') }}
-    </p>
+  <main>
+    <Card class="w-full p-3 sm:p-4">
+      <p v-if="invalid" class="py-6 text-center text-base text-muted-foreground">
+        {{ t('Graf není dostupný.', 'The chart is not available.') }}
+      </p>
 
-    <div v-else-if="loading" class="space-y-2">
-      <Skeleton class="h-6 w-40" />
-      <Skeleton class="h-9 w-28" />
-      <Skeleton class="h-[220px] w-full" />
-    </div>
-
-    <div v-else-if="summary" class="space-y-2">
-      <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <div class="min-w-0">
-          <h1 class="truncate text-xl font-bold leading-snug">
-            {{ summary.name }}
-          </h1>
-          <p v-if="summary.location" class="truncate text-sm text-muted-foreground">
-            {{ summary.location }}
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 tabular-nums">
-          <span class="text-2xl font-bold text-primary">{{ formatKgDetail(summary.kg) }}</span>
-          <span class="text-sm text-muted-foreground">
-            24 h: <strong class="text-foreground">{{ formatDeltaKg(summary.change_24h, 1) }}</strong>
-          </span>
-          <span class="text-sm text-muted-foreground">
-            {{ t('7 dní', '7 days') }}: <strong class="text-foreground">{{ formatDeltaKg(summary.change_7d, 1) }}</strong>
-          </span>
-        </div>
+      <div v-else-if="loading" class="space-y-2">
+        <Skeleton class="h-6 w-40" />
+        <Skeleton class="h-9 w-28" />
+        <Skeleton class="h-[220px] w-full" />
       </div>
 
-      <ClientOnly>
-        <WeightChart
-          :timestamps="seriesData?.ts ?? []"
-          :series="weightSeries"
-          :events="seriesData?.events ?? []"
-          :height="220"
-          :range-days="days"
-          :compact="true"
-          :aria-label="`${t('Graf hmotnosti', 'Weight chart')} – ${summary.name}`"
-        />
-      </ClientOnly>
+      <div v-else-if="summary" class="space-y-2">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <div class="min-w-0">
+            <h1 class="truncate text-xl font-bold leading-snug">
+              {{ summary.name }}
+            </h1>
+            <p v-if="summary.location" class="truncate text-sm text-muted-foreground">
+              {{ summary.location }}
+            </p>
+          </div>
 
-      <ul v-if="seriesData?.ts.length && weightSeries.length > 1" class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        <li v-for="line in weightSeries" :key="line.label" class="flex items-center gap-1.5">
-          <span
-            class="w-5 border-t-[3px]"
-            :class="{ 'border-dashed': line.dash }"
-            :style="{ borderColor: line.color }"
-            aria-hidden="true"
+          <div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 tabular-nums">
+            <span class="text-2xl font-bold text-primary">{{ formatKgDetail(summary.kg) }}</span>
+            <span class="text-sm text-muted-foreground">
+              24 h: <strong class="text-foreground">{{ formatDeltaKg(summary.change_24h, 1) }}</strong>
+            </span>
+            <span class="text-sm text-muted-foreground">
+              {{ t('7 dní', '7 days') }}: <strong class="text-foreground">{{ formatDeltaKg(summary.change_7d, 1) }}</strong>
+            </span>
+          </div>
+        </div>
+
+        <ClientOnly>
+          <WeightChart
+            :timestamps="seriesData?.ts ?? []"
+            :series="weightSeries"
+            :events="seriesData?.events ?? []"
+            :height="220"
+            :range-days="days"
+            :compact="true"
+            :aria-label="`${t('Graf hmotnosti', 'Weight chart')} – ${summary.name}`"
           />
-          {{ line.label }}
-        </li>
-      </ul>
+        </ClientOnly>
 
-      <div class="flex items-center justify-between border-t border-border pt-2 text-sm text-muted-foreground">
-        <a
-          :href="originHref"
-          target="_blank"
-          rel="noopener"
-          class="inline-flex min-h-11 items-center gap-1.5 font-bold text-primary underline-offset-2 hover:underline"
-        >
-          {{ siteName }}
-        </a>
-        <span class="tabular-nums">{{ days === 1 ? '24 h' : `${days} ${t('dní', 'days')}` }}</span>
+        <ul v-if="seriesData?.ts.length && weightSeries.length > 1" class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <li v-for="line in weightSeries" :key="line.label" class="flex items-center gap-1.5">
+            <span
+              class="w-5 border-t-[3px]"
+              :class="{ 'border-dashed': line.dash }"
+              :style="{ borderColor: line.color }"
+              aria-hidden="true"
+            />
+            {{ line.label }}
+          </li>
+        </ul>
+
+        <div class="flex items-center justify-between border-t border-border pt-2 text-sm text-muted-foreground">
+          <a
+            :href="originHref"
+            target="_blank"
+            rel="noopener"
+            class="inline-flex min-h-11 items-center gap-1.5 font-bold text-primary underline-offset-2 hover:underline"
+          >
+            {{ siteName }}
+          </a>
+          <span class="tabular-nums">{{ days === 1 ? '24 h' : `${days} ${t('dní', 'days')}` }}</span>
+        </div>
       </div>
-    </div>
-  </Card>
+    </Card>
+  </main>
 </template>
