@@ -32,6 +32,7 @@ PUBLIC_URL=https://scale.example.com RESEND_API_KEY=re_... docker compose up -d 
 | `MAIL_FROM` | `Úloskop <uloskop@jan-kadlec.cz>` | sender; the domain must be verified in Resend |
 | `MAIL_DAILY_LIMIT` | `100` | e-mails allowed per day (100 = the free Resend plan). Sign-ups may use at most 70 % of it, the rest is kept for password resets |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | empty | turns on Google sign-in; an OAuth client of type Web application with the redirect address `PUBLIC_URL` + `/api/v1/auth/google/callback` |
+| `UMAMI_URL`, `UMAMI_WEBSITE_ID` | empty | counts visits in your own [Umami](https://umami.is), without cookies; nothing is measured without them |
 | `MAX_SCALES_PER_USER` | `10` | scales allowed per account |
 | `TRUST_PROXY` | `1` in Docker | number of your own proxies in front of the server; the client IP is that many entries from the right in `X-Forwarded-For` (with Cloudflare in front of Traefik, set `2`) |
 

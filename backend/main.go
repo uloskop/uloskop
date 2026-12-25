@@ -99,6 +99,8 @@ func (a *App) routes() http.Handler {
 		writeError(w, http.StatusNotFound, "Nenalezeno.")
 	})
 
+	mux.HandleFunc("GET /stats.js", a.handleStatsJS)
+
 	// Static front end + SPA fallback.
 	mux.HandleFunc("/", a.handleStatic)
 

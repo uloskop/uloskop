@@ -162,6 +162,10 @@ func (rl *rateLimiter) cleanup() {
 }
 
 func (a *App) withSecurityHeaders(next http.Handler) http.Handler {
+	csp := cspDefault
+	if a.cfg.UmamiURL != "" {
+		csp = strings.Replace(csp, "connect-src 'self'", "connect-src 'self' "+a.cfg.UmamiURL, 1)
+	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		cleanPath := path.Clean("/" + r.URL.Path)
 		w.Header().Set("X-Content-Type-Options", "nosniff")
@@ -174,7 +178,7 @@ func (a *App) withSecurityHeaders(next http.Handler) http.Handler {
 		if rest, ok := strings.CutPrefix(cleanPath, "/embed/"); ok && r.URL.RawPath == "" && cleanPath == strings.TrimSuffix(r.URL.Path, "/") && rest != "" && !strings.Contains(rest, "/") {
 			w.Header().Set("Content-Security-Policy", cspEmbed)
 		} else {
-			w.Header().Set("Content-Security-Policy", cspDefault)
+			w.Header().Set("Content-Security-Policy", csp)
 		}
 		if strings.HasPrefix(cleanPath, "/api/") {
 			w.Header().Set("Cache-Control", "no-store")

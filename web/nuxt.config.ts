@@ -33,6 +33,7 @@ export default defineNuxtConfig({
       repoUrl: 'https://github.com/uloskop/uloskop',
       operatorName: '',
       operatorEmail: '',
+      umamiUrl: '',
     },
   },
 
@@ -65,6 +66,7 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'cs' },
       charset: 'utf-8',
       viewport: 'width=device-width, initial-scale=1',
+      script: [{ src: '/stats.js', defer: true }], // from the Go server, empty unless Umami is set up
       link: [
         {
           rel: 'icon',

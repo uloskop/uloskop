@@ -264,3 +264,28 @@ func TestGoogleLinkEndsOldAccessOfCompanyAddress(t *testing.T) {
 		}
 	}
 }
+
+func TestStats(t *testing.T) {
+	env := newTestEnv(t)
+	get := func(h http.Handler, p string) *httptest.ResponseRecorder {
+		rr := httptest.NewRecorder()
+		h.ServeHTTP(rr, httptest.NewRequest("GET", "https://vahy.example.cz"+p, nil))
+		return rr
+	}
+	if rr := get(env.handler, "/stats.js"); rr.Code != http.StatusOK || rr.Body.Len() != 0 {
+		t.Errorf("not configured: %d, %d bytes", rr.Code, rr.Body.Len())
+	}
+	env.app.cfg.UmamiURL, env.app.cfg.UmamiWebsiteID = "https://umami.example.cz", "id-1"
+	h := env.app.routes()
+	if body := get(h, "/stats.js").Body.String(); !strings.Contains(body, `"https://umami.example.cz" + '/api/send'`) || !strings.Contains(body, `website: "id-1"`) {
+		t.Error(body)
+	}
+	if csp := get(h, "/").Header().Get("Content-Security-Policy"); !strings.Contains(csp, "connect-src 'self' https://umami.example.cz;") {
+		t.Error(csp)
+	}
+	for in, want := range map[string]bool{"https://umami.example.cz/": true, "https://x.cz; script-src *": false, "umami.example.cz": false, "https://x.cz/path": false} {
+		if _, ok := umamiOrigin(in); ok != want {
+			t.Errorf("%s: %v", in, ok)
+		}
+	}
+}

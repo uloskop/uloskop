@@ -22,6 +22,8 @@ type Config struct {
 	GoogleClientSecret string
 	GoogleTokenURL     string
 	WeatherURL         string // empty turns weather off
+	UmamiURL           string // empty turns page statistics off
+	UmamiWebsiteID     string
 	WebDir             string
 	MaxScalesPerUser   int
 	TrustProxy         int // number of our own reverse proxies in front (0 = none)
@@ -72,6 +74,14 @@ func loadConfig() (Config, error) {
 			return Config{}, fmt.Errorf("invalid MAIL_DAILY_LIMIT: %q", v)
 		}
 		cfg.MailDailyLimit = n
+	}
+
+	if raw, id := os.Getenv("UMAMI_URL"), os.Getenv("UMAMI_WEBSITE_ID"); raw != "" && id != "" {
+		origin, ok := umamiOrigin(raw)
+		if !ok {
+			return Config{}, fmt.Errorf("invalid UMAMI_URL: %q (address without a path)", raw)
+		}
+		cfg.UmamiURL, cfg.UmamiWebsiteID = origin, id
 	}
 
 	if v := os.Getenv("TRUST_PROXY"); v != "" {
