@@ -91,7 +91,7 @@ async function copyPrompt() {
       <h3 class="pt-3 text-xl">{{ t(`Co musí nářadí umět (příklady za asi ${setPrice(cheapTools).toLocaleString('cs-CZ')} Kč)`, 'What the tools must do') }}</h3>
       <PartList :items="cheapTools" heading="h4" />
       <h3 class="pt-3 text-xl">{{ t('Co si chci pořídit já', 'What I plan to buy myself') }}</h3>
-      <p class="max-w-prose">{{ t(`Na jednu váhu to potřeba není. Vybírám podle parametrů a sestavu ještě vyzkoušenou nemám. Vyjde asi na ${setPrice(proTools).toLocaleString('cs-CZ')} Kč bez stojánku a zdroje k páječce. Dobrá páječka a multimetr vydrží roky a využijete je i jinde.`, 'You do not need this for one scale. I am choosing by specifications and have not tested the set yet. A good soldering iron and multimeter last for years and are useful for other jobs too.') }}</p>
+      <p class="max-w-prose">{{ t(`Na jednu váhu to potřeba není. Vybírám podle parametrů a sestavu ještě vyzkoušenou nemám. Vyjde asi na ${setPrice(proTools).toLocaleString('cs-CZ')} Kč. Dobrá páječka a multimetr vydrží roky a využijete je i jinde.`, 'You do not need this for one scale. I am choosing by specifications and have not tested the set yet. A good soldering iron and multimeter last for years and are useful for other jobs too.') }}</p>
       <PartList :items="proTools" heading="h4" />
       <h3 class="pt-3 text-xl">{{ t('K tomu vždy', 'Always needed') }}</h3>
       <PartList :items="sharedTools" heading="h4" />

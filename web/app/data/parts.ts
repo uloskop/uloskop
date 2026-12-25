@@ -96,9 +96,9 @@ export const cheapTools: Part[] = [
 ]
 
 export const proTools: Part[] = [
-  { id: 'pajka-pro', img: 'pajka', name: 'Páječka Pinecil V2', qty: '1', use: 'Rychle se zahřeje a drží teplotu. Přikupte stojánek a USB-C zdroj s PD, nejlépe 65 W, v balení nejsou.', links: [{ shop: 'RPishop', url: 'https://rpishop.cz/634766/pinecil-chytra-mini-prenosna-pajecka-v2/', price: 999 }, { shop: 'LaskaKit', label: 'momentálně vyprodáno', url: 'https://www.laskakit.cz/pine64-pinecil-pajeci-pero--sada/', price: 1198 }], en: { name: 'Pinecil V2 soldering iron', use: 'Heats up fast and holds its temperature. Also get a stand and a USB-C PD power supply, ideally 65 W; they are not included.', links: [
-    { shop: 'LaskaKit', label: 'sold out for now', url: 'https://www.laskakit.cz/en/pine64-pinecil-pajeci-pero--sada/', price: 48.96, currency: 'EUR' },
-    { shop: 'Pine64 EU', url: 'https://pine64eu.com/product/pinecil-smart-mini-portable-soldering-iron/', price: 67.5, currency: 'EUR' },
+  { id: 'pajka-pro', img: 'pajka', name: 'Pájecí stanice Extol Industrial 8794520', qty: '1', use: 'Příkon 70 W, teplota 200–450 °C po jednom stupni. Stojánek a dva hroty, plochý 3,2 mm a tenký, jsou v balení.', links: [{ shop: 'Datart', url: 'https://www.datart.cz/pajeci-stanice-extol-industrial-8794520.html', price: 919 }], en: { name: 'Extol Industrial 8794520 soldering station', use: '70 W, 200–450 °C in one-degree steps. A stand and two tips, a 3.2 mm chisel and a fine one, are included. It is mostly sold in Czechia and Slovakia; elsewhere, look at the Pinecil V2, which needs a stand and a USB-C power supply.', links: [
+    { shop: 'Datart', label: 'Czech shop', url: 'https://www.datart.cz/pajeci-stanice-extol-industrial-8794520.html', price: 919 },
+    { shop: 'Pine64 EU', label: 'Pinecil V2', url: 'https://pine64eu.com/product/pinecil-smart-mini-portable-soldering-iron/', price: 67.5, currency: 'EUR' },
   ] } },
   { id: 'cin-pro', img: 'cin', name: 'Bezolovnatý trubičkový cín se stříbrem', qty: '1', use: 'iFixit (1 mm, 12 g) vystačí na jednu váhu. Má 0,3 % stříbra a taví se při 227 °C, stejně jako cín bez stříbra. Kovohutě Příbram (0,5 mm, 100 g) má 3 % stříbra, taví se při 217–220 °C a vyplatí se na víc vah.', links: [
     { shop: 'Alza', label: 'iFixit', url: 'https://www.alza.cz/hobby/ifixit-bezolovnaty-pajeci-drat-d13387570.htm', price: 145 },
@@ -109,7 +109,12 @@ export const proTools: Part[] = [
   { id: 'multimetr-pro', img: 'multimetr', name: 'Multimetr UNI-T UT161D', qty: '1', use: 'Změří i mikroampéry, takže ověříte odběr váhy ve spánku, a má teplotní sondu. Pozor na podobný UT161B, ten sondu nemá.', links: [{ shop: 'AtosElektro', url: 'https://shop.atoselektro.cz/multimetr-uni-t-ut161d_d479220.html', price: 1789 }], en: { name: 'UNI-T UT161D multimeter', use: 'Also measures microamps, so you can check the sleep current of the scale, and has a temperature probe.', links: [
     { shop: 'AliExpress', label: 'search', url: 'https://www.aliexpress.com/w/wholesale-UNI-T-UT161D.html' },
   ] } },
-  { id: 'kleste-pro', img: 'kleste', name: 'Odizolovací kleště iFixit Mandible (30–10 AWG)', qty: '1', use: 'Mají otvor pro každou tloušťku vodiče, takže jsou k tenkým lankům šetrnější. Práce s nimi je pomalejší.', links: [{ shop: 'Alza', url: 'https://www.alza.cz/hobby/ifixit-mandible-wire-strippers-d13073391.htm', price: 469 }], en: { name: 'iFixit Mandible wire strippers (30–10 AWG)', use: 'A separate hole for each wire size makes them gentler on thin stranded wire, but slower to work with.' } },
+  { id: 'kleste-pro', img: 'kleste', name: 'Automatické odizolovací kleště Knipex MultiStrip 10', qty: '1', use: 'Samy se přizpůsobí vodičům 0,03–10 mm², takže zvládnou i ty nejtenčí ve váze.', links: [
+    { shop: 'Amazon.de', url: 'https://www.amazon.de/dp/B000CDSQE2', price: 73.77, currency: 'EUR' },
+    { shop: 'Scanled', url: 'https://www.scanled.cz/knipex-12-42-195-multistrip-10-automaticke-odizolovaci-kleste-195-mm', price: 2109 },
+  ], en: { name: 'Knipex MultiStrip 10 automatic wire strippers', use: 'They adjust themselves to wires of 0.03–10 mm², including the thinnest ones in the scale.', links: [
+    { shop: 'Amazon.de', url: 'https://www.amazon.de/dp/B000CDSQE2', price: 73.77, currency: 'EUR' },
+  ] } },
 ]
 
 export const sharedTools: Part[] = [
@@ -122,8 +127,9 @@ export const sharedTools: Part[] = [
 
 export const tools = [...cheapTools, ...proTools, ...sharedTools]
 
-/** Price of a set at the first listed shop, rounded to tens of Kč. */
-export const setPrice = (list: Part[]) => Math.round(list.reduce((sum, p) => sum + (p.links?.[0]?.price ?? 0), 0) / 10) * 10
+/** Price of a set at the first listed shop, rounded to hundreds of Kč. */
+// shortcut: fixed rate of 24.5 Kč per euro, update it with the prices
+export const setPrice = (list: Part[]) => Math.round(list.reduce((sum, { links: [l] = [] }) => sum + (l?.price ?? 0) * (l?.currency === 'EUR' ? 24.5 : 1), 0) / 100) * 100
 
 /** The list in the language of the page. */
 export const localParts = (list: Part[], en: boolean) => en ? list.map(p => ({ ...p, links: undefined, ...p.en })) : list
