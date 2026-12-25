@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { readOffer } from '../../scripts/check-prices'
-import { inKc, localParts, parts, tools } from '../app/data/parts'
+import { localParts, parts, tools } from '../app/data/parts'
 
 test('reads price and stock from product pages', () => {
   expect(readOffer('{"price":47,"availability":"http://schema.org/InStock"}')).toEqual({ price: 47, stock: 'InStock' })
@@ -14,11 +14,13 @@ test('the English list never falls back to Czech shops', () => {
   expect(shops).not.toContain('Hadex')
 })
 
-test('at most three shops per part, cheapest first', () => {
-  for (const p of [...parts, ...tools, ...localParts([...parts, ...tools], true)]) {
-    const sums = new Map<string, number>()
-    for (const l of p.links ?? []) sums.set(l.shop, (sums.get(l.shop) ?? 0) + (inKc(l) || Infinity))
-    expect(sums.size).toBeLessThanOrEqual(3)
-    expect([...sums.values()]).toEqual([...sums.values()].sort((a, b) => (a === b ? 0 : a - b)))
-  }
+test('one shop per part, on the English page at most two', () => {
+  const shops = (p: typeof parts[number]) => new Set(p.links?.map(l => l.shop)).size
+  for (const p of [...parts, ...tools]) expect(shops(p)).toBeLessThanOrEqual(1)
+  for (const p of localParts([...parts, ...tools], true)) expect(shops(p)).toBeLessThanOrEqual(2)
+})
+
+test('Amazon affiliate links carry the tag and no typed-in price', () => {
+  for (const l of [...parts, ...tools, ...localParts([...parts, ...tools], true)].flatMap(p => p.links ?? []).filter(l => l.shop.startsWith('Amazon')))
+    expect([l.url.endsWith('?tag=uloskop-21'), l.affiliate, l.price]).toEqual([true, true, undefined])
 })
