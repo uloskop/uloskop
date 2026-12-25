@@ -34,7 +34,7 @@ PUBLIC_URL=https://scale.example.com RESEND_API_KEY=re_... docker compose up -d 
 | `MAX_SCALES_PER_USER` | `10` | scales allowed per account |
 | `TRUST_PROXY` | `1` in Docker | number of your own proxies in front of the server; the client IP is that many entries from the right in `X-Forwarded-For` (with Cloudflare in front of Traefik, set `2`) |
 
-All data is in one SQLite file in the `uloskop-data` volume (`/data/uloskop.db`). Back it up.
+All data is in one SQLite file in the `uloskop-data` volume (`/data/uloskop.db`). The server saves a daily copy to `/data/backups` and keeps seven. They are on the same disk, so copy them somewhere else too.
 
 ## Development
 

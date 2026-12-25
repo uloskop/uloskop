@@ -264,7 +264,6 @@ footer a:focus-visible { outline-color: #ffba32; box-shadow: none; }
   height: 0;
   border-width: 3px 0 0 !important;
 }
-.uplot .u-legend tr:nth-child(3) .u-marker { border-top-style: dashed !important; }
 .uplot .u-legend tr:first-child th { cursor: auto; }
 .uplot .u-legend tr:first-child .u-marker { display: none; }
 @media (max-width: 40rem) {

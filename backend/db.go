@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	_ "modernc.org/sqlite"
 )
@@ -192,6 +193,42 @@ func openDB(dbPath string) (*sql.DB, error) {
 	}
 
 	return db, nil
+}
+
+const keptBackups = 7
+
+// backupDB writes one copy of the database a day into backups/ next to it and keeps the last week.
+// shortcut: the copies are on the same disk, so they do not survive losing the server; copy them elsewhere for that.
+func backupDB(ctx context.Context, db *sql.DB, dbPath string, now time.Time) error {
+	dir := filepath.Join(filepath.Dir(dbPath), "backups")
+	target := filepath.Join(dir, "uloskop-"+now.UTC().Format("2006-01-02")+".db")
+	if _, err := os.Stat(target); err == nil {
+		return nil
+	}
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return err
+	}
+	// written under another name first, so that a crash never leaves half a backup under the final one
+	tmp := filepath.Join(dir, "unfinished.tmp")
+	if err := os.Remove(tmp); err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	if _, err := db.ExecContext(ctx, `VACUUM INTO ?`, tmp); err != nil {
+		return err
+	}
+	if err := os.Rename(tmp, target); err != nil {
+		return err
+	}
+	old, err := filepath.Glob(filepath.Join(dir, "uloskop-*.db")) // sorted by name, so by date
+	if err != nil {
+		return err
+	}
+	for i := 0; i < len(old)-keptBackups; i++ {
+		if err := os.Remove(old[i]); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // migrateApiaries adds scales.apiary_id once and turns each user's distinct free-text

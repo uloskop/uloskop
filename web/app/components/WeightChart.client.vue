@@ -170,6 +170,7 @@ function buildPlot() {
     },
     legend: {
       show: !props.compact,
+      markers: { dash: (_u, i) => props.series[i - 1]?.dash ? 'dashed' : 'solid' },
     },
     scales: {
       ...(props.rangeDays && { x: { time: true, range: () => [endTs - spanSec, endTs] as [number, number] } }),

@@ -78,7 +78,7 @@ useHead(() => ({
       </h2>
       <p>
         Naměřená data jednotlivých vah si můžete kdykoli stáhnout jako tabulku CSV v detailu váhy. Celý účet včetně všech vah a jejich naměřených dat můžete kdykoli nenávratně smazat na stránce
-        <NuxtLink to="/app/ucet" class="text-link">Můj účet</NuxtLink>.
+        <NuxtLink to="/app/ucet" class="text-link">Můj účet</NuxtLink>. V denních zálohách databáze smazané údaje zůstanou ještě nejvýše týden.
       </p>
     </section>
   </div>
@@ -124,7 +124,7 @@ useHead(() => ({
       <h2 class="text-2xl">Downloading data and deleting the account</h2>
       <p>
         You can download the measurements of each scale at any time as a CSV table on the page of the scale. You can permanently delete the whole account, with all scales and their measurements, on the page
-        <NuxtLink to="/en/app/account" class="text-link">My account</NuxtLink>.
+        <NuxtLink to="/en/app/account" class="text-link">My account</NuxtLink>. Deleted data stays in the daily database backups for up to one more week.
       </p>
     </section>
   </div>

@@ -11,6 +11,15 @@ const english = en ? route.path : toEnglish(route.path)
 
 useHead({
   htmlAttrs: { lang: en ? 'en' : 'cs' },
+  // Facebook needs a full address for the preview picture
+  meta: [
+    { property: 'og:image', content: 'https://uloskop.cz/img/vcelnice-og.jpg' },
+    { property: 'og:image:width', content: '1200' },
+    { property: 'og:image:height', content: '630' },
+    { property: 'og:image:alt', content: en ? 'Úloskop – a solar scale for your beehive' : 'Úloskop – solární váha pro váš úl' },
+    { property: 'og:type', content: 'website' },
+    { name: 'twitter:card', content: 'summary_large_image' },
+  ],
   link: [
     { rel: 'alternate', hreflang: 'cs', href: url(cs) },
     { rel: 'alternate', hreflang: 'en', href: url(english) },

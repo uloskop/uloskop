@@ -190,6 +190,9 @@ func (a *App) startBackgroundCleanup(ctx context.Context) {
 			case <-limiterTicker.C:
 				a.limiter.cleanup()
 			case <-dbTicker.C:
+				if err := backupDB(ctx, a.db, a.cfg.DBPath, a.now()); err != nil && !errors.Is(err, context.Canceled) {
+					slog.Error("daily backup failed", "err", err)
+				}
 				if err := cleanupExpiredTokensAndSessions(ctx, a.db, a.now().Unix()); err != nil && !errors.Is(err, context.Canceled) {
 					slog.Error("periodic db cleanup failed", "err", err)
 				}

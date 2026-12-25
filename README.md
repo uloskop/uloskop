@@ -41,7 +41,7 @@ PUBLIC_URL=https://vaha.example.cz RESEND_API_KEY=re_... docker compose up -d --
 | `MAX_SCALES_PER_USER` | `10` | limit vah na účet |
 | `TRUST_PROXY` | `1` v Dockeru | počet vlastních proxy před serverem; IP adresa klienta je tolikátý záznam `X-Forwarded-For` zprava (s Cloudflare před Traefikem nastavte `2`) |
 
-Data jsou v jednom souboru SQLite ve svazku `uloskop-data` (`/data/uloskop.db`). Zálohujte ho.
+Data jsou v jednom souboru SQLite ve svazku `uloskop-data` (`/data/uloskop.db`). Server každý den uloží kopii do `/data/backups` a drží jich sedm. Jsou na stejném disku, proto je kopírujte i jinam.
 
 ## Vývoj
 

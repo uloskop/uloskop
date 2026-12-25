@@ -23,8 +23,6 @@ useHead(() => ({
     { name: 'description', content: metaDescription },
     { property: 'og:title', content: siteName.value },
     { property: 'og:description', content: metaDescription },
-    { property: 'og:image', content: '/img/vcelnice-og.jpg' },
-    { property: 'og:image:alt', content: t('Úloskop – solární váha pro váš úl', 'Úloskop – a solar scale for your beehive') },
   ],
 }))
 
