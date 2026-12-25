@@ -13,6 +13,7 @@ import (
 	"log/slog"
 	"math/big"
 	"net/http"
+	"net/mail"
 	"strconv"
 	"strings"
 	"time"
@@ -25,6 +26,8 @@ import (
 const (
 	sessionCookieName = "uv_session"
 	sessionTTL        = 30 * 24 * time.Hour
+	deviceCookieName  = "uv_device"
+	deviceTTL         = 365 * 24 * time.Hour
 	verifyTokenTTL    = 48 * time.Hour
 	resetTokenTTL     = time.Hour
 
@@ -40,7 +43,15 @@ const (
 
 	loginErrMsg = "Nesprávný e-mail nebo heslo, nebo účet ještě není ověřený."
 
+	busyMsg      = "Server je teď přetížený, zkuste to prosím za chvíli."
+	mailLimitMsg = "Dnešní limit e-mailů je vyčerpaný, zkuste to prosím zítra."
+
 	scaleIDAlphabet = "abcdefghjkmnpqrstuvwxyz23456789"
+)
+
+var (
+	errBusy   = errors.New("too many password checks at once")
+	argonWait = 5 * time.Second
 )
 
 func randomToken(nBytes int) (string, error) {
@@ -73,8 +84,8 @@ func generateScaleID() (string, error) {
 
 func (a *App) hashPassword(ctx context.Context, password string) (string, error) {
 	select {
-	case a.argonSem <- struct{}{}:
-		defer func() { <-a.argonSem }()
+	case a.hashSem <- struct{}{}:
+		defer func() { <-a.hashSem }()
 	case <-ctx.Done():
 		return "", ctx.Err()
 	}
@@ -143,6 +154,8 @@ func (a *App) verifyPassword(ctx context.Context, password, encoded string) (boo
 	select {
 	case a.argonSem <- struct{}{}:
 		defer func() { <-a.argonSem }()
+	case <-time.After(argonWait):
+		return false, errBusy
 	case <-ctx.Done():
 		return false, ctx.Err()
 	}
@@ -160,6 +173,10 @@ func validEmail(email string) bool {
 	}
 	at := strings.IndexByte(email, '@')
 	if at == 0 || at == len(email)-1 {
+		return false
+	}
+	// refuses forms that mean another address, such as a1<somebody@example.cz>
+	if parsed, err := mail.ParseAddress(email); err != nil || parsed.Address != email {
 		return false
 	}
 	for _, r := range email {
@@ -259,21 +276,39 @@ func (a *App) handleRegister(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "Neplatná e-mailová adresa.")
 		return
 	}
-	email := strings.ToLower(req.Email)
-	ctx := r.Context()
-	okBody := map[string]bool{"ok": true}
-
-	rawToken, err := randomToken(32)
-	if err != nil {
-		writeServerError(w, "register generate token failed", err)
+	// Said to everyone alike, before any lookup, so it reveals nothing about the address.
+	if !a.mailer.hasRoom("verify") {
+		writeError(w, http.StatusServiceUnavailable, mailLimitMsg)
 		return
 	}
-	now := a.now().Unix()
+	email, english := strings.ToLower(req.Email), wantsEnglish(r)
+	a.inBackground(r, "register", func(ctx context.Context) error { return a.register(ctx, email, english) })
+	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
 
+// inBackground runs work whose duration would tell the caller whether an account exists.
+func (a *App) inBackground(r *http.Request, name string, work func(context.Context) error) {
+	ctx := context.WithoutCancel(r.Context())
+	a.mailer.wg.Add(1)
+	go func() {
+		defer a.mailer.wg.Done()
+		ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+		defer cancel()
+		if err := work(ctx); err != nil {
+			slog.Error(name+" failed", "err", err)
+		}
+	}()
+}
+
+func (a *App) register(ctx context.Context, email string, english bool) error {
+	rawToken, err := randomToken(32)
+	if err != nil {
+		return err
+	}
+	now := a.now().Unix()
 	tx, err := a.db.BeginTx(ctx, nil)
 	if err != nil {
-		writeServerError(w, "register begin tx failed", err)
-		return
+		return err
 	}
 	defer func() { _ = tx.Rollback() }()
 
@@ -284,44 +319,34 @@ func (a *App) handleRegister(w http.ResponseWriter, r *http.Request) {
 	case errors.Is(err, sql.ErrNoRows):
 		res, err := tx.ExecContext(ctx, `INSERT INTO users(email, pw_hash, verified_at, created_at) VALUES (?, '', NULL, ?)`, email, now)
 		if err != nil {
-			writeServerError(w, "register insert user failed", err)
-			return
+			return err
 		}
 		if userID, err = res.LastInsertId(); err != nil {
-			writeServerError(w, "register last insert id failed", err)
-			return
+			return err
 		}
 	case err != nil:
-		writeServerError(w, "register lookup user failed", err)
-		return
+		return err
 	case verifiedAt.Valid:
-		// Existing account: send nothing, reveal nothing.
-		writeJSON(w, http.StatusOK, okBody)
-		return
+		return nil // existing account: send nothing
 	}
 
 	// One mailbox gets at most 3 of our mails per hour, whoever asks. Checked only here,
 	// where a mail would really go out, so that requests for an existing account cannot
 	// use up the budget its owner needs for a password reset.
-	if !a.mailAllowed(email) {
-		writeJSON(w, http.StatusOK, okBody) // the deferred rollback drops a just-inserted user
-		return
+	if !a.mailAllowed(email, "verify") {
+		return nil // the deferred rollback drops a just-inserted user
 	}
-
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO email_tokens(token_hash, user_id, kind, expires_at) VALUES (?, ?, 'verify', ?)`,
 		sha256Hex(rawToken), userID, now+int64(verifyTokenTTL.Seconds()),
 	); err != nil {
-		writeServerError(w, "register insert verify token failed", err)
-		return
+		return err
 	}
 	if err := tx.Commit(); err != nil {
-		writeServerError(w, "register commit failed", err)
-		return
+		return err
 	}
-
-	a.mailer.SendVerification(email, rawToken, wantsEnglish(r))
-	writeJSON(w, http.StatusOK, okBody)
+	a.mailer.SendVerification(email, rawToken, english)
+	return nil
 }
 
 // setPasswordWithToken consumes a single-use e-mail token of the given kind, stores the
@@ -390,14 +415,20 @@ func (a *App) setPasswordWithToken(w http.ResponseWriter, r *http.Request, kind,
 		writeServerError(w, "token cleanup failed", err)
 		return 0, false
 	}
+	// The mailbox decides who owns the account, so a Google link made before ends too.
+	// Google sign-in with a Gmail or Workspace address links itself again.
 	if _, err := tx.ExecContext(ctx,
-		`UPDATE users SET pw_hash = ?, verified_at = COALESCE(verified_at, ?) WHERE id = ?`, pwHash, now, userID,
+		`UPDATE users SET pw_hash = ?, google_sub = NULL, verified_at = COALESCE(verified_at, ?) WHERE id = ?`, pwHash, now, userID,
 	); err != nil {
 		writeServerError(w, "set password update failed", err)
 		return 0, false
 	}
 	if _, err := tx.ExecContext(ctx, `DELETE FROM sessions WHERE user_id = ?`, userID); err != nil {
 		writeServerError(w, "set password delete sessions failed", err)
+		return 0, false
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM devices WHERE user_id = ?`, userID); err != nil {
+		writeServerError(w, "set password delete devices failed", err)
 		return 0, false
 	}
 	if err := tx.Commit(); err != nil {
@@ -407,43 +438,100 @@ func (a *App) setPasswordWithToken(w http.ResponseWriter, r *http.Request, kind,
 	return userID, true
 }
 
-// mailAllowed spends the mail budget: 3 per mailbox per hour and 300 per day in total, so
+// mailAllowed spends the mail budget: 3 per mailbox per hour and the daily total, so
 // that sign-up cannot be used to flood strangers or burn the provider quota.
-func (a *App) mailAllowed(email string) bool {
-	if !a.limiter.allow("mail:"+email, 3, time.Hour) {
-		return false
-	}
-	if !a.limiter.allow("mail-global", 300, 24*time.Hour) {
-		slog.Warn("global mail budget exhausted")
-		return false
-	}
-	return true
+func (a *App) mailAllowed(email, kind string) bool {
+	return a.limiter.allow("mail:"+mailboxKey(email), 3, time.Hour) && a.mailer.reserve(kind)
 }
 
-func (a *App) startSession(w http.ResponseWriter, r *http.Request, userID int64) bool {
+// mailboxKey maps the usual aliases of one mailbox (a tag after +, dots at Gmail) to one key.
+func mailboxKey(email string) string {
+	at := strings.LastIndexByte(email, '@')
+	name, domain := email[:at], email[at:]
+	if base, _, _ := strings.Cut(name, "+"); base != "" {
+		name = base
+	}
+	if domain == "@gmail.com" || domain == "@googlemail.com" {
+		name, domain = strings.ReplaceAll(name, ".", ""), "@gmail.com"
+	}
+	return name + domain
+}
+
+// knownDevice reports whether the browser has a cookie from an earlier sign-in to this account.
+func (a *App) knownDevice(r *http.Request, email string) (string, bool) {
+	c, err := r.Cookie(deviceCookieName)
+	if err != nil || c.Value == "" {
+		return "", false
+	}
+	hash := sha256Hex(c.Value)
+	var one int
+	err = a.db.QueryRowContext(r.Context(),
+		`SELECT 1 FROM devices d JOIN users u ON u.id = d.user_id WHERE d.token_hash = ? AND u.email = ? AND d.expires_at > ?`,
+		hash, email, a.now().Unix()).Scan(&one)
+	return hash, err == nil
+}
+
+// rememberDevice gives the browser its own sign-in attempts, so that a stranger who keeps
+// guessing the password cannot lock the owner out. The cookie alone signs nobody in.
+func (a *App) rememberDevice(w http.ResponseWriter, r *http.Request, userID int64) {
+	token, err := randomToken(32)
+	if err == nil {
+		if c, cerr := r.Cookie(deviceCookieName); cerr == nil {
+			_, _ = a.db.ExecContext(r.Context(), `DELETE FROM devices WHERE token_hash = ?`, sha256Hex(c.Value))
+		}
+		_, err = a.db.ExecContext(r.Context(), `INSERT INTO devices(token_hash, user_id, expires_at) VALUES (?, ?, ?)`,
+			sha256Hex(token), userID, a.now().Add(deviceTTL).Unix())
+	}
+	if err != nil {
+		slog.Error("remember device failed", "err", err) // the sign-in itself still works
+		return
+	}
+	http.SetCookie(w, &http.Cookie{
+		Name:     deviceCookieName,
+		Value:    token,
+		Path:     "/api/v1/auth/",
+		HttpOnly: true,
+		Secure:   a.cfg.isHTTPS(),
+		SameSite: http.SameSiteLaxMode,
+		MaxAge:   int(deviceTTL.Seconds()),
+	})
+}
+
+// startSession signs the user in. After a password login pwHash is the hash that was checked:
+// if a password reset replaced it meanwhile, no session is made.
+func (a *App) startSession(w http.ResponseWriter, r *http.Request, userID int64, pwHash string) bool {
 	sessionToken, err := randomToken(32)
 	if err != nil {
 		writeServerError(w, "generate session token failed", err)
 		return false
 	}
 	now := a.now().Unix()
-	if _, err := a.db.ExecContext(r.Context(),
-		`INSERT INTO sessions(token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)`,
-		sha256Hex(sessionToken), userID, now, now+int64(sessionTTL.Seconds()),
-	); err != nil {
+	res, err := a.db.ExecContext(r.Context(),
+		`INSERT INTO sessions(token_hash, user_id, created_at, expires_at)
+		 SELECT ?, id, ?, ? FROM users WHERE id = ? AND (? = '' OR pw_hash = ?)`,
+		sha256Hex(sessionToken), now, now+int64(sessionTTL.Seconds()), userID, pwHash, pwHash,
+	)
+	if err != nil {
 		writeServerError(w, "insert session failed", err)
 		return false
 	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		writeError(w, http.StatusUnauthorized, loginErrMsg)
+		return false
+	}
 	a.setSessionCookie(w, sessionToken)
+	a.rememberDevice(w, r, userID)
 	return true
 }
 
 func (a *App) handleVerify(w http.ResponseWriter, r *http.Request) {
 	// No session here, like after a password reset: a link is something another person
 	// can hand you, and it must not silently sign you in to an account that is theirs.
-	if _, ok := a.setPasswordWithToken(w, r, "verify", "Neplatný nebo vypršelý ověřovací odkaz."); !ok {
+	userID, ok := a.setPasswordWithToken(w, r, "verify", "Neplatný nebo vypršelý ověřovací odkaz.")
+	if !ok {
 		return
 	}
+	a.rememberDevice(w, r, userID)
 	a.clearSessionCookie(w)
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
@@ -463,7 +551,16 @@ func (a *App) handleLogin(w http.ResponseWriter, r *http.Request) {
 
 	// Per account as well as per address (middleware): guessing one account's password
 	// from many addresses is otherwise unlimited. Unknown accounts are counted the same way.
-	if len(email) > 254 || !a.limiter.allow("login-acct:"+email, 20, 15*time.Minute) {
+	// A browser the owner has used before has attempts of its own.
+	if len(email) > 254 {
+		writeError(w, http.StatusUnauthorized, loginErrMsg)
+		return
+	}
+	key := "login-acct:" + email
+	if device, ok := a.knownDevice(r, email); ok {
+		key = "login-device:" + device
+	}
+	if !a.limiter.allow(key, 20, 15*time.Minute) {
 		writeError(w, http.StatusTooManyRequests, "Příliš mnoho požadavků, zkuste to později.")
 		return
 	}
@@ -479,7 +576,10 @@ func (a *App) handleLogin(w http.ResponseWriter, r *http.Request) {
 		email,
 	).Scan(&userID, &pwHash, &verifiedAt)
 	if errors.Is(err, sql.ErrNoRows) {
-		_, _ = a.verifyPassword(ctx, req.Password, dummyArgonHash)
+		if _, err := a.verifyPassword(ctx, req.Password, dummyArgonHash); errors.Is(err, errBusy) {
+			writeError(w, http.StatusServiceUnavailable, busyMsg)
+			return
+		}
 		writeError(w, http.StatusUnauthorized, loginErrMsg)
 		return
 	}
@@ -493,6 +593,10 @@ func (a *App) handleLogin(w http.ResponseWriter, r *http.Request) {
 		pwHash = dummyArgonHash // still spend the same time
 	}
 	match, err := a.verifyPassword(ctx, req.Password, pwHash)
+	if errors.Is(err, errBusy) {
+		writeError(w, http.StatusServiceUnavailable, busyMsg)
+		return
+	}
 	if err != nil {
 		writeServerError(w, "login verify password failed", err)
 		return
@@ -502,7 +606,7 @@ func (a *App) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if !a.startSession(w, r, userID) {
+	if !a.startSession(w, r, userID, pwHash) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
@@ -529,71 +633,59 @@ func (a *App) handleForgot(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ctx := r.Context()
-	email := strings.ToLower(req.Email)
-	var (
-		userID    int64
-		userEmail string
-	)
-	err := a.db.QueryRowContext(
-		ctx,
-		`SELECT id, email FROM users WHERE email = ? AND verified_at IS NOT NULL`,
-		email,
-	).Scan(&userID, &userEmail)
-	if errors.Is(err, sql.ErrNoRows) {
-		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
+	if !a.mailer.hasRoom("reset") {
+		writeError(w, http.StatusServiceUnavailable, mailLimitMsg)
 		return
 	}
-	if err != nil {
-		writeServerError(w, "forgot lookup user failed", err)
-		return
-	}
-
-	if !a.mailAllowed(email) {
-		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
-		return
-	}
-
-	rawToken, err := randomToken(32)
-	if err != nil {
-		writeServerError(w, "forgot generate token failed", err)
-		return
-	}
-	now := a.now().Unix()
-	expiresAt := now + int64(resetTokenTTL.Seconds())
-
-	tx, err := a.db.BeginTx(ctx, nil)
-	if err != nil {
-		writeServerError(w, "forgot begin tx failed", err)
-		return
-	}
-	defer func() { _ = tx.Rollback() }()
-
-	if _, err := tx.ExecContext(ctx, `DELETE FROM email_tokens WHERE user_id = ? AND kind = 'reset'`, userID); err != nil {
-		writeServerError(w, "forgot delete old tokens failed", err)
-		return
-	}
-	if _, err := tx.ExecContext(
-		ctx,
-		`INSERT INTO email_tokens(token_hash, user_id, kind, expires_at) VALUES (?, ?, 'reset', ?)`,
-		sha256Hex(rawToken), userID, expiresAt,
-	); err != nil {
-		writeServerError(w, "forgot insert token failed", err)
-		return
-	}
-	if err := tx.Commit(); err != nil {
-		writeServerError(w, "forgot commit failed", err)
-		return
-	}
-
-	a.mailer.SendPasswordReset(userEmail, rawToken, wantsEnglish(r))
+	email, english := strings.ToLower(req.Email), wantsEnglish(r)
+	a.inBackground(r, "forgot", func(ctx context.Context) error { return a.forgot(ctx, email, english) })
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }
 
+func (a *App) forgot(ctx context.Context, email string, english bool) error {
+	var userID int64
+	var userEmail string
+	err := a.db.QueryRowContext(ctx, `SELECT id, email FROM users WHERE email = ? AND verified_at IS NOT NULL`, email).Scan(&userID, &userEmail)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if !a.mailAllowed(userEmail, "reset") {
+		return nil
+	}
+	rawToken, err := randomToken(32)
+	if err != nil {
+		return err
+	}
+	tx, err := a.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	if _, err := tx.ExecContext(ctx, `DELETE FROM email_tokens WHERE user_id = ? AND kind = 'reset'`, userID); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx,
+		`INSERT INTO email_tokens(token_hash, user_id, kind, expires_at) VALUES (?, ?, 'reset', ?)`,
+		sha256Hex(rawToken), userID, a.now().Add(resetTokenTTL).Unix(),
+	); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	a.mailer.SendPasswordReset(userEmail, rawToken, english)
+	return nil
+}
+
 func (a *App) handleReset(w http.ResponseWriter, r *http.Request) {
-	if _, ok := a.setPasswordWithToken(w, r, "reset", "Neplatný nebo vypršelý odkaz pro obnovu hesla."); !ok {
+	userID, ok := a.setPasswordWithToken(w, r, "reset", "Neplatný nebo vypršelý odkaz pro obnovu hesla.")
+	if !ok {
 		return
 	}
+	a.rememberDevice(w, r, userID)
 	a.clearSessionCookie(w)
 	writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
 }

@@ -45,11 +45,11 @@ export function useAuth() {
     await request<{ ok: boolean }>('/auth/logout', {
       method: 'POST',
     })
-    user.value = null
-    initialized.value = true
+    clearUser()
   }
 
   function clearUser(): void {
+    try { localStorage.removeItem('uloskop-wifi') } catch {} // Wi-Fi kept by the scale setup page
     user.value = null
     initialized.value = true
   }

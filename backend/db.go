@@ -35,6 +35,13 @@ CREATE TABLE IF NOT EXISTS sessions(
 	expires_at INTEGER NOT NULL
 );
 
+-- browsers that signed in before; they have their own limit of password attempts
+CREATE TABLE IF NOT EXISTS devices(
+	token_hash TEXT PRIMARY KEY,
+	user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+	expires_at INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS scales(
 	id TEXT PRIMARY KEY,
 	user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -99,6 +106,7 @@ CREATE TABLE IF NOT EXISTS weather_days(
 CREATE INDEX IF NOT EXISTS idx_apiaries_user_id ON apiaries(user_id);
 CREATE INDEX IF NOT EXISTS idx_scales_user_id ON scales(user_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_devices_user_id ON devices(user_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
 CREATE INDEX IF NOT EXISTS idx_email_tokens_user_id ON email_tokens(user_id);
 CREATE INDEX IF NOT EXISTS idx_email_tokens_expires_at ON email_tokens(expires_at);
@@ -106,7 +114,8 @@ CREATE INDEX IF NOT EXISTS idx_email_tokens_expires_at ON email_tokens(expires_a
 
 // scale_locations keeps where each scale stood and since when (NULL = unknown), so old
 // readings stay matched to the right weather. Triggers catch every way a location changes,
-// including ON DELETE SET NULL when an apiary is removed.
+// including ON DELETE SET NULL when an apiary is removed. A scale gets at most one row per
+// day (UTC): a later change on the same day rewrites it, so the table cannot be flooded.
 const locationsSQL = `
 CREATE TABLE IF NOT EXISTS scale_locations(
 	scale_id TEXT NOT NULL REFERENCES scales(id) ON DELETE CASCADE,
@@ -116,24 +125,27 @@ CREATE TABLE IF NOT EXISTS scale_locations(
 	PRIMARY KEY(scale_id, since)
 ) WITHOUT ROWID;
 
-CREATE TRIGGER IF NOT EXISTS scale_location_created AFTER INSERT ON scales WHEN NEW.apiary_id IS NOT NULL BEGIN
+DROP TRIGGER IF EXISTS scale_location_created;
+CREATE TRIGGER scale_location_created AFTER INSERT ON scales WHEN NEW.apiary_id IS NOT NULL BEGIN
 	INSERT INTO scale_locations SELECT NEW.id, unixepoch(), lat, lon FROM apiaries WHERE id = NEW.apiary_id
 		ON CONFLICT DO UPDATE SET lat = excluded.lat, lon = excluded.lon;
 END;
 
-CREATE TRIGGER IF NOT EXISTS scale_location_moved AFTER UPDATE OF apiary_id ON scales WHEN OLD.apiary_id IS NOT NEW.apiary_id BEGIN
-	INSERT INTO scale_locations VALUES (NEW.id, unixepoch(),
+DROP TRIGGER IF EXISTS scale_location_moved;
+CREATE TRIGGER scale_location_moved AFTER UPDATE OF apiary_id ON scales WHEN OLD.apiary_id IS NOT NEW.apiary_id BEGIN
+	INSERT INTO scale_locations VALUES (NEW.id, COALESCE((SELECT MAX(since) FROM scale_locations WHERE scale_id = NEW.id AND since >= unixepoch('now', 'start of day')), unixepoch()),
 		(SELECT lat FROM apiaries WHERE id = NEW.apiary_id), (SELECT lon FROM apiaries WHERE id = NEW.apiary_id))
 		ON CONFLICT DO UPDATE SET lat = excluded.lat, lon = excluded.lon;
 END;
 
-CREATE TRIGGER IF NOT EXISTS scale_location_apiary_moved AFTER UPDATE OF lat, lon ON apiaries
+DROP TRIGGER IF EXISTS scale_location_apiary_moved;
+CREATE TRIGGER scale_location_apiary_moved AFTER UPDATE OF lat, lon ON apiaries
 WHEN OLD.lat IS NOT NEW.lat OR OLD.lon IS NOT NEW.lon BEGIN
-	INSERT INTO scale_locations SELECT id, unixepoch(), NEW.lat, NEW.lon FROM scales WHERE apiary_id = NEW.id
+	INSERT INTO scale_locations SELECT id, COALESCE((SELECT MAX(since) FROM scale_locations WHERE scale_id = scales.id AND since >= unixepoch('now', 'start of day')), unixepoch()), NEW.lat, NEW.lon FROM scales WHERE apiary_id = NEW.id
 		ON CONFLICT DO UPDATE SET lat = excluded.lat, lon = excluded.lon;
 END;
 
--- (changes within one second overwrite each other: ON CONFLICT, because a foreign key
+-- (ON CONFLICT, because a foreign key
 -- action ignores INSERT OR REPLACE)
 
 -- scales from before this table: assume they always stood where they are now
@@ -282,6 +294,9 @@ func migrateGoogle(db *sql.DB) error {
 func cleanupExpiredTokensAndSessions(ctx context.Context, db *sql.DB, nowUnix int64) error {
 	if _, err := db.ExecContext(ctx, `DELETE FROM sessions WHERE expires_at <= ?`, nowUnix); err != nil {
 		return fmt.Errorf("cleanup sessions: %w", err)
+	}
+	if _, err := db.ExecContext(ctx, `DELETE FROM devices WHERE expires_at <= ?`, nowUnix); err != nil {
+		return fmt.Errorf("cleanup devices: %w", err)
 	}
 	if _, err := db.ExecContext(ctx, `DELETE FROM email_tokens WHERE expires_at <= ?`, nowUnix); err != nil {
 		return fmt.Errorf("cleanup email_tokens: %w", err)

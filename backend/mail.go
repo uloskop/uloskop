@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -22,6 +23,71 @@ type Mailer struct {
 	PublicURL string
 	Client    *http.Client
 	wg        sync.WaitGroup // lets tests and shutdown wait for mails in flight
+
+	Operator string // gets a warning when half of the daily limit is used
+	Daily    int
+	now      func() time.Time
+	mu       sync.Mutex
+	day      string // the provider counts calendar days in UTC
+	used     int
+	warned   bool
+}
+
+// Sign-ups may take 70 % of the day's mails; the rest stays for password resets.
+func (m *Mailer) limit(kind string) int {
+	if kind == "verify" {
+		return m.Daily * 70 / 100
+	}
+	return m.Daily
+}
+
+func (m *Mailer) today() { // call with mu held
+	if d := m.now().UTC().Format(time.DateOnly); d != m.day {
+		m.day, m.used, m.warned = d, 0, false
+	}
+}
+
+func (m *Mailer) hasRoom(kind string) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.today()
+	return m.used < m.limit(kind)
+}
+
+func (m *Mailer) reserve(kind string) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.today()
+	if m.used >= m.limit(kind) {
+		return false
+	}
+	m.used++
+	return true
+}
+
+// count takes over the provider's own number, which includes mails of other apps on the
+// same account and mails from before a restart, and warns the operator once a day.
+func (m *Mailer) count(resp *http.Response) {
+	m.mu.Lock()
+	m.today()
+	if n, err := strconv.Atoi(resp.Header.Get("X-Resend-Daily-Quota")); err == nil && n > m.used {
+		m.used = n
+	}
+	warn := !m.warned && m.Operator != "" && m.used >= m.Daily/2 && m.used < m.Daily
+	used := m.used
+	if warn {
+		m.warned = true
+		m.used++
+	}
+	m.mu.Unlock()
+	if warn {
+		slog.Warn("half of the daily mail limit used", "used", used, "limit", m.Daily)
+		m.send(context.Background(), m.Operator, fmt.Sprintf("%s – dnes odešlo už %d e-mailů z %d", m.SiteName, used, m.Daily),
+			fmt.Sprintf("Dobrý den,\n\nserver %s dnes odeslal %d e-mailů, denní limit je %d.\n\n"+
+				"Po %d e-mailech se zastaví nové registrace e-mailem, zbytek zůstane pro obnovu hesla. "+
+				"Počítadlo se vynuluje o půlnoci UTC. Pokud registrací přibývá podezřele rychle, může jít o zneužití.\n",
+				m.PublicURL, used, m.Daily, m.limit("verify")))
+	}
 }
 
 func newMailer(cfg Config) *Mailer {
@@ -32,6 +98,9 @@ func newMailer(cfg Config) *Mailer {
 		SiteName:  cfg.SiteName,
 		PublicURL: cfg.PublicURL,
 		Client:    &http.Client{Timeout: 10 * time.Second},
+		Operator:  cfg.OperatorEmail,
+		Daily:     cfg.MailDailyLimit,
+		now:       time.Now,
 	}
 }
 
@@ -140,9 +209,15 @@ func (m *Mailer) send(ctx context.Context, to, subject, text string) {
 		return
 	}
 	defer resp.Body.Close()
+	defer m.count(resp)
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		respBody, _ := io.ReadAll(io.LimitReader(resp.Body, 512))
 		slog.Error("mail provider returned non-2xx", "status", resp.StatusCode, "body", string(respBody))
+		if strings.Contains(string(respBody), "_quota_exceeded") {
+			m.mu.Lock()
+			m.used = max(m.used, m.Daily)
+			m.mu.Unlock()
+		}
 	}
 }

@@ -93,7 +93,9 @@ func clientIP(r *http.Request, trustedProxies int) string {
 	return addr.String()
 }
 
-const maxRateBuckets = 200000
+// Each kind of limit (the part of the key before the colon) has its own table, so a flood
+// in one cannot affect the others.
+const maxRateBuckets = 20000
 
 type rateBucket struct {
 	count   int
@@ -101,41 +103,47 @@ type rateBucket struct {
 }
 
 type rateLimiter struct {
-	mu      sync.Mutex
-	buckets map[string]rateBucket
-	now     func() time.Time
+	mu     sync.Mutex
+	tables map[string]map[string]rateBucket
+	now    func() time.Time
 }
 
 func newRateLimiter(nowFn func() time.Time) *rateLimiter {
 	if nowFn == nil {
 		nowFn = time.Now
 	}
-	return &rateLimiter{
-		buckets: make(map[string]rateBucket),
-		now:     nowFn,
-	}
+	return &rateLimiter{tables: make(map[string]map[string]rateBucket), now: nowFn}
 }
 
 func (rl *rateLimiter) allow(key string, limit int, window time.Duration) bool {
 	rl.mu.Lock()
 	defer rl.mu.Unlock()
 
+	kind, _, _ := strings.Cut(key, ":")
+	buckets := rl.tables[kind]
+	if buckets == nil {
+		buckets = make(map[string]rateBucket)
+		rl.tables[kind] = buckets
+	}
 	now := rl.now()
-	b, ok := rl.buckets[key]
+	b, ok := buckets[key]
 	if !ok || !now.Before(b.resetAt) {
-		// Expired buckets are removed once a minute by cleanup(). A full map means a flood
-		// from very many addresses; refusing new ones keeps memory bounded.
-		if !ok && len(rl.buckets) >= maxRateBuckets {
-			return false
+		// A full table means a flood from very many addresses. Dropping a random entry keeps
+		// memory bounded without refusing everybody who is new.
+		if !ok && len(buckets) >= maxRateBuckets {
+			for k := range buckets {
+				delete(buckets, k)
+				break
+			}
 		}
-		rl.buckets[key] = rateBucket{count: 1, resetAt: now.Add(window)}
+		buckets[key] = rateBucket{count: 1, resetAt: now.Add(window)}
 		return true
 	}
 	if b.count >= limit {
 		return false
 	}
 	b.count++
-	rl.buckets[key] = b
+	buckets[key] = b
 	return true
 }
 
@@ -144,9 +152,11 @@ func (rl *rateLimiter) cleanup() {
 	defer rl.mu.Unlock()
 
 	now := rl.now()
-	for k, b := range rl.buckets {
-		if !now.Before(b.resetAt) {
-			delete(rl.buckets, k)
+	for _, buckets := range rl.tables {
+		for k, b := range buckets {
+			if !now.Before(b.resetAt) {
+				delete(buckets, k)
+			}
 		}
 	}
 }
@@ -159,8 +169,9 @@ func (a *App) withSecurityHeaders(next http.Handler) http.Handler {
 		if a.cfg.isHTTPS() {
 			w.Header().Set("Strict-Transport-Security", "max-age=31536000")
 		}
-		// only the widget route itself may be framed, not everything under the prefix
-		if rest, ok := strings.CutPrefix(cleanPath, "/embed/"); ok && rest != "" && !strings.Contains(rest, "/") {
+		// only the widget route itself may be framed, not everything under the prefix; an encoded
+		// path is excluded, because the router in the browser reads it differently
+		if rest, ok := strings.CutPrefix(cleanPath, "/embed/"); ok && r.URL.RawPath == "" && cleanPath == strings.TrimSuffix(r.URL.Path, "/") && rest != "" && !strings.Contains(rest, "/") {
 			w.Header().Set("Content-Security-Policy", cspEmbed)
 		} else {
 			w.Header().Set("Content-Security-Policy", cspDefault)
@@ -187,6 +198,12 @@ func (a *App) withAPIMiddleware(next http.Handler) http.Handler {
 		}
 
 		// Cross-site checks first, so that another site cannot spend a visitor's rate limit.
+		// Browsers say where a request comes from; scales do not send the header.
+		if r.Header.Get("Sec-Fetch-Site") == "cross-site" &&
+			!(cleanPath == "/api/v1/auth/google/callback" && r.Header.Get("Sec-Fetch-Mode") == "navigate") {
+			writeError(w, http.StatusForbidden, "Neplatný původ požadavku.")
+			return
+		}
 		if r.Method != http.MethodGet && r.Method != http.MethodHead && cleanPath != "/api/v1/ingest" {
 			mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
 			if err != nil || mediaType != "application/json" {
@@ -201,24 +218,33 @@ func (a *App) withAPIMiddleware(next http.Handler) http.Handler {
 
 		ip := clientIP(r, a.cfg.TrustProxy)
 		isPost := r.Method == http.MethodPost
+		// One organisation can own a whole IPv6 /48 (65 536 of the /64 used as the key), so
+		// that gets a limit too, ten times higher.
+		wide := ""
+		if p, err := netip.ParsePrefix(ip); err == nil {
+			wide = netip.PrefixFrom(p.Addr(), 48).Masked().String()
+		}
+		limit := func(kind string, n int, window time.Duration) bool {
+			return a.limiter.allow(kind+":"+ip, n, window) && (wide == "" || a.limiter.allow(kind+"48:"+wide, 10*n, window))
+		}
 		var allowed bool
 		switch {
 		case isPost && cleanPath == "/api/v1/auth/register":
-			allowed = a.limiter.allow("reg:"+ip, 5, time.Hour)
+			allowed = limit("reg", 5, time.Hour)
 		case isPost && cleanPath == "/api/v1/auth/forgot":
-			allowed = a.limiter.allow("forgot:"+ip, 5, time.Hour)
+			allowed = limit("forgot", 5, time.Hour)
 		case isPost && cleanPath == "/api/v1/auth/login":
-			allowed = a.limiter.allow("login:"+ip, 10, 5*time.Minute)
+			allowed = limit("login", 10, 5*time.Minute)
 		case strings.HasPrefix(cleanPath, "/api/v1/auth/google"):
-			allowed = a.limiter.allow("google:"+ip, 30, 5*time.Minute)
+			allowed = limit("google", 30, 5*time.Minute)
 		case isPost && (cleanPath == "/api/v1/auth/verify" || cleanPath == "/api/v1/auth/reset"):
-			allowed = a.limiter.allow("verres:"+ip, 20, 5*time.Minute)
-		case r.Method == http.MethodGet && (cleanPath == "/api/v1/scales" || strings.HasPrefix(cleanPath, "/api/v1/public/") ||
+			allowed = limit("verres", 20, 5*time.Minute)
+		case (r.Method == http.MethodGet || r.Method == http.MethodHead) && (cleanPath == "/api/v1/scales" || strings.HasPrefix(cleanPath, "/api/v1/public/") ||
 			strings.HasSuffix(cleanPath, "/series") || strings.HasSuffix(cleanPath, "/csv")):
 			// these read stored measurements; the public share variants need no login
-			allowed = a.limiter.allow("range:"+ip, 60, time.Minute)
+			allowed = limit("range", 60, time.Minute)
 		default:
-			allowed = a.limiter.allow("api:"+ip, 300, time.Minute)
+			allowed = limit("api", 300, time.Minute)
 		}
 		if !allowed {
 			writeError(w, http.StatusTooManyRequests, "Příliš mnoho požadavků, zkuste to později.")

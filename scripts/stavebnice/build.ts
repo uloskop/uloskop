@@ -71,9 +71,12 @@ async function writePage(lang: 'cs' | 'en', { items, own, chapters }: Data) {
 let own: string[] = []
 let done!: (e?: string) => void
 const finished = new Promise<string | undefined>((r) => { done = r })
+const key = crypto.randomUUID() // only our own page may save files
 const server = Bun.serve({ port: 0, hostname: '127.0.0.1', error: e => new Response(e.message, { status: 500 }), async fetch(req) {
-  const path = decodeURIComponent(new URL(req.url).pathname)
+  const url = new URL(req.url), path = decodeURIComponent(url.pathname)
+  if (req.headers.get('host') !== `127.0.0.1:${server.port}` || path.split('/').includes('..')) return new Response('', { status: 403 })
   if (req.method === 'POST') {
+    if (url.searchParams.get('key') !== key) return new Response('', { status: 403 })
     const name = path.slice(6), body = await req.text()
     if (name === 'data') { const [czech, english]: [Data, Data] = JSON.parse(body); own = english.own; await writePage('cs', czech); await writePage('en', english) }
     else if (name === 'done') done()
@@ -85,7 +88,7 @@ const server = Bun.serve({ port: 0, hostname: '127.0.0.1', error: e => new Respo
   return await file.exists() ? new Response(file) : new Response('', { status: 404 })
 } })
 const only = process.argv.slice(2).join(',')
-const chrome = Bun.spawn([process.env.CHROMIUM ?? 'chromium', '--headless', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--remote-debugging-port=0', `--user-data-dir=${process.env.TMPDIR ?? '/tmp'}/stavebnice-chrome-${process.pid}`, `http://127.0.0.1:${server.port}/scripts/stavebnice/page.html${only ? `?only=${only}` : ''}`], { stdout: 'ignore', stderr: 'ignore' })
+const chrome = Bun.spawn([process.env.CHROMIUM ?? 'chromium', '--headless', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--remote-debugging-port=0', `--user-data-dir=${process.env.TMPDIR ?? '/tmp'}/stavebnice-chrome-${process.pid}`, `http://127.0.0.1:${server.port}/scripts/stavebnice/page.html?key=${key}${only ? `&only=${only}` : ''}`], { stdout: 'ignore', stderr: 'ignore' })
 const timer = setTimeout(() => done('timeout: pictures not finished in 5 minutes'), 300_000)
 const error = await finished
 clearTimeout(timer); chrome.kill(); server.stop(true)

@@ -33,7 +33,7 @@ static void help() {
   out.println(F("Prikazy:"));
   out.println(F("  show                  vypise nastaveni (JSON)"));
   out.println(F("  set <klic> <hodnota>  ulozi nastaveni, napr. set ssid MojeWifi"));
-  out.println(F("     klice: ssid pass eap_user eap_pass eap_identity eap_ca url scale_id token tls"));
+  out.println(F("     klice: ssid pass eap_user eap_pass eap_identity eap_ca eap_domain url scale_id token tls"));
   out.println(F("            ds_cell ds_box interval interval_cold cold_below upload_every auto_update"));
   out.println(F("            cal_offset cal_factor temp_coef cal_temp vbat_k"));
   out.println(F("  read                  jedno mereni (JSON)"));
@@ -160,7 +160,7 @@ static void cmdDsFind() {
 
 static void cmdWifi() {
   if (!cfg.ssid.length()) { out.println(F("ERR neni nastavene ssid")); return; }
-  if (eapCaMissing()) { out.println(F("ERR chybi eap_ca (CA certifikat podnikove Wi-Fi)")); return; }
+  if (eapIncomplete()) { out.println(F("ERR chybi eap_ca nebo eap_domain (CA certifikat a jmeno serveru podnikove Wi-Fi)")); return; }
   uint32_t t0 = millis();
   bool ok = wifiConnect(cfg.eapUser.length() ? 25000 : 15000);
   uint32_t ms = millis() - t0;
@@ -172,7 +172,7 @@ static void cmdWifi() {
 }
 
 static void cmdUpload() {
-  if (eapCaMissing()) { out.println(F("ERR chybi eap_ca (CA certifikat podnikove Wi-Fi)")); return; }
+  if (eapIncomplete()) { out.println(F("ERR chybi eap_ca nebo eap_domain (CA certifikat a jmeno serveru podnikove Wi-Fi)")); return; }
   if (!configReady()) { out.println(F("ERR chybi ssid, url, scale_id nebo token")); return; }
   sensorsPower(true);
   Measurement m = measure();

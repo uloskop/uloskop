@@ -21,7 +21,8 @@ import (
 const (
 	weatherMaxKm      = 60
 	weatherInterval   = 20 * time.Minute
-	weatherMaxHistory = 365 * 86400 // how far back a new apiary is filled in; stored weather is never deleted
+	weatherKickGap    = 2 * time.Minute // at least this long between syncs asked for by users
+	weatherMaxHistory = 365 * 86400     // how far back a new apiary is filled in; stored weather is never deleted
 	weatherMinHistory = 30 * 86400
 	weatherNowMaxAge  = 6 * 3600
 	weatherFileLimit  = 32 << 20
@@ -52,6 +53,7 @@ type weatherSync struct {
 	pause         time.Duration     // between downloads, to be polite
 	modified      map[string]string // Last-Modified of files that are rewritten every hour
 	stationsAfter time.Time
+	missing       map[string]time.Time // older files not published yet, asked for again after 6 hours
 }
 
 func newWeatherSync() *weatherSync {
@@ -60,6 +62,7 @@ func newWeatherSync() *weatherSync {
 		kick:     make(chan struct{}, 1),
 		pause:    300 * time.Millisecond,
 		modified: map[string]string{},
+		missing:  map[string]time.Time{},
 	}
 }
 
@@ -82,11 +85,19 @@ func (a *App) startWeather(ctx context.Context) {
 			if err := a.syncWeather(ctx); err != nil && ctx.Err() == nil {
 				slog.Error("weather sync failed", "err", err)
 			}
+			finished := time.Now()
 			select {
 			case <-ctx.Done():
 				return
 			case <-ticker.C:
+				continue
 			case <-a.weather.kick:
+			}
+			// Requests of users must not keep the sync running without a pause.
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(time.Until(finished.Add(weatherKickGap))):
 			}
 		}
 	}()
@@ -350,9 +361,15 @@ func (a *App) backfillWeather(ctx context.Context, station string, from int64) e
 			}
 			noMonth[month] = true
 		}
-		rows, err := a.weatherFile(ctx, dir+"10m-"+station+"-"+day+".json", false)
+		file := dir + "10m-" + station + "-" + day + ".json"
+		if a.now().Before(a.weather.missing[file]) {
+			continue
+		}
+		delete(a.weather.missing, file)
+		rows, err := a.weatherFile(ctx, file, false)
 		if errors.Is(err, errWeatherMissing) {
 			if today.Sub(d) < 45*24*time.Hour {
+				a.weather.missing[file] = a.now().Add(6 * time.Hour)
 				continue // may still be published
 			}
 			rows, err = nil, nil

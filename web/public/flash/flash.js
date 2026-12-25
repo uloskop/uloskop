@@ -14,6 +14,8 @@
   let waiters = [];
   let queue = Promise.resolve();
   let liveTimer = null, livePending = false;
+  let foreign = false;  // a board from outside this account: its server and certificate settings are not trusted
+  let hasDomain = false;  // firmware 1.1.1 and newer checks the name of the RADIUS server
 
   if (!("serial" in navigator)) {
     $("nosupport").hidden = false;
@@ -29,8 +31,9 @@
   let setupId = "";  // scale chosen in "Moje váhy"; saving gives it a new token
   fetch("/api/v1/scales", { credentials: "same-origin" }).then(async (r) => {
     const list = await r.json();
-    if (r.status === 401) { $("gate").hidden = false; return; }
+    if (r.status === 401) { $("gate").hidden = false; try { localStorage.removeItem("uloskop-wifi"); } catch {} return; }
     if (!r.ok) throw new Error();
+    loadWifi();
     list.forEach((s) => { myScales.add(s.id); $("which").add(new Option(s.name, s.id)); });
     takeHandoff(list);
     $("setup").hidden = false;
@@ -60,12 +63,18 @@
     if (writer) cmd("show", /^@config /, 3000).catch(() => {});  // re-read whose board is connected
   });
   describeChoice();
-  // Wi-Fi settings remembered in this browser only, so the next scale does not need them typed again
-  const WIFI_KEYS = ["wifitype", "ssid", "pass", "eap_user", "eap_pass", "eap_ca"];
-  try {
-    const saved = JSON.parse(localStorage.getItem("vahy-wifi") || "null");
-    if (saved) WIFI_KEYS.forEach((k) => { if (saved[k]) $(k).value = saved[k]; });
-  } catch {}
+  // Wi-Fi settings remembered in this browser only if asked for, and erased on sign-out (site-chrome.js, useAuth.ts)
+  const WIFI_KEYS = ["wifitype", "ssid", "pass", "eap_user", "eap_domain", "eap_ca"];
+  try { localStorage.removeItem("vahy-wifi"); } catch {}  // older versions of this page kept it without asking
+  function loadWifi() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("uloskop-wifi") || "null");
+      if (!saved) return;
+      WIFI_KEYS.forEach((k) => { if (saved[k]) $(k).value = saved[k]; });
+      $("remember").checked = true;
+      toggleWifiType();
+    } catch {}
+  }
 
   // ---------- log + line handling ----------
   function log(text) {
@@ -94,7 +103,8 @@
     ["OK tenzometr=", "probes assigned: tenzometr = load cell, krabice = box"],
     ["ERR neni nastavene ssid", "the Wi-Fi network name is not set"],
     ["ERR chybi ssid", "the network name, server address, scale ID or token is missing"],
-    ["ERR chybi eap_ca", "enterprise Wi-Fi needs the CA certificate of the RADIUS server"],
+    ["ERR chybi eap_ca", "enterprise Wi-Fi needs the CA certificate and the name of the RADIUS server"],
+    ["ERR server -100", "an address without https is allowed only with HTTPS verification turned off"],
     ["ERR nastaveni se", "the settings could not be erased"],
     ["ERR Wi-Fi se nepripojila", "Wi-Fi did not connect"],
     ["ERR neznamy klic", "unknown setting or wrong value"],
@@ -223,6 +233,7 @@
   async function open(p) {
     await p.open({ baudRate: 115200 });
     port = p;
+    foreign = false;
     writer = port.writable.getWriter();
     setConnected(true);
     readLoop();
@@ -259,6 +270,7 @@
     return null;
   }
 
+  // (our change in the vendored dialog: a link sent by the board must be http(s), keep it when updating)
   // The installer dialog gets the port that is already chosen; afterwards the page connects again by itself
   $("install").addEventListener("click", async () => {
     const p = port;
@@ -296,29 +308,44 @@
   }
 
   // ---------- form ----------
+  const OWN_URL = `${location.origin}/api/v1/ingest`;
   function fillForm(c) {
-    for (const k of ["url", "ssid", "eap_user"]) if (c[k]) $(k).value = c[k];
+    foreign = foreign || !!setupId || !myScales.has(c.scale_id);
+    hasDomain = c.eap_domain !== undefined;
+    for (const k of foreign ? ["ssid", "eap_user"] : ["url", "ssid", "eap_user", "eap_domain"]) if (c[k]) $(k).value = c[k];
     if (c.ssid) $("wifitype").value = c.eap_user ? "eap" : "psk";
-    if (setupId) {
-      $("url").value = `${location.origin}/api/v1/ingest`;  // the board may still point to another server
-    } else if (!$("token").value) {  // a new token comes with its own ID
+    if (foreign) $("url").value = OWN_URL;
+    if (!setupId && !$("token").value) {  // a new token comes with its own ID
       const mine = myScales.has(c.scale_id);
       $("scale_id").value = mine ? c.scale_id : "";
       if (c.scale_id && !mine) {
-        $("url").value = `${location.origin}/api/v1/ingest`;
         log(tr(`[Váha je nastavená jako ${c.scale_id}, ale ve vašem účtu není. Uložit do váhy ji do něj přidá jako novou.]`, `[The scale is set up as ${c.scale_id}, but it is not in your account. Save to scale will add it there as a new one.]`));
       }
     }
-    $("tls").value = c.tls || "verify";
+    $("tls").value = (!foreign && c.tls) || "verify";
+    if (foreign && ((c.url && c.url !== OWN_URL) || c.tls === "insecure"))
+      log(tr("[Adresu serveru a ověřování HTTPS z této desky nepřebírám, vyplnil jsem bezpečné výchozí hodnoty.]", "[The server address and HTTPS verification stored on this board are not used; the form has the safe defaults.]"));
     if (c.interval) $("interval").value = c.interval;
     $("autoupdate").hidden = c.auto_update === undefined;  // firmware older than 1.1.0
     $("auto_update").checked = c.auto_update !== 0;
     $("pass").placeholder = c.pass ? tr("uloženo – vyplňte jen pro změnu", "saved – fill in only to change it") : "";
     $("eap_pass").placeholder = c.eap_pass ? tr("uloženo – vyplňte jen pro změnu", "saved – fill in only to change it") : "";
-    $("eap_ca").placeholder = c.eap_ca ? tr("(uloženo – vyplňte jen pro změnu)", "(saved – fill in only to change it)") : "-----BEGIN CERTIFICATE-----";
-    if (!c.url) $("url").value = `${location.origin}/api/v1/ingest`;
+    $("eap_ca").placeholder = c.eap_ca && !foreign ? tr("(uloženo – vyplňte jen pro změnu)", "(saved – fill in only to change it)") : "-----BEGIN CERTIFICATE-----";
+    if (!c.url) $("url").value = OWN_URL;
     toggleWifiType();
+    serverWarning();
   }
+
+  function serverWarning() {
+    const other = $("url").value.trim().split("/").slice(0, 3).join("/");
+    const text = $("tls").value === "insecure"
+      ? tr("Ověřování HTTPS je vypnuté. Kdo je ve stejné síti, může číst data i přístupový klíč váhy. Pokud nejde o test, zapněte ho v Pokročilém nastavení.", "HTTPS verification is off. Anyone on the same network can read the data and the access key of the scale. Unless this is a test, turn it on in Advanced settings.")
+      : other && other !== location.origin ? tr(`Váha bude posílat data na jiný server: ${other}`, `The scale will send its data to another server: ${other}`) : "";
+    $("srvwarn").textContent = text;
+    $("srvwarn").hidden = !text;
+  }
+  $("url").addEventListener("input", serverWarning);
+  $("tls").addEventListener("change", serverWarning);
 
   function toggleWifiType() {
     const eap = $("wifitype").value === "eap";
@@ -364,6 +391,12 @@
   }
 
   $("save").addEventListener("click", () => run($("save"), async () => {
+    if (!$("url").value.trim().startsWith("https://") && $("tls").value !== "insecure")
+      throw new Error(tr("adresa serveru musí začínat https://. Adresu http:// lze použít jen pro test s vypnutým ověřováním HTTPS", "the server address must start with https://. An http:// address works only for testing, with HTTPS verification turned off"));
+    if ($("wifitype").value === "eap" && !hasDomain)
+      throw new Error(tr("podniková Wi-Fi potřebuje firmware 1.1.1 nebo novější, nejdřív ho aktualizujte", "enterprise Wi-Fi needs firmware 1.1.1 or newer, update it first"));
+    if ($("wifitype").value === "eap" && !$("eap_domain").value.trim())
+      throw new Error(tr("vyplňte jméno serveru RADIUS. Bez něj by heslo mohl získat falešný přístupový bod", "fill in the RADIUS server name. Without it a fake access point could get the password"));
     const sets = [];
     const add = (k, v) => sets.push(`set ${k} ${v}`);
     if (!$("scale_id").value.trim()) await registerScale();  // a token without an ID is useless (usually browser autofill)
@@ -384,6 +417,7 @@
     } else {
       if (!$("eap_ca").value.trim() && !$("eap_ca").placeholder.startsWith("("))
         throw new Error(tr("vyplňte CA certifikát. Bez něj by heslo mohl získat falešný přístupový bod", "fill in the CA certificate. Without it a fake access point could get the password"));
+      add("eap_domain", $("eap_domain").value.trim());
       add("eap_user", $("eap_user").value.trim());
       if ($("eap_pass").value) add("eap_pass", $("eap_pass").value);
       if ($("eap_ca").value.trim()) add("eap_ca", $("eap_ca").value.trim().replace(/\r?\n/g, "\\n"));
@@ -393,10 +427,11 @@
       if (r.startsWith("ERR")) throw new Error(r);
     }
     try {
-      if ($("remember").checked) localStorage.setItem("vahy-wifi", JSON.stringify(Object.fromEntries(WIFI_KEYS.map((k) => [k, $(k).value]))));
-      else localStorage.removeItem("vahy-wifi");
+      if ($("remember").checked) localStorage.setItem("uloskop-wifi", JSON.stringify(Object.fromEntries(WIFI_KEYS.map((k) => [k, $(k).value]))));
+      else localStorage.removeItem("uloskop-wifi");
     } catch {}
     $("token").value = "";
+    foreign = false;
     setupId = $("which").value = "";  // the next board connected on this page is a different scale
     describeChoice();
     history.replaceState(null, "", location.pathname);

@@ -206,21 +206,30 @@ func (a *App) handlePatchApiary(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "Zadejte zeměpisnou šířku i délku, nebo ani jednu.")
 		return
 	}
+	moved := false
 	if req.Lat.Set {
 		lat, lon, msg := validateCoords(req.Lat.V, req.Lon.V)
 		if msg != "" {
 			writeError(w, http.StatusBadRequest, msg)
 			return
 		}
-		cur.Lat, cur.Lon = nullFloat64Ptr(lat), nullFloat64Ptr(lon)
+		newLat, newLon := nullFloat64Ptr(lat), nullFloat64Ptr(lon)
+		moved = !sameCoord(cur.Lat, newLat) || !sameCoord(cur.Lon, newLon)
+		cur.Lat, cur.Lon = newLat, newLon
 	}
 	if _, err := a.db.ExecContext(ctx, `UPDATE apiaries SET name = ?, lat = ?, lon = ? WHERE id = ? AND user_id = ?`,
 		cur.Name, cur.Lat, cur.Lon, id, userID); err != nil {
 		writeServerError(w, "patch apiary update failed", err)
 		return
 	}
-	a.kickWeather()
+	if moved {
+		a.kickWeather()
+	}
 	writeJSON(w, http.StatusOK, cur)
+}
+
+func sameCoord(a, b *float64) bool {
+	return a == b || (a != nil && b != nil && *a == *b)
 }
 
 func (a *App) handleDeleteApiary(w http.ResponseWriter, r *http.Request) {

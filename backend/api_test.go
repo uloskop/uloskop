@@ -108,6 +108,8 @@ func newTestEnv(t *testing.T) *testEnv {
 		ResendBaseURL:    env.mailSrv.URL,
 		MailFrom:         "Úloskop <uloskop@jan-kadlec.cz>",
 		WebDir:           webDir,
+		MailDailyLimit:   100,
+		OperatorEmail:    "spravce@example.cz",
 		MaxScalesPerUser: 10,
 		TrustProxy:       0,
 		StaleAfterS:      10800,
@@ -118,6 +120,7 @@ func newTestEnv(t *testing.T) *testEnv {
 	app := newApp(cfg, db)
 	app.now = func() time.Time { return env.now }
 	app.limiter = newRateLimiter(app.now)
+	app.mailer.now = app.now
 
 	env.app = app
 	env.handler = app.routes()

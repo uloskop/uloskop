@@ -47,7 +47,7 @@ mac                     MAC adresa
 run                     začne měřit
 ```
 
-Klíče pro `set`: `ssid pass eap_user eap_pass eap_identity eap_ca url scale_id token tls ds_cell ds_box interval interval_cold cold_below upload_every auto_update cal_offset cal_factor temp_coef cal_temp vbat_k`. S `eap_user` (podniková Wi-Fi PEAP) je `eap_ca` povinné.
+Klíče pro `set`: `ssid pass eap_user eap_pass eap_identity eap_ca eap_domain url scale_id token tls ds_cell ds_box interval interval_cold cold_below upload_every auto_update cal_offset cal_factor temp_coef cal_temp vbat_k`. S `eap_user` (podniková Wi-Fi PEAP) je povinné `eap_ca` a `eap_domain` (jméno v certifikátu serveru RADIUS), jinému serveru váha heslo nepošle. Adresa `http://` funguje jen s `tls insecure`. Známé omezení: knihovna TLS v jádře Arduino-ESP32 nekontroluje platnost certifikátu v čase, váha tedy přijme i prošlý certifikát pro správnou adresu.
 
 ## Automatické aktualizace
 

@@ -114,6 +114,7 @@
         <label data-psk>Heslo Wi-Fi<input id="pass" type="password" autocomplete="new-password"></label>
         <label data-eap hidden>Uživatel<input id="eap_user"></label>
         <label data-eap hidden>Heslo<input id="eap_pass" type="password" autocomplete="new-password"></label>
+        <label data-eap hidden class="wide">Jméno serveru RADIUS. Řekne vám ho správce sítě, váha se k jinému serveru nepřihlásí.<input id="eap_domain" placeholder="radius.example.cz"></label>
         <label data-eap hidden class="wide">CA certifikát serveru RADIUS (PEM). Je povinný: bez něj by heslo mohl získat falešný přístupový bod.<textarea id="eap_ca" placeholder="-----BEGIN CERTIFICATE-----"></textarea></label>
         <details class="wide adv">
         <summary>Pokročilé nastavení</summary>
@@ -127,11 +128,13 @@
         <label class="check" id="autoupdate" hidden><input type="checkbox" id="auto_update" checked> Automaticky instalovat nový firmware</label>
         </div>
         </details>
+        <p class="err wide" id="srvwarn" role="status" hidden></p>
         <input type="hidden" id="scale_id"><input type="hidden" id="token">
       </form>
       <label class="check"><input type="checkbox" id="showpw"> Zobrazit heslo</label>
-      <label class="check"><input type="checkbox" id="remember" checked> Zapamatovat Wi-Fi v tomto prohlížeči (i s heslem, nepoužívejte na cizím počítači)</label>
+      <label class="check"><input type="checkbox" id="remember"> Zapamatovat Wi-Fi v tomto prohlížeči, dokud se neodhlásíte (i s heslem, kromě hesla k podnikové síti)</label>
       <p class="note">Prázdné pole s heslem se neuloží, váha si ponechá předchozí hodnotu.</p>
+      <p class="note">Heslo zůstane uložené ve váze, která stojí venku. Pokud to router umí, připojte ji na síť pro hosty.</p>
       <div class="row">
         <button class="btn primary" id="save" type="button" disabled>Uložit do váhy</button>
         <button class="btn" id="wifitest" type="button" disabled>Test Wi-Fi</button>
@@ -195,6 +198,6 @@
   </div>
 </footer>
 <script src="/site-chrome.js"></script>
-<script src="flash.js?v=19"></script>
+<script src="flash.js?v=20"></script>
 </body>
 </html>

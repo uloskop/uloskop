@@ -134,7 +134,7 @@ function overlay({ out, ctx, P }, sc) {
   }
   return out
 }
-const post = async (name, body) => { const r = await fetch(`/save/${name}`, { method: 'POST', body }); if (!r.ok) throw new Error(await r.text()) }
+const post = async (name, body) => { const r = await fetch(`/save/${name}${location.search}`, { method: 'POST', body }); if (!r.ok) throw new Error(await r.text()) }
 const save = (name, c) => post(name, c.toDataURL('image/webp', 0.86).split(',')[1])
 // the words drawn over a picture, translated
 const deep = (v, t) => typeof v === 'string' ? t(v) : Array.isArray(v) ? v.map(x => deep(x, t)) : v
@@ -166,4 +166,4 @@ try {
     for (const s of c.steps) if (want(String(s.n))) { const sc = s.sc(); await draw(krok(s), sc) }
   }
   await post('done', '')
-} catch (e) { await fetch('/save/error', { method: 'POST', body: e.stack }) }
+} catch (e) { await fetch('/save/error' + location.search, { method: 'POST', body: e.stack }) }

@@ -139,7 +139,7 @@ func (a *App) handleGoogleCallback(w http.ResponseWriter, r *http.Request) {
 		fail("google")
 		return
 	}
-	if !a.startSession(w, r, userID) {
+	if !a.startSession(w, r, userID, "") {
 		return
 	}
 	http.Redirect(w, r, target, http.StatusFound)
@@ -257,6 +257,18 @@ func (a *App) googleUser(ctx context.Context, c googleClaims) (int64, error) {
 	if !verifiedAt.Valid {
 		if _, err := tx.ExecContext(ctx, `DELETE FROM email_tokens WHERE user_id = ?`, id); err != nil {
 			return 0, err
+		}
+	}
+	// Unlike a Gmail address, a company address can be given to another person. Whoever had
+	// it before must not keep a password or an open session in the account.
+	if !strings.HasSuffix(email, "@gmail.com") {
+		for _, q := range []string{
+			`UPDATE users SET pw_hash = '' WHERE id = ?`, `DELETE FROM sessions WHERE user_id = ?`,
+			`DELETE FROM devices WHERE user_id = ?`, `DELETE FROM email_tokens WHERE user_id = ?`,
+		} {
+			if _, err := tx.ExecContext(ctx, q, id); err != nil {
+				return 0, err
+			}
 		}
 	}
 	return id, tx.Commit()

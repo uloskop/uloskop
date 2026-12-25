@@ -18,6 +18,10 @@ services:
       MAIL_FROM: ${MAIL_FROM:-Úloskop <uloskop@jan-kadlec.cz>}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      OPERATOR_EMAIL: ${OPERATOR_EMAIL:-}
+      MAIL_DAILY_LIMIT: ${MAIL_DAILY_LIMIT:-100}
+      MAX_SCALES_PER_USER: ${MAX_SCALES_PER_USER:-10}
+      TRUST_PROXY: ${TRUST_PROXY:-1}
       TZ_NAME: ${TZ_NAME:-Europe/Prague}
     volumes:
       - uloskop-data:/data

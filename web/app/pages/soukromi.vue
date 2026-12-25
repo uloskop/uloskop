@@ -41,6 +41,7 @@ useHead(() => ({
         <li>vaši e-mailovou adresu (pro přihlášení, ověření účtu a obnovu hesla),</li>
         <li>kryptografický otisk (hash) vašeho hesla — samotné heslo neukládáme,</li>
         <li>pokud se přihlašujete přes Google, trvalý identifikátor vašeho účtu Google; jméno, fotku ani heslo od Googlu nedostáváme,</li>
+        <li>v prohlížeči dvě technické cookies: jedna vás drží přihlášené (30 dní), podle druhé poznáme prohlížeč, ze kterého jste se už přihlásili, aby vás cizí pokusy o uhodnutí hesla nezablokovaly (1 rok),</li>
         <li>naměřená data z vašich vah (hmotnost, případně teplota a napětí baterie),</li>
         <li>technické údaje ze zařízení: MAC adresu váhy, verzi firmwaru a sílu signálu Wi-Fi,</li>
         <li>názvy vašich stanovišť a jejich zeměpisné souřadnice, pokud je zadáte,</li>
@@ -101,6 +102,7 @@ useHead(() => ({
         <li>your e-mail address (for signing in, confirming the account and resetting the password),</li>
         <li>a cryptographic hash of your password; we do not store the password itself,</li>
         <li>if you sign in with Google, the permanent identifier of your Google account; Google does not give us your name, photo or password,</li>
+        <li>two technical cookies in your browser: one keeps you signed in (30 days), the other recognizes a browser you have signed in from before, so that someone guessing your password cannot lock you out (1 year),</li>
         <li>the measurements from your scales (weight and, if available, temperature and battery voltage),</li>
         <li>technical data from the device: the MAC address of the scale, the firmware version and the Wi-Fi signal strength,</li>
         <li>the names of your apiaries and their coordinates, if you enter them,</li>

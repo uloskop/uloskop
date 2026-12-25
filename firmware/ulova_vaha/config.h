@@ -2,7 +2,7 @@
 #pragma once
 #include <Arduino.h>
 
-#define FW_VERSION "1.1.0"
+#define FW_VERSION "1.1.1"
 
 // LaskaKit Meteo Mini v4.1 (ESP32-C3)
 #define PIN_USUP_PWR 4   // HIGH = 3.3 V on the µŠup connectors (Click + DS18B20)
@@ -20,6 +20,7 @@ struct Config {
   String eapUser;
   String eapPass;
   String eapCa;        // PEM of the RADIUS server CA, required with eapUser
+  String eapDomain;    // name in the RADIUS server certificate, required with eapUser
   // Server
   String url;          // e.g. https://vahy.example.org/api/v1/ingest
   String scaleId;      // e.g. vaha-1
@@ -49,7 +50,7 @@ bool configSet(const String &key, const String &value);  // false = unknown key 
 void configSaveCal();
 bool configFactoryReset();      // erases the whole NVS partition, false = failed
 bool configReady();             // enough to measure and upload
-bool eapCaMissing();            // PEAP without a CA would give the password to a fake access point
+bool eapIncomplete();           // PEAP without the CA and the server name would give the password to a fake access point
 String printable(const String &s); // control characters replaced, so relayed text cannot fake a console line
 String configJson(bool maskSecrets);
 String macString();             // Wi-Fi MAC, needed for network registration

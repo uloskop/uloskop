@@ -21,6 +21,7 @@
       b.disabled = true;
       fetch('/api/v1/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then(function (r) {
         if (!r.ok) throw new Error();
+        try { localStorage.removeItem('uloskop-wifi'); } catch (e) {}
         location.href = en ? '/en/' : '/';
       }).catch(function () { b.disabled = false; b.textContent = en ? 'Could not sign out, try again' : 'Odhlášení se nepodařilo, zkuste to znovu'; });
     };

@@ -3,6 +3,8 @@ export const serverMessages: Record<string, string> = {
   'Chybí autorizační token.': 'The authorization token is missing.',
   'Neplatný token.': 'Invalid token.',
   'Token neodpovídá této váze.': 'The token does not belong to this scale.',
+  'Dnešní limit e-mailů je vyčerpaný, zkuste to prosím zítra.': 'Today’s e-mail limit is used up. Please try again tomorrow.',
+  'Server je teď přetížený, zkuste to prosím za chvíli.': 'The server is overloaded right now. Please try again in a moment.',
   'Příliš mnoho požadavků, zkuste to později.': 'Too many requests, try again later.',
   'Příliš mnoho měření v jednom požadavku.': 'Too many measurements in one request.',
   'Neplatné stáří měření.': 'Invalid measurement age.',

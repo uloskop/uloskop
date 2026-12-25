@@ -17,8 +17,8 @@ func TestScaleLocationHistory(t *testing.T) {
 			t.Fatal(q, err)
 		}
 	}
-	// back dates the rows so far, because changes within one second replace each other
-	back := func() { exec(`UPDATE scale_locations SET since = since - 1000`) }
+	// back dates the rows so far, because changes within one day replace each other
+	back := func() { exec(`UPDATE scale_locations SET since = since - 86400`) }
 	want := func(n int, lat any) {
 		t.Helper()
 		var count int
@@ -43,6 +43,8 @@ func TestScaleLocationHistory(t *testing.T) {
 	back()
 	exec(`UPDATE apiaries SET lat = 51.5 WHERE id = 2`)
 	want(3, 51.5)
+	exec(`UPDATE apiaries SET lat = 52.5 WHERE id = 2`) // the same day again
+	want(3, 52.5)
 	back()
 	exec(`DELETE FROM apiaries WHERE id = 2`)
 	want(4, nil)

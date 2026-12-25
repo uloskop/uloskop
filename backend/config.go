@@ -16,6 +16,8 @@ type Config struct {
 	ResendAPIKey       string
 	ResendBaseURL      string
 	MailFrom           string
+	MailDailyLimit     int
+	OperatorEmail      string
 	GoogleClientID     string
 	GoogleClientSecret string
 	GoogleTokenURL     string
@@ -44,6 +46,8 @@ func loadConfig() (Config, error) {
 		ResendAPIKey:       os.Getenv("RESEND_API_KEY"),
 		ResendBaseURL:      "https://api.resend.com",
 		MailFrom:           envOr("MAIL_FROM", "Úloskop <uloskop@jan-kadlec.cz>"),
+		MailDailyLimit:     100, // the free plan of Resend
+		OperatorEmail:      os.Getenv("OPERATOR_EMAIL"),
 		GoogleClientID:     os.Getenv("GOOGLE_CLIENT_ID"),
 		GoogleClientSecret: os.Getenv("GOOGLE_CLIENT_SECRET"),
 		GoogleTokenURL:     "https://oauth2.googleapis.com/token",
@@ -60,6 +64,14 @@ func loadConfig() (Config, error) {
 			return Config{}, fmt.Errorf("invalid MAX_SCALES_PER_USER: %q", v)
 		}
 		cfg.MaxScalesPerUser = n
+	}
+
+	if v := os.Getenv("MAIL_DAILY_LIMIT"); v != "" {
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 10 {
+			return Config{}, fmt.Errorf("invalid MAIL_DAILY_LIMIT: %q", v)
+		}
+		cfg.MailDailyLimit = n
 	}
 
 	if v := os.Getenv("TRUST_PROXY"); v != "" {

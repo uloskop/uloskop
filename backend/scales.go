@@ -237,12 +237,23 @@ func (a *App) buildScaleSummary(ctx context.Context, s scaleRow) (scaleSummary, 
 	}, nil
 }
 
+// maxReadings bounds the memory of one request.
+// shortcut: older rows are left out above this (17 years at 15 minutes, 14 months at one a
+// minute), stream the CSV if someone really measures every minute for years.
+const maxReadings = 600000
+
 func (a *App) loadReadings(ctx context.Context, scaleID string, days float64) ([]int64, []*float64, []*float64, []*float64, []*float64, error) {
 	cutoff := a.now().Unix() - int64(days*86400)
+	select { // two long ranges at a time, the others wait
+	case a.readSem <- struct{}{}:
+		defer func() { <-a.readSem }()
+	case <-ctx.Done():
+		return nil, nil, nil, nil, nil, ctx.Err()
+	}
 	rows, err := a.db.QueryContext(
 		ctx,
-		`SELECT ts, kg, t_cell, t_box, vbat FROM readings WHERE scale_id = ? AND ts >= ? ORDER BY ts ASC`,
-		scaleID, cutoff,
+		`SELECT * FROM (SELECT ts, kg, t_cell, t_box, vbat FROM readings WHERE scale_id = ? AND ts >= ? ORDER BY ts DESC LIMIT ?) ORDER BY ts ASC`,
+		scaleID, cutoff, maxReadings,
 	)
 	if err != nil {
 		return nil, nil, nil, nil, nil, err
@@ -631,6 +642,11 @@ func formatOptFloat(v *float64) string {
 func (a *App) handleScaleCSV(w http.ResponseWriter, r *http.Request) {
 	userID, _, ok := a.requireAuth(w, r)
 	if !ok {
+		return
+	}
+	// an export stays in memory until the client has read it all
+	if !a.limiter.allow(fmt.Sprintf("csv:%d", userID), 10, 5*time.Minute) {
+		writeError(w, http.StatusTooManyRequests, "Příliš mnoho požadavků, zkuste to později.")
 		return
 	}
 	scaleID := r.PathValue("id")

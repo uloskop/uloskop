@@ -2,6 +2,7 @@
 #include "config.h"
 #include "roots.h"
 #include <WiFi.h>
+#include <esp_eap_client.h>
 
 static volatile int lastReason = 0;
 
@@ -17,6 +18,8 @@ bool wifiConnect(uint32_t timeoutMs) {
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(false);
   if (cfg.eapUser.length()) {
+    // without this any server with a certificate from the same CA would be accepted
+    if (eapIncomplete() || esp_eap_client_set_domain_name(cfg.eapDomain.c_str()) != ESP_OK) return false;
     const String &identity = cfg.eapIdentity.length() ? cfg.eapIdentity : cfg.eapUser;
     WiFi.begin(cfg.ssid.c_str(), WPA2_AUTH_PEAP, identity.c_str(), cfg.eapUser.c_str(), cfg.eapPass.c_str(),
                cfg.eapCa.length() ? cfg.eapCa.c_str() : NULL);
@@ -39,21 +42,43 @@ int wifiRssi() {
 
 bool httpBegin(HTTPClient &http, WiFiClientSecure &secure, WiFiClient &plain, const String &url) {
   http.setTimeout(15000);
-  if (!url.startsWith("https://")) return http.begin(plain, url);
-  if (cfg.tls == "insecure") secure.setInsecure();
+  bool insecure = cfg.tls == "insecure";
+  if (!url.startsWith("https://")) return insecure && http.begin(plain, url);
+  if (insecure) secure.setInsecure();
   else secure.setCACert(ROOT_CA_PEM);
   return http.begin(secure, url);
+}
+
+// The answer is only shown to people, so a long or slow one is cut.
+static String readShort(HTTPClient &http) {
+  String s;
+  WiFiClient *in = http.getStreamPtr();
+  int left = http.getSize() < 0 ? 300 : min(http.getSize(), 300);
+  uint32_t start = millis();
+  while (in && left > 0 && millis() - start < 5000) {
+    int c = in->read();
+    if (c >= 0) { s += (char)c; left--; }
+    else if (!in->connected()) break;
+    else delay(5);
+  }
+  return s;
 }
 
 int httpPostJson(const String &body, String *response) {
   HTTPClient http;
   WiFiClientSecure secure;
   WiFiClient plain;
-  if (!httpBegin(http, secure, plain, cfg.url)) return -100;
+  if (!httpBegin(http, secure, plain, cfg.url)) {
+    if (response) *response = "adresa bez https je povolena jen s tls insecure";
+    return -100;
+  }
   http.addHeader("Content-Type", "application/json");
   http.addHeader("Authorization", "Bearer " + cfg.token);
   int code = http.POST(body);
-  if (response) *response = code > 0 ? http.getString() : http.errorToString(code);
+  if (response) *response = code > 0 ? readShort(http) : http.errorToString(code);
+  // closed here, because end() would first read everything the server still sends
+  secure.stop();
+  plain.stop();
   http.end();
   return code;
 }

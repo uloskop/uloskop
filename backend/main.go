@@ -20,7 +20,9 @@ type App struct {
 	db       *sql.DB
 	mailer   *Mailer
 	limiter  *rateLimiter
-	argonSem chan struct{}
+	argonSem chan struct{} // password checks at sign-in
+	hashSem  chan struct{} // new passwords, kept apart so that a flood of sign-ins cannot block a reset
+	readSem  chan struct{}
 	weather  *weatherSync
 	now      func() time.Time
 }
@@ -32,7 +34,9 @@ func newApp(cfg Config, db *sql.DB) *App {
 		db:       db,
 		mailer:   newMailer(cfg),
 		limiter:  newRateLimiter(nowFn),
-		argonSem: make(chan struct{}, 4),
+		argonSem: make(chan struct{}, 3),
+		hashSem:  make(chan struct{}, 1),
+		readSem:  make(chan struct{}, 2),
 		weather:  newWeatherSync(),
 		now:      nowFn,
 	}

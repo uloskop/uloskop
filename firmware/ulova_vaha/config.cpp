@@ -15,6 +15,7 @@ static const StrKey STR_KEYS[] = {
   {"eap_user", &Config::eapUser, false},
   {"eap_pass", &Config::eapPass, true},
   {"eap_ca", &Config::eapCa, false},
+  {"eap_domain", &Config::eapDomain, false},
   {"url", &Config::url, false},
   {"scale_id", &Config::scaleId, false},
   {"token", &Config::token, true},
@@ -92,8 +93,9 @@ bool configSet(const String &key, const String &rawValue) {
       if (key == "tls" && v != "verify" && v != "insecure") { ok = false; break; }
       if ((key == "ds_cell" || key == "ds_box") && v.length() && v.length() != 16) { ok = false; break; }
       if (key == "url" && v.length() && !v.startsWith("http://") && !v.startsWith("https://")) { ok = false; break; }
+      // flash holds at most 4000 characters; a value that was not stored must not look saved
+      if (prefs.putString(k.name, v) == 0 && v.length()) { ok = false; break; }
       cfg.*(k.field) = v;
-      prefs.putString(k.name, v);
     }
   }
   if (!found) {
@@ -136,11 +138,11 @@ bool configFactoryReset() {
 }
 
 bool configReady() {
-  return cfg.ssid.length() && cfg.url.length() && cfg.scaleId.length() && cfg.token.length() && !eapCaMissing();
+  return cfg.ssid.length() && cfg.url.length() && cfg.scaleId.length() && cfg.token.length() && !eapIncomplete();
 }
 
-bool eapCaMissing() {
-  return cfg.eapUser.length() && !cfg.eapCa.length();
+bool eapIncomplete() {
+  return cfg.eapUser.length() && (!cfg.eapCa.length() || !cfg.eapDomain.length());
 }
 
 String printable(const String &s) {

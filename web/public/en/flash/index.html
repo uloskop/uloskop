@@ -114,6 +114,7 @@
         <label data-psk>Wi-Fi password<input id="pass" type="password" autocomplete="new-password"></label>
         <label data-eap hidden>Username<input id="eap_user"></label>
         <label data-eap hidden>Password<input id="eap_pass" type="password" autocomplete="new-password"></label>
+        <label data-eap hidden class="wide">RADIUS server name. Ask the network administrator; the scale will not sign in to any other server.<input id="eap_domain" placeholder="radius.example.com"></label>
         <label data-eap hidden class="wide">CA certificate of the RADIUS server (PEM). Required: without it a fake access point could get the password.<textarea id="eap_ca" placeholder="-----BEGIN CERTIFICATE-----"></textarea></label>
         <details class="wide adv">
         <summary>Advanced settings</summary>
@@ -127,11 +128,13 @@
         <label class="check" id="autoupdate" hidden><input type="checkbox" id="auto_update" checked> Install new firmware automatically</label>
         </div>
         </details>
+        <p class="err wide" id="srvwarn" role="status" hidden></p>
         <input type="hidden" id="scale_id"><input type="hidden" id="token">
       </form>
       <label class="check"><input type="checkbox" id="showpw"> Show password</label>
-      <label class="check"><input type="checkbox" id="remember" checked> Remember Wi-Fi in this browser (including the password; do not use on someone else's computer)</label>
+      <label class="check"><input type="checkbox" id="remember"> Remember Wi-Fi in this browser until you sign out (including the password, except for enterprise networks)</label>
       <p class="note">An empty password field is not saved; the scale keeps its previous value.</p>
+      <p class="note">The password stays stored in the scale, which stands outdoors. If your router allows it, connect the scale to a guest network.</p>
       <div class="row">
         <button class="btn primary" id="save" type="button" disabled>Save to scale</button>
         <button class="btn" id="wifitest" type="button" disabled>Test Wi-Fi</button>
@@ -196,6 +199,6 @@
   </div>
 </footer>
 <script src="/site-chrome.js"></script>
-<script src="/flash/flash.js?v=19"></script>
+<script src="/flash/flash.js?v=20"></script>
 </body>
 </html>
