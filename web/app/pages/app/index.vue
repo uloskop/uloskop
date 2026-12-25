@@ -210,9 +210,9 @@ onMounted(() => {
     </Card>
 
     <template v-else>
-      <section v-if="mapApiaries.length" :aria-label="t('Mapa stanovišť', 'Map of apiaries')">
+      <div v-if="mapApiaries.length">
         <ApiaryMap :apiaries="mapApiaries" :label="t('Mapa stanovišť', 'Map of apiaries')" class="h-72 sm:h-[26rem]" />
-      </section>
+      </div>
 
       <section
         v-for="group in groups"

@@ -34,7 +34,8 @@
     list.forEach((s) => { myScales.add(s.id); $("which").add(new Option(s.name, s.id)); });
     takeHandoff(list);
     $("setup").hidden = false;
-  }).catch(() => { $("gateerr").hidden = false; });
+  }).catch(() => { $("gateerr").hidden = false; })
+    .finally(() => { $("selfhost").hidden = false; });  // shown with the answer, so it never jumps
 
   function takeHandoff(list) {
     const id = new URLSearchParams(location.hash.slice(1)).get("id");

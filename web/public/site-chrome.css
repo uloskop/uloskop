@@ -48,6 +48,7 @@ main:focus{outline:none}
 .site-actions>.site-lang:hover{text-decoration:underline}
 @media (min-width:40rem){.site-actions>.site-lang{display:inline-flex}.site-menu nav .site-lang{display:none}}
 .site-menu summary{display:inline-flex;align-items:center;gap:.4rem;min-height:2.75rem;padding:.4rem .6rem;border-radius:.75rem;font-weight:700;cursor:pointer;list-style:none}
+@media (max-width:21rem){.site-menu summary{padding-inline:.3rem}}
 .site-menu summary::-webkit-details-marker{display:none}
 .site-menu summary::before{content:"";width:1.25rem;height:.875rem;background:linear-gradient(currentColor 0 0) top/100% 2px no-repeat,linear-gradient(currentColor 0 0) center/100% 2px no-repeat,linear-gradient(currentColor 0 0) bottom/100% 2px no-repeat}
 .site-menu summary:hover,.site-menu[open] summary{background:var(--s-secondary)}

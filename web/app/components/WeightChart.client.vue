@@ -222,8 +222,9 @@ function buildPlot() {
         size: props.compact ? 62 : 72,
         grid: { stroke: chartColors.grid, width: 1 },
         ticks: { stroke: chartColors.grid, width: 1 },
-        values: (_u, splits) =>
-          splits.map(v => (v == null ? '' : `${formatNumber(v, 1)}${unit ? ` ${unit}` : ''}`)),
+        // Steps such as 0.05 or 0.25 need two decimals, or labels repeat or round wrong.
+        values: (_u, splits, _axisIdx, _space, incr) =>
+          splits.map(v => (v == null ? '' : `${formatNumber(v, Math.round(incr * 100) % 10 ? 2 : 1)}${unit ? ` ${unit}` : ''}`)),
       },
     ],
     plugins: [drawEventsPlugin],

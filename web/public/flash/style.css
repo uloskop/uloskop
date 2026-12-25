@@ -9,7 +9,8 @@ h1,h2,p{margin:0}
 h1,h2{font-weight:700;letter-spacing:-.032em;line-height:1.1;text-wrap:balance}
 p{text-wrap:pretty}
 
-main{flex:1}
+/* full height keeps the footer still while the sign-in check runs */
+main{flex:1 0 auto;min-height:100vh}
 .page{padding-block:clamp(2rem,5vw,3.5rem) 4rem}
 .setup{display:contents}
 :is(.page,.setup)>*{max-width:52rem}
@@ -53,7 +54,7 @@ input:disabled{background:#eff1e8;cursor:not-allowed}
 .sec a.button.outline{color:var(--s-primary)}
 fieldset{display:contents;border:0;margin:0;padding:0}
 
-.err{padding:.8rem 1rem;border-left:4px solid;border-radius:var(--s-radius);background:#fff0ec;color:var(--s-danger);font-weight:700;font-size:1rem}
+.err{padding:.8rem 1rem;border:1px solid;border-radius:var(--s-radius);background:#fff0ec;color:var(--s-danger);font-weight:700;font-size:1rem}
 main>.err,main>.note{margin-top:1.5rem}
 .live{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.5rem}
 .live div{padding:.6rem .9rem;background:var(--s-secondary);border-radius:var(--s-radius)}
