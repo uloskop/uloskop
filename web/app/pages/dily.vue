@@ -13,7 +13,9 @@ useHead({
   meta: [{ name: 'description', content: description }],
 })
 
-const line = (p: typeof parts[number]) => `- ${p.qty}${t(' ks', '×')}: ${p.name} (${p.use})${(p.links ?? []).map(l => `\n  ${l.shop}${l.label ? `, ${l.label}` : ''}${l.price ? `, ${priceText(l, en)}` : ''}: ${l.url}${l.affiliate ? ' (affiliate odkaz)' : ''}`).join('')}`
+// The prompt is pasted elsewhere, so our Amazon and Allegro tracking codes stay out of it.
+const plainUrl = (url: string) => url.replace(/\?tag=.*|&utm_.*/, '')
+const line = (p: typeof parts[number]) => `- ${p.qty}${t(' ks', '×')}: ${p.name} (${p.use})${(p.links ?? []).map(l => `\n  ${l.shop}${l.label ? `, ${l.label}` : ''}${l.price ? `, ${priceText(l, en)}` : ''}: ${plainUrl(l.url)}${l.affiliate && plainUrl(l.url) === l.url ? ' (affiliate odkaz)' : ''}`).join('')}`
 const partLines = localParts(parts, en).map(line).join('\n')
 const toolLines = [[t('Co nářadí musí umět, s příkladem', 'What the tools must do, with an example'), cheapTools], [t('Výběr autora, zatím nevyzkoušený', 'The author’s pick, not tested yet'), proTools], [t('K tomu vždy', 'Always needed'), sharedTools]]
   .map(([name, list]) => `${name}:\n${localParts(list as typeof parts, en).map(line).join('\n')}`).join('\n')
@@ -63,6 +65,7 @@ async function copyPrompt() {
       </p>
       <p v-if="hasAffiliate(en)" id="affiliate" class="notice">
         <strong>{{ t('Reklama:', 'Advertising:') }}</strong> {{ t('odkazy označené „Affiliate“ jsou partnerské. Když přes ně nakoupíte, obchod nám zaplatí provizi a tím projekt podpoří. Vás to nestojí nic navíc.', 'when you buy through links marked “Affiliate”, the shop pays us a commission, which supports the project. It costs you nothing extra.') }}
+        {{ t('Jako partner Amazonu získávám provizi z kvalifikovaných nákupů. Odkaz na Allegro je partnerský odkaz programu Allegro Share: pokud přes něj nakoupíte, mohu získat body a slevové kupóny.', 'As an Amazon partner I earn from qualifying purchases.') }}
       </p>
       <p v-else class="text-base text-muted-foreground">{{ t('Některé odkazy mohou být partnerské (affiliate). Každý, ze kterého máme provizi, u tlačítka označíme.', 'Some links may be affiliate links. We label every link that pays us a commission.') }}</p>
       <p class="text-base text-muted-foreground">
@@ -107,7 +110,7 @@ async function copyPrompt() {
       </details>
     </section>
     <p class="text-base text-muted-foreground">
-      {{ t('Obrázky jsou ilustrační kresby. Před nákupem porovnejte typ a rozměry s názvem v seznamu, obchody nabídku mění.', 'The pictures are illustrations. Before you buy, compare the type and dimensions with the name in the list, because shops change what they sell.') }}
+      {{ t('Obrázky jsou ilustrační, fotky vytvořila AI. Před nákupem porovnejte typ a rozměry s názvem v seznamu, obchody nabídku mění.', 'The pictures are illustrations and the photos were made with AI. Before you buy, compare the type and dimensions with the name in the list, because shops change what they sell.') }}
     </p>
   </div>
 </template>

@@ -13,7 +13,7 @@ const list = localParts(props.items, en)
   <ul class="divide-y border-y">
     <li v-for="part in list" :id="part.id" :key="part.id"
       class="flex scroll-mt-6 flex-wrap items-center gap-x-6 gap-y-3 py-5 target:bg-accent sm:flex-nowrap">
-      <img :src="`/img/dily/${part.img ?? part.id}.svg`" alt="" width="112" height="84" loading="lazy" class="shrink-0">
+      <img :src="`/img/dily/${part.img ?? `${part.id}.svg`}`" alt="" width="112" height="112" loading="lazy" class="size-28 shrink-0 rounded-lg object-contain">
       <div class="min-w-0 flex-1 basis-48 space-y-3">
         <div>
           <component :is="heading ?? 'h3'" class="text-lg leading-snug">{{ part.name }}</component>
