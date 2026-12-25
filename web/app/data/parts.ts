@@ -45,6 +45,7 @@ export const parts: Part[] = [
     { shop: 'AliExpress', label: 'search', url: 'https://www.aliexpress.com/w/wholesale-DS18B20-waterproof-1m.html' },
   ] } },
   { id: 'krabice', name: 'Vodotěsná krabička 158 × 90 × 60 mm, alespoň IP65', qty: '1', use: 'Kryt elektroniky', links: [{ shop: 'Drátek', url: 'https://dratek.cz/arduino-platforma/75062-vodotesna-krabicka-158-x-90-x-60-mm.html', price: 99 }, { shop: 'Hadex', url: 'https://www.hadex.cz/p/o165b-instalacni-krabicka-sp-f2-2-158x90x60mm-vodotesna', price: 120 }], en: { name: 'Waterproof box 158 × 90 × 60 mm, at least IP65', use: 'Houses the electronics', links: [
+    { shop: 'Amazon.de', label: 'pack of 2', url: 'https://www.amazon.de/dp/B0DYP5CYL6', price: 12.08, currency: 'EUR' },
     { shop: 'AliExpress', label: 'search', url: 'https://www.aliexpress.com/w/wholesale-waterproof-box-158x90x60.html' },
   ] } },
   { id: 'konektor-vaha', name: 'Konektor SP13 IP68, 4 piny: zásuvka a vidlice', qty: '1+1', use: 'Odpojitelný kabel tenzometru', links: [
@@ -91,8 +92,12 @@ export const cheapTools: Part[] = [
   { id: 'cin', name: 'Trubičkový cín na elektroniku, nejvýš 1 mm', qty: '1', use: 'Musí mít tavidlo uvnitř drátu. Na jednu váhu stačí asi 10 g. Instalatérský cín ani pájecí kyselinu nepoužívejte, poškodí spoje.', links: [{ shop: 'LaskaKit', label: 'například 0,5 mm, 32 g', url: 'https://www.laskakit.cz/trubickova-pajka-sn-99-3-cu-0-7-0-5mm-50g/', price: 198 }], en: { name: 'Flux-core solder for electronics, 1 mm or thinner', use: 'The flux must be inside the wire. About 10 g is enough for one scale. Do not use plumbing solder or acid flux, which damage the joints.', links: [
     { shop: 'LaskaKit', label: 'such as 0.5 mm, 32 g', url: 'https://www.laskakit.cz/en/trubickova-pajka-sn-99-3-cu-0-7-0-5mm-50g/', price: 8.09, currency: 'EUR' },
   ] } },
-  { id: 'multimetr', name: 'Multimetr s prozváněčkou', qty: '1', use: 'Musí změřit stejnosměrné napětí do 20 V a odpor od stovek ohmů po jednotky kiloohmů. To umí i nejlevnější.', links: [{ shop: 'Hadex', label: 'například XL830L', url: 'https://www.hadex.cz/p/r119-multimetr-xl830l', price: 140 }], en: { name: 'Multimeter with a continuity buzzer', use: 'It must measure DC voltage up to 20 V and resistance from hundreds of ohms to several kiloohms. Even the cheapest ones do, such as the XL830L.' } },
-  { id: 'kleste', name: 'Odizolovací kleště na tenké vodiče', qty: '1', use: 'Musí zvládnout vodiče 24 až 30 AWG, tedy asi 0,2 až 0,05 mm². Vyzkoušejte je nejdřív na odřezku.', links: [{ shop: 'Allegro', label: 'například YATO YT-22753', url: 'https://allegro.cz/vyhledavani?string=yato%20yt-22753', price: 229 }, { shop: 'Alza', label: 'YATO YT-22753', url: 'https://www.alza.cz/yato-kleste-odizolovaci-automaticke-195-mm-0-03-10-mm2-yt-22753-d13055530.htm', price: 349 }], en: { name: 'Wire strippers for thin wire', use: 'They must handle 24 to 30 AWG, about 0.2 to 0.05 mm², such as the YATO YT-22753. Try them on a scrap first.' } },
+  { id: 'multimetr', name: 'Multimetr s prozváněčkou', qty: '1', use: 'Musí změřit stejnosměrné napětí do 20 V a odpor od stovek ohmů po jednotky kiloohmů. To umí i nejlevnější.', links: [{ shop: 'Hadex', label: 'například XL830L', url: 'https://www.hadex.cz/p/r119-multimetr-xl830l', price: 140 }], en: { name: 'Multimeter with a continuity buzzer', use: 'It must measure DC voltage up to 20 V and resistance from hundreds of ohms to several kiloohms. Even the cheapest ones do.', links: [
+    { shop: 'Amazon.de', label: 'such as the XL830L', url: 'https://www.amazon.de/dp/B0BVR8FF57', price: 13.26, currency: 'EUR' },
+  ] } },
+  { id: 'kleste', name: 'Odizolovací kleště na tenké vodiče', qty: '1', use: 'Musí zvládnout vodiče 24 až 30 AWG, tedy asi 0,2 až 0,05 mm². Vyzkoušejte je nejdřív na odřezku.', links: [{ shop: 'Allegro', label: 'například YATO YT-22753', url: 'https://allegro.cz/vyhledavani?string=yato%20yt-22753', price: 229 }, { shop: 'Alza', label: 'YATO YT-22753', url: 'https://www.alza.cz/yato-kleste-odizolovaci-automaticke-195-mm-0-03-10-mm2-yt-22753-d13055530.htm', price: 349 }], en: { name: 'Wire strippers for thin wire', use: 'They must handle 24 to 30 AWG, about 0.2 to 0.05 mm². Try them on a scrap first.', links: [
+    { shop: 'Amazon.de', label: 'such as the YATO YT-22753', url: 'https://www.amazon.de/dp/B0B8JSS84F', price: 17.02, currency: 'EUR' },
+  ] } },
 ]
 
 export const proTools: Part[] = [
@@ -103,10 +108,12 @@ export const proTools: Part[] = [
   { id: 'cin-pro', img: 'cin', name: 'Bezolovnatý trubičkový cín se stříbrem', qty: '1', use: 'iFixit (1 mm, 12 g) vystačí na jednu váhu. Má 0,3 % stříbra a taví se při 227 °C, stejně jako cín bez stříbra. Kovohutě Příbram (0,5 mm, 100 g) má 3 % stříbra, taví se při 217–220 °C a vyplatí se na víc vah.', links: [
     { shop: 'Alza', label: 'iFixit', url: 'https://www.alza.cz/hobby/ifixit-bezolovnaty-pajeci-drat-d13387570.htm', price: 145 },
     { shop: 'Pájeníčko', label: 'Kovohutě Příbram', url: 'https://pajenicko.cz/bezolovnata-pajka-kovohute-pribram-0-5mm-100g-sn96-5ag3cu0-5', price: 739 },
-  ], en: { name: 'Lead-free flux-core solder with silver', use: 'The iFixit wire (1 mm, 12 g) is enough for one scale. It has 0.3% silver and melts at 227 °C, the same as solder without silver. For several scales, look for SAC305 at 0.5 mm: it has 3% silver and melts at 217–220 °C.', links: [
-    { shop: 'iFixit EU', url: 'https://eustore.ifixit.com/products/lead-free-solder' },
+  ], en: { name: 'Lead-free flux-core solder with silver', use: 'The iFixit wire (1 mm, 12 g) is enough for one scale. It has 0.3% silver and melts at 227 °C, the same as solder without silver. The Stannol wire (0.5 mm, 100 g) has 3% silver, melts at 217–220 °C and pays off for several scales.', links: [
+    { shop: 'iFixit EU', url: 'https://www.ifixit.com/en-eu/products/lead-free-solder', price: 5.95, currency: 'EUR' },
+    { shop: 'Amazon.de', label: 'Stannol', url: 'https://www.amazon.de/dp/B07T5X61XB', price: 34.93, currency: 'EUR' },
   ] } },
   { id: 'multimetr-pro', img: 'multimetr', name: 'Multimetr UNI-T UT161D', qty: '1', use: 'Změří i mikroampéry, takže ověříte odběr váhy ve spánku, a má teplotní sondu. Pozor na podobný UT161B, ten sondu nemá.', links: [{ shop: 'AtosElektro', url: 'https://shop.atoselektro.cz/multimetr-uni-t-ut161d_d479220.html', price: 1789 }], en: { name: 'UNI-T UT161D multimeter', use: 'Also measures microamps, so you can check the sleep current of the scale, and has a temperature probe.', links: [
+    { shop: 'Amazon.de', url: 'https://www.amazon.de/dp/B098XXX1SN', price: 86.38, currency: 'EUR' },
     { shop: 'AliExpress', label: 'search', url: 'https://www.aliexpress.com/w/wholesale-UNI-T-UT161D.html' },
   ] } },
   { id: 'kleste-pro', img: 'kleste', name: 'Automatické odizolovací kleště Knipex MultiStrip 10', qty: '1', use: 'Samy se přizpůsobí vodičům 0,03–10 mm², takže zvládnou i ty nejtenčí ve váze.', links: [
