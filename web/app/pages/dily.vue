@@ -15,14 +15,14 @@ useHead({
 
 const line = (p: typeof parts[number]) => `- ${p.qty}${t(' ks', '×')}: ${p.name} (${p.use})${(p.links ?? []).map(l => `\n  ${l.shop}${l.label ? `, ${l.label}` : ''}${l.price ? `, ${priceText(l, en)}` : ''}: ${l.url}${l.affiliate ? ' (affiliate odkaz)' : ''}`).join('')}`
 const partLines = localParts(parts, en).map(line).join('\n')
-const toolLines = [[t('Levná sada', 'Low-cost set'), cheapTools], [t('Profesionální sada', 'Professional set'), proTools], [t('K oběma sadám', 'With either set'), sharedTools]]
+const toolLines = [[t('Co nářadí musí umět, s příkladem', 'What the tools must do, with an example'), cheapTools], [t('Výběr autora, zatím nevyzkoušený', 'The author’s pick, not tested yet'), proTools], [t('K tomu vždy', 'Always needed'), sharedTools]]
   .map(([name, list]) => `${name}:\n${localParts(list as typeof parts, en).map(line).join('\n')}`).join('\n')
 const prompt = t(`Stavím solární úlovou váhu podle návodu https://uloskop.cz/navod/ a potřebuji nakoupit díly s doručením do Česka.
 
 Díly na jednu váhu:
 ${partLines}
 
-Nářadí (zeptej se mě, kterou sadu chci a co už mám):
+Nářadí (zeptej se mě, co už mám, a ověř, že to požadavky splňuje):
 ${toolLines}
 
 Udělej pro mě prosím toto:
@@ -34,7 +34,7 @@ Nic neobjednávej, nákup dokončím sám.`, `I am building a solar beehive scal
 Parts for one scale:
 ${partLines}
 
-Tools (ask me which set I want and what I already have):
+Tools (ask me what I already have and check that it meets the requirements):
 ${toolLines}
 
 Please do this for me:
@@ -87,12 +87,13 @@ async function copyPrompt() {
     </section>
     <section class="space-y-4">
       <h2>{{ t('Nářadí, bez kterého to nepůjde', 'Tools you cannot do without') }}</h2>
-      <p class="max-w-prose">{{ t('Na jednu váhu stačí levná sada. Profesionální se vyplatí, když chcete postavit víc vah nebo pájíte častěji.', 'The low-cost set is enough for one scale. The professional set pays off if you want to build several or solder often.') }}</p>
-      <h3 class="pt-3 text-xl">{{ t(`Levná sada, asi ${setPrice(cheapTools).toLocaleString('cs-CZ')} Kč`, 'Low-cost set') }}</h3>
+      <p class="max-w-prose">{{ t('Možná už máte všechno doma. Porovnejte svoje nářadí s požadavky, na značce nezáleží. Konkrétní výrobky jsou jen příklady, se stavbou váhy jsme je nevyzkoušeli a výběr je na vás.', 'You may already have everything at home. Compare your tools with the requirements; the brand does not matter. The products are only examples. We have not tested them on a scale build, and the choice is yours.') }}</p>
+      <h3 class="pt-3 text-xl">{{ t(`Co musí nářadí umět (příklady za asi ${setPrice(cheapTools).toLocaleString('cs-CZ')} Kč)`, 'What the tools must do') }}</h3>
       <PartList :items="cheapTools" heading="h4" />
-      <h3 class="pt-3 text-xl">{{ t(`Profesionální sada, asi ${setPrice(proTools).toLocaleString('cs-CZ')} Kč bez stojánku a zdroje k páječce`, 'Professional set') }}</h3>
+      <h3 class="pt-3 text-xl">{{ t('Co si chci pořídit já', 'What I plan to buy myself') }}</h3>
+      <p class="max-w-prose">{{ t(`Na jednu váhu to potřeba není. Vybírám podle parametrů a sestavu ještě vyzkoušenou nemám. Vyjde asi na ${setPrice(proTools).toLocaleString('cs-CZ')} Kč bez stojánku a zdroje k páječce. Dobrá páječka a multimetr vydrží roky a využijete je i jinde.`, 'You do not need this for one scale. I am choosing by specifications and have not tested the set yet. A good soldering iron and multimeter last for years and are useful for other jobs too.') }}</p>
       <PartList :items="proTools" heading="h4" />
-      <h3 class="pt-3 text-xl">{{ t('K oběma sadám', 'With either set') }}</h3>
+      <h3 class="pt-3 text-xl">{{ t('K tomu vždy', 'Always needed') }}</h3>
       <PartList :items="sharedTools" heading="h4" />
       <p class="text-base text-muted-foreground">{{ t('Drobné nářadí, jako štípačky a šroubováky, je vypsané v', 'Small tools such as side cutters and screwdrivers are listed in the') }}&nbsp;<a :href="lp('/navod/')" class="font-bold underline underline-offset-4">{{ t('návodu', 'manual') }}</a>.</p>
     </section>
