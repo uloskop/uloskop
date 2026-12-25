@@ -158,6 +158,7 @@ static void cmdDsFind() {
 
 static void cmdWifi() {
   if (!cfg.ssid.length()) { out.println(F("ERR neni nastavene ssid")); return; }
+  if (eapCaMissing()) { out.println(F("ERR chybi eap_ca (CA certifikat podnikove Wi-Fi)")); return; }
   uint32_t t0 = millis();
   bool ok = wifiConnect(cfg.eapUser.length() ? 25000 : 15000);
   uint32_t ms = millis() - t0;
@@ -169,6 +170,7 @@ static void cmdWifi() {
 }
 
 static void cmdUpload() {
+  if (eapCaMissing()) { out.println(F("ERR chybi eap_ca (CA certifikat podnikove Wi-Fi)")); return; }
   if (!configReady()) { out.println(F("ERR chybi ssid, url, scale_id nebo token")); return; }
   sensorsPower(true);
   Measurement m = measure();
@@ -182,9 +184,8 @@ static void cmdUpload() {
   String resp;
   int code = uploadBuffer(&resp);
   wifiOff();
-  resp.replace("\n", " ");
   out.printf("@upload {\"code\":%d,\"buffered\":%d}\n", code, bufferCount());
-  out.println((code >= 200 && code < 300 ? "OK server " : "ERR server ") + String(code) + " " + resp);
+  out.println((code >= 200 && code < 300 ? "OK server " : "ERR server ") + String(code) + " " + printable(resp));
 }
 
 static bool handle(const String &line, bool &exitConsole) {
@@ -210,7 +211,11 @@ static bool handle(const String &line, bool &exitConsole) {
   else if (cmd == "scan" || cmd == "networks") wifiScan(out);
   else if (cmd == "upload") cmdUpload();
   else if (cmd == "mac") out.println("@mac \"" + macString() + "\"");
-  else if (cmd == "factory") { configFactoryReset(); out.println(F("OK nastaveni smazano")); printConfig(); }
+  else if (cmd == "factory") {
+    if (configFactoryReset()) out.println(F("OK nastaveni smazano"));
+    else out.println(F("ERR nastaveni se nepodarilo smazat"));
+    printConfig();
+  }
   else if (cmd == "reboot") { out.println(F("OK restart")); delay(200); ESP.restart(); }
   else if (cmd == "run") {
     if (!configReady()) out.println(F("WARN chybi ssid/url/scale_id/token - bude jen merit a ukladat"));

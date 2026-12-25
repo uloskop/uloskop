@@ -1,6 +1,7 @@
 #include "config.h"
 #include <Preferences.h>
 #include <esp_mac.h>
+#include <nvs_flash.h>
 
 Config cfg;
 static Preferences prefs;
@@ -123,15 +124,27 @@ void configSaveCal() {
   prefs.end();
 }
 
-void configFactoryReset() {
-  prefs.begin(NS, false);
-  prefs.clear();
-  prefs.end();
+bool configFactoryReset() {
+  // prefs.clear() only marks entries as deleted and leaves the passwords readable in flash
+  bool ok = nvs_flash_deinit() == ESP_OK && nvs_flash_erase() == ESP_OK;
+  ok = nvs_flash_init() == ESP_OK && ok;
   setDefaults();
+  return ok;
 }
 
 bool configReady() {
-  return cfg.ssid.length() && cfg.url.length() && cfg.scaleId.length() && cfg.token.length();
+  return cfg.ssid.length() && cfg.url.length() && cfg.scaleId.length() && cfg.token.length() && !eapCaMissing();
+}
+
+bool eapCaMissing() {
+  return cfg.eapUser.length() && !cfg.eapCa.length();
+}
+
+String printable(const String &s) {
+  String o = s;
+  for (size_t i = 0; i < o.length(); i++)
+    if ((uint8_t)o[i] < 0x20 || o[i] == 0x7F) o.setCharAt(i, ' ');
+  return o;
 }
 
 static String jsonEscape(const String &s) {

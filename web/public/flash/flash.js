@@ -94,6 +94,8 @@
     ["OK tenzometr=", "probes assigned: tenzometr = load cell, krabice = box"],
     ["ERR neni nastavene ssid", "the Wi-Fi network name is not set"],
     ["ERR chybi ssid", "the network name, server address, scale ID or token is missing"],
+    ["ERR chybi eap_ca", "enterprise Wi-Fi needs the CA certificate of the RADIUS server"],
+    ["ERR nastaveni se", "the settings could not be erased"],
     ["ERR Wi-Fi se nepripojila", "Wi-Fi did not connect"],
     ["ERR neznamy klic", "unknown setting or wrong value"],
     ["ERR neznamy prikaz", "unknown command"],
@@ -252,6 +254,7 @@
     if (c.interval) $("interval").value = c.interval;
     $("pass").placeholder = c.pass ? tr("uloženo – vyplňte jen pro změnu", "saved – fill in only to change it") : "";
     $("eap_pass").placeholder = c.eap_pass ? tr("uloženo – vyplňte jen pro změnu", "saved – fill in only to change it") : "";
+    $("eap_ca").placeholder = c.eap_ca ? tr("(uloženo – vyplňte jen pro změnu)", "(saved – fill in only to change it)") : "-----BEGIN CERTIFICATE-----";
     if (!c.url) $("url").value = `${location.origin}/api/v1/ingest`;
     toggleWifiType();
   }
@@ -317,6 +320,8 @@
       add("eap_user", "-");
       if ($("pass").value) add("pass", $("pass").value);
     } else {
+      if (!$("eap_ca").value.trim() && !$("eap_ca").placeholder.startsWith("("))
+        throw new Error(tr("vyplňte CA certifikát. Bez něj by heslo mohl získat falešný přístupový bod", "fill in the CA certificate. Without it a fake access point could get the password"));
       add("eap_user", $("eap_user").value.trim());
       if ($("eap_pass").value) add("eap_pass", $("eap_pass").value);
       if ($("eap_ca").value.trim()) add("eap_ca", $("eap_ca").value.trim().replace(/\r?\n/g, "\\n"));

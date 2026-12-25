@@ -97,12 +97,17 @@ int dsScan(String *addr, float *temp, int max) {
   oneWire.reset_search();
   while (n < max && oneWire.search(a)) {
     if (OneWire::crc8(a, 7) != a[7] || a[0] != 0x28) continue;
-    ds.setResolution(a, 12);
     addr[n++] = dsHex(a);
+  }
+  // only after the search: with 2+ sensors setResolution() restarts the 1-Wire search,
+  // which made the loop above return the first sensor over and over
+  uint8_t b[8];
+  for (int i = 0; i < n; i++) {
+    dsParse(addr[i], b);
+    ds.setResolution(b, 12);
   }
   if (n) ds.requestTemperatures();
   for (int i = 0; i < n; i++) {
-    uint8_t b[8];
     dsParse(addr[i], b);
     temp[i] = validTemp(ds.getTempC(b));
   }

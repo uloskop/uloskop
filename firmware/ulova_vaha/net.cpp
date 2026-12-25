@@ -72,7 +72,7 @@ void wifiScan(Print &p) {
   int n = WiFi.scanNetworks();
   for (int i = 0; i < n; i++) {
     int a = WiFi.encryptionType(i);
-    p.printf("  %-32s %4d dBm  kanal %2d  %s\n", WiFi.SSID(i).c_str(), WiFi.RSSI(i), WiFi.channel(i),
+    p.printf("  %-32s %4d dBm  kanal %2d  %s\n", printable(WiFi.SSID(i)).c_str(), WiFi.RSSI(i), WiFi.channel(i),
              a < (int)(sizeof(AUTH) / sizeof(AUTH[0])) ? AUTH[a] : "?");
   }
   p.printf("@scan {\"count\":%d}\n", n < 0 ? 0 : n);

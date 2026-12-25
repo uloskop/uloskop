@@ -122,7 +122,7 @@
         <label data-psk>Heslo Wi-Fi<input id="pass" type="password" autocomplete="new-password"></label>
         <label data-eap hidden>Uživatel<input id="eap_user"></label>
         <label data-eap hidden>Heslo<input id="eap_pass" type="password" autocomplete="new-password"></label>
-        <label data-eap hidden class="wide">CA certifikát serveru RADIUS (PEM). Bez něj váha neověří, že se hlásí do pravé sítě, a heslo může získat falešný přístupový bod.<textarea id="eap_ca" placeholder="-----BEGIN CERTIFICATE-----"></textarea></label>
+        <label data-eap hidden class="wide">CA certifikát serveru RADIUS (PEM). Je povinný: bez něj by heslo mohl získat falešný přístupový bod.<textarea id="eap_ca" placeholder="-----BEGIN CERTIFICATE-----"></textarea></label>
         <details class="wide adv">
         <summary>Pokročilé nastavení</summary>
         <p class="note">Běžně tu není potřeba nic měnit.</p>
@@ -203,6 +203,6 @@
 </footer>
 <script src="/site-chrome.js"></script>
 <script type="module" src="vendor/esp-web-tools/install-button.js"></script>
-<script src="flash.js?v=16"></script>
+<script src="flash.js?v=17"></script>
 </body>
 </html>

@@ -122,7 +122,7 @@
         <label data-psk>Wi-Fi password<input id="pass" type="password" autocomplete="new-password"></label>
         <label data-eap hidden>Username<input id="eap_user"></label>
         <label data-eap hidden>Password<input id="eap_pass" type="password" autocomplete="new-password"></label>
-        <label data-eap hidden class="wide">CA certificate of the RADIUS server (PEM). Without it the scale cannot verify that it is logging in to the real network, and a fake access point could get the password.<textarea id="eap_ca" placeholder="-----BEGIN CERTIFICATE-----"></textarea></label>
+        <label data-eap hidden class="wide">CA certificate of the RADIUS server (PEM). Required: without it a fake access point could get the password.<textarea id="eap_ca" placeholder="-----BEGIN CERTIFICATE-----"></textarea></label>
         <details class="wide adv">
         <summary>Advanced settings</summary>
         <p class="note">Normally you do not need to change anything here.</p>
@@ -204,6 +204,6 @@
 </footer>
 <script src="/site-chrome.js"></script>
 <script type="module" src="/flash/vendor/esp-web-tools/install-button.js"></script>
-<script src="/flash/flash.js?v=16"></script>
+<script src="/flash/flash.js?v=17"></script>
 </body>
 </html>

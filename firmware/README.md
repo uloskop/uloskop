@@ -45,7 +45,7 @@ mac                     MAC adresa
 run                     začne měřit
 ```
 
-Klíče pro `set`: `ssid pass eap_user eap_pass eap_identity eap_ca url scale_id token tls ds_cell ds_box interval interval_cold cold_below upload_every cal_offset cal_factor temp_coef cal_temp vbat_k`.
+Klíče pro `set`: `ssid pass eap_user eap_pass eap_identity eap_ca url scale_id token tls ds_cell ds_box interval interval_cold cold_below upload_every cal_offset cal_factor temp_coef cal_temp vbat_k`. S `eap_user` (podniková Wi-Fi PEAP) je `eap_ca` povinné.
 
 ## Výpočet hmotnosti
 
