@@ -21,7 +21,7 @@ const list = localParts(props.items, en)
         <div v-if="part.links?.length" class="flex flex-wrap gap-2">
           <Button v-for="link in part.links" :key="link.url" as-child class="h-auto min-h-11 max-w-full whitespace-normal"
             :variant="link.shop === part.links[0]!.shop ? 'default' : 'outline'">
-            <a :href="link.url" target="_blank" :rel="link.affiliate ? 'sponsored noopener' : 'noopener'">
+            <a :href="link.url" target="_blank" :data-shop="link.shop" :rel="link.affiliate ? 'sponsored noopener' : 'noopener'">
               <span class="sr-only">{{ part.name }}: </span>
               <span>{{ link.shop }}{{ link.label ? `: ${link.label}` : '' }}<template v-if="link.price"> · {{ priceText(link, en) }}</template></span>
               <ExternalLink class="size-4" aria-hidden="true" />

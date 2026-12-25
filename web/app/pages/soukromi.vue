@@ -61,7 +61,7 @@ useHead(() => ({
         Všechny údaje slouží výhradně k provozu této služby — tedy k ukládání a zobrazování měření vašich úlových vah a správě vašeho účtu. Na webu nejsou reklamní bannery ani analytické nebo sledovací nástroje třetích stran.
       </p>
       <p v-if="umami">
-        Návštěvnost počítáme nástrojem Umami, který běží na serveru provozovatele, bez cookies a bez ukládání čehokoli do vašeho prohlížeče. Zaznamenáme navštívenou stránku, web, ze kterého jste přišli, typ prohlížeče a zařízení, jazyk, velikost obrazovky a přibližné místo podle IP adresy. Samotnou IP adresu, váš e-mail, název ani ID váhy neukládáme. Kdo má v prohlížeči zapnuté „Do Not Track“ nebo Global Privacy Control, toho nepočítáme.
+        Návštěvnost počítáme nástrojem Umami, který běží na serveru provozovatele, bez cookies a bez ukládání čehokoli do vašeho prohlížeče. Zaznamenáme navštívenou stránku, tlačítka a odkazy, na které kliknete (u obchodů i vybraný díl), web, ze kterého jste přišli, typ prohlížeče a zařízení, jazyk, velikost obrazovky a přibližné místo podle IP adresy. Samotnou IP adresu, váš e-mail, název ani ID váhy neukládáme. Kdo má v prohlížeči zapnuté „Do Not Track“ nebo Global Privacy Control, toho nepočítáme.
       </p>
       <p>
         Na stránce <NuxtLink to="/dily" class="font-bold underline underline-offset-4">Díly</NuxtLink> odkazujeme do obchodů. Některé mohou být partnerské (affiliate), upozorňujeme na to na začátku té stránky. Po kliknutí na ně může obchod nebo jeho partnerská síť uložit do prohlížeče cookie, podle které pozná, že jste přišli od nás. Údaje z vašeho účtu jim nepředáváme.
@@ -118,7 +118,7 @@ useHead(() => ({
     <section class="space-y-4 border-t pt-7">
       <h2 class="text-2xl">What we use the data for</h2>
       <p>All data is used only to run this service: to store and show the measurements of your beehive scales and to manage your account. The website has no advertising banners and no third-party analytics or tracking tools.</p>
-      <p v-if="umami">We count visits with Umami, which runs on the operator’s server, without cookies and without storing anything in your browser. It records the page visited, the website you came from, the type of browser and device, the language, the screen size and the approximate location derived from the IP address. It does not store the IP address itself, your e-mail, or the name or ID of a scale. Visitors with “Do Not Track” or Global Privacy Control turned on are not counted.</p>
+      <p v-if="umami">We count visits with Umami, which runs on the operator’s server, without cookies and without storing anything in your browser. It records the page visited, the buttons and links you click (for shops also the part), the website you came from, the type of browser and device, the language, the screen size and the approximate location derived from the IP address. It does not store the IP address itself, your e-mail, or the name or ID of a scale. Visitors with “Do Not Track” or Global Privacy Control turned on are not counted.</p>
       <p>
         The <NuxtLink to="/en/parts" class="font-bold underline underline-offset-4">Parts</NuxtLink> page links to shops. Some may be affiliate links, as noted at the top of that page. When you click one, the shop or its affiliate network may store a cookie in your browser to recognize that you came from us. We do not give them any data from your account.
       </p>
