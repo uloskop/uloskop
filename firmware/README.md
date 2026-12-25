@@ -14,6 +14,7 @@ Deska LaskaKit Meteo Mini v4.1 (ESP32-C3). Hotový soubor je v `web/public/flash
 |---|---|
 | `main.cpp` | cyklus probuzení → měření → uložení do RTC paměti → občas odeslání → hluboký spánek |
 | `sensors.cpp` | NAU7802 (zesílení 128, 10 vzorků/s, medián), DS18B20, napětí baterie |
+| `ota.cpp` | automatické aktualizace přes Wi-Fi |
 | `net.cpp` | Wi-Fi s heslem nebo PEAP, HTTPS s kořenovými certifikáty Let's Encrypt (`roots.h`) |
 | `console.cpp` | sériová konzole pro nastavení a kalibraci (115200 Bd) |
 | `config.cpp` | nastavení uložené ve flash (NVS) |
@@ -41,11 +42,20 @@ cal 20.15               kalibrace závažím 20,15 kg
 ds / dsfind             teploměry / určení teploměru na tenzometru
 wifi                    test Wi-Fi (signál, doba připojení)
 upload                  změří a hned odešle
+update                  stáhne a nainstaluje novější firmware ze serveru
 mac                     MAC adresa
 run                     začne měřit
 ```
 
-Klíče pro `set`: `ssid pass eap_user eap_pass eap_identity eap_ca url scale_id token tls ds_cell ds_box interval interval_cold cold_below upload_every cal_offset cal_factor temp_coef cal_temp vbat_k`. S `eap_user` (podniková Wi-Fi PEAP) je `eap_ca` povinné.
+Klíče pro `set`: `ssid pass eap_user eap_pass eap_identity eap_ca url scale_id token tls ds_cell ds_box interval interval_cold cold_below upload_every auto_update cal_offset cal_factor temp_coef cal_temp vbat_k`. S `eap_user` (podniková Wi-Fi PEAP) je `eap_ca` povinné.
+
+## Automatické aktualizace
+
+Od verze 1.1.0 se váha jednou denně po úspěšném odeslání zeptá svého serveru na `/flash/ota/release.txt`. Novější verzi stáhne do volné části paměti a restartuje se. Podmínkou je baterie aspoň na 3,7 V. Vypne se to příkazem `set auto_update 0`.
+
+- **Podpis:** váha nainstaluje jen verzi podepsanou klíčem, jehož veřejná část je v `ulova_vaha/ota_key.h`. Kdo si firmware upravuje, vytvoří si vlastní pár klíčů a soubor nahradí.
+- **Návrat:** nová verze musí jednou změřit a odeslat data. Když se to nepovede, spadne nebo se zasekne, vrátí se předchozí. Po třech nezdarech se o stejnou verzi už nepokouší.
+- **Vydání:** `./build.sh` připraví verzi jen pro instalátor. Teprve po vyzkoušení na skutečné váze ji `./release-ota.sh` nabídne všem vahám.
 
 ## Výpočet hmotnosti
 

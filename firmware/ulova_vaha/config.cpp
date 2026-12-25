@@ -30,6 +30,7 @@ static void setDefaults() {
   cfg.intervalCold = 3600;
   cfg.coldBelow = 3.0f;
   cfg.uploadEvery = 4;
+  cfg.autoUpdate = true;
   cfg.calOffset = 0;
   cfg.calFactor = 0.0f;
   cfg.tempCoef = 0.0f;
@@ -45,6 +46,7 @@ void configLoad() {
   cfg.intervalCold = prefs.getUInt("interval_cold", cfg.intervalCold);
   cfg.coldBelow = prefs.getFloat("cold_below", cfg.coldBelow);
   cfg.uploadEvery = prefs.getUShort("upload_every", cfg.uploadEvery);
+  cfg.autoUpdate = prefs.getBool("auto_update", cfg.autoUpdate);
   cfg.calOffset = prefs.getInt("cal_offset", cfg.calOffset);
   cfg.calFactor = prefs.getFloat("cal_factor", cfg.calFactor);
   cfg.tempCoef = prefs.getFloat("temp_coef", cfg.tempCoef);
@@ -101,6 +103,7 @@ bool configSet(const String &key, const String &rawValue) {
     if (key == "interval") { ok = parseUInt(value, u, 30, 86400); if (ok) { cfg.interval = u; prefs.putUInt("interval", u); } }
     else if (key == "interval_cold") { ok = parseUInt(value, u, 30, 86400); if (ok) { cfg.intervalCold = u; prefs.putUInt("interval_cold", u); } }
     else if (key == "upload_every") { ok = parseUInt(value, u, 1, 48); if (ok) { cfg.uploadEvery = u; prefs.putUShort("upload_every", u); } }
+    else if (key == "auto_update") { ok = parseUInt(value, u, 0, 1); if (ok) { cfg.autoUpdate = u; prefs.putBool("auto_update", u); } }
     else if (key == "cold_below") { ok = parseFloat(value, f); if (ok) { cfg.coldBelow = f; prefs.putFloat("cold_below", f); } }
     else if (key == "cal_offset") { ok = value.length() > 0; if (ok) { cfg.calOffset = value.toInt(); prefs.putInt("cal_offset", cfg.calOffset); } }
     else if (key == "cal_factor") { ok = parseFloat(value, f); if (ok) { cfg.calFactor = f; prefs.putFloat("cal_factor", f); } }
@@ -180,6 +183,7 @@ String configJson(bool maskSecrets) {
   j += ",\"interval_cold\":" + String(cfg.intervalCold);
   j += ",\"cold_below\":" + String(cfg.coldBelow, 1);
   j += ",\"upload_every\":" + String(cfg.uploadEvery);
+  j += ",\"auto_update\":" + String(cfg.autoUpdate ? 1 : 0);
   j += ",\"cal_offset\":" + String(cfg.calOffset);
   j += ",\"cal_factor\":" + String(cfg.calFactor, 4);
   j += ",\"temp_coef\":" + String(cfg.tempCoef, 5);

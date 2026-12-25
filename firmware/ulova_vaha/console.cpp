@@ -6,6 +6,7 @@
 #include "sensors.h"
 #include "net.h"
 #include "app.h"
+#include "ota.h"
 #include <WiFi.h>
 
 static const uint32_t WAIT_CONFIGURED_MS = 20000;   // window after power-up when already configured
@@ -33,7 +34,7 @@ static void help() {
   out.println(F("  show                  vypise nastaveni (JSON)"));
   out.println(F("  set <klic> <hodnota>  ulozi nastaveni, napr. set ssid MojeWifi"));
   out.println(F("     klice: ssid pass eap_user eap_pass eap_identity eap_ca url scale_id token tls"));
-  out.println(F("            ds_cell ds_box interval interval_cold cold_below upload_every"));
+  out.println(F("            ds_cell ds_box interval interval_cold cold_below upload_every auto_update"));
   out.println(F("            cal_offset cal_factor temp_coef cal_temp vbat_k"));
   out.println(F("  read                  jedno mereni (JSON)"));
   out.println(F("  tare                  tara prazdne vahy"));
@@ -43,6 +44,7 @@ static void help() {
   out.println(F("  wifi                  test pripojeni k Wi-Fi"));
   out.println(F("  scan (networks)       seznam viditelnych siti (jen 2,4 GHz)"));
   out.println(F("  upload                zmeri a hned odesle na server"));
+  out.println(F("  update                stahne a nainstaluje novejsi firmware ze serveru"));
   out.println(F("  mac                   MAC adresa pro registraci v siti"));
   out.println(F("  factory               smaze vsechna nastaveni"));
   out.println(F("  run                   ukonci konzoli a zacne merit"));
@@ -188,6 +190,19 @@ static void cmdUpload() {
   out.println((code >= 200 && code < 300 ? "OK server " : "ERR server ") + String(code) + " " + printable(resp));
 }
 
+static void cmdUpdate() {
+  if (!configReady()) { out.println(F("ERR chybi ssid, url, scale_id nebo token")); return; }
+  sensorsPower(true);
+  Measurement m = measure();
+  sensorsPower(false);
+  if (!wifiConnect(cfg.eapUser.length() ? 25000 : 15000)) out.println(F("ERR Wi-Fi se nepripojila"));
+  else {
+    out.println(F("INFO hledam aktualizaci, po instalaci se vaha restartuje"));
+    out.println("INFO aktualizace: " + otaUpdate(true, m.scaleOk));
+  }
+  wifiOff();
+}
+
 static bool handle(const String &line, bool &exitConsole) {
   int sp = line.indexOf(' ');
   String cmd = sp < 0 ? line : line.substring(0, sp);
@@ -210,6 +225,7 @@ static bool handle(const String &line, bool &exitConsole) {
   else if (cmd == "wifi") cmdWifi();
   else if (cmd == "scan" || cmd == "networks") wifiScan(out);
   else if (cmd == "upload") cmdUpload();
+  else if (cmd == "update") cmdUpdate();
   else if (cmd == "mac") out.println("@mac \"" + macString() + "\"");
   else if (cmd == "factory") {
     if (configFactoryReset()) out.println(F("OK nastaveni smazano"));

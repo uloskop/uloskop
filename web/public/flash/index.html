@@ -132,6 +132,7 @@
           <select id="tls"><option value="verify">ověřovat (Let's Encrypt)</option><option value="insecure">neověřovat (jen pro test)</option></select>
         </label>
         <label>Interval měření (s)<input id="interval" type="number" min="60" step="60" value="900"></label>
+        <label class="check" id="autoupdate" hidden><input type="checkbox" id="auto_update" checked> Automaticky instalovat nový firmware</label>
         </div>
         </details>
         <input type="hidden" id="scale_id"><input type="hidden" id="token">
@@ -203,6 +204,6 @@
 </footer>
 <script src="/site-chrome.js"></script>
 <script type="module" src="vendor/esp-web-tools/install-button.js"></script>
-<script src="flash.js?v=17"></script>
+<script src="flash.js?v=18"></script>
 </body>
 </html>

@@ -10,3 +10,4 @@ backend/backend
 *.db-wal
 .env
 firmware/build/
+*.pem

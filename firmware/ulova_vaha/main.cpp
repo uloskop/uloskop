@@ -11,6 +11,7 @@
 #include "sensors.h"
 #include "net.h"
 #include "app.h"
+#include "ota.h"
 
 DualPrint out;
 
@@ -47,6 +48,7 @@ RTC_DATA_ATTR static uint32_t fastUntil;
 RTC_DATA_ATTR static uint16_t failStreak;
 RTC_DATA_ATTR static float lastKg;
 RTC_DATA_ATTR static int8_t lastRssi;
+RTC_DATA_ATTR static uint32_t nextOtaT;
 
 static uint32_t nowS() {
   struct timeval tv;
@@ -159,6 +161,11 @@ static void measureCycle() {
       String resp;
       int code = uploadBuffer(&resp);
       log("upload " + String(code) + " " + resp);
+      // only after a successful upload: the restart loses the buffer
+      if (cfg.autoUpdate && code >= 200 && code < 300 && m.vbat >= 3.7f && now >= nextOtaT) {
+        nextOtaT = now + 86400;
+        log("update: " + otaUpdate(false, m.scaleOk));
+      }
     } else {
       failStreak++;
       log("wifi failed");
@@ -169,6 +176,27 @@ static void measureCycle() {
   uint32_t sleepS = now < fastUntil ? 60 : interval;
   if (m.vbat > 0.5f && m.vbat < 3.20f) sleepS = max(sleepS, (uint32_t)(3 * 3600));
   goToSleep(sleepS);
+}
+
+// First start of a downloaded version: measure and upload as usual, otherwise go back
+static void trialRun() {
+  otaStartTrial();
+  sensorsPower(true);
+  Measurement m = measure();
+  sensorsPower(false);
+  bufferPush(m);
+  bool uploaded = false;
+  for (int i = 0; i < 3 && !uploaded; i++) {
+    if (i) delay(10000);
+    if (wifiConnect(cfg.eapUser.length() ? 25000 : 15000)) {
+      int code = uploadBuffer(nullptr);
+      uploaded = code >= 200 && code < 300;
+    }
+    wifiOff();
+  }
+  otaFinishTrial(uploaded, m.scaleOk);
+  lastKg = m.kg;
+  goToSleep(cfg.interval);
 }
 
 void setup() {
@@ -187,7 +215,10 @@ void setup() {
     fastUntil = 0;
     failStreak = 0;
     lastKg = NAN;
+    nextOtaT = 0;
   }
+
+  if (otaPending()) trialRun();  // never returns
 
   if (!fromSleep) {
     delay(1500);  // give the USB port time to enumerate

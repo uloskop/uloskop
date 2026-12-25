@@ -2,8 +2,6 @@
 #include "config.h"
 #include "roots.h"
 #include <WiFi.h>
-#include <WiFiClientSecure.h>
-#include <HTTPClient.h>
 
 static volatile int lastReason = 0;
 
@@ -39,20 +37,19 @@ int wifiRssi() {
   return WiFi.status() == WL_CONNECTED ? WiFi.RSSI() : 0;
 }
 
+bool httpBegin(HTTPClient &http, WiFiClientSecure &secure, WiFiClient &plain, const String &url) {
+  http.setTimeout(15000);
+  if (!url.startsWith("https://")) return http.begin(plain, url);
+  if (cfg.tls == "insecure") secure.setInsecure();
+  else secure.setCACert(ROOT_CA_PEM);
+  return http.begin(secure, url);
+}
+
 int httpPostJson(const String &body, String *response) {
   HTTPClient http;
   WiFiClientSecure secure;
   WiFiClient plain;
-  bool ok;
-  if (cfg.url.startsWith("https://")) {
-    if (cfg.tls == "insecure") secure.setInsecure();
-    else secure.setCACert(ROOT_CA_PEM);
-    ok = http.begin(secure, cfg.url);
-  } else {
-    ok = http.begin(plain, cfg.url);
-  }
-  if (!ok) return -100;
-  http.setTimeout(15000);
+  if (!httpBegin(http, secure, plain, cfg.url)) return -100;
   http.addHeader("Content-Type", "application/json");
   http.addHeader("Authorization", "Bearer " + cfg.token);
   int code = http.POST(body);

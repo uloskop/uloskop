@@ -101,8 +101,11 @@
     ["ERR neznamy prikaz", "unknown command"],
     ["OK nastaveni smazano", "settings erased"],
     ["WARN chybi", "setup is incomplete, the scale will only measure and store readings"],
+    ["INFO hledam aktualizaci", "looking for an update; the scale restarts after installing it"],
+    ["INFO aktualizace: nejnovejsi", "the scale already has the newest version"],
+    ["INFO aktualizace:", "no update was installed"],
     ["OK spoustim", "starting to measure"],
-    ["Prikazy:", "commands: show = settings, set <key> <value> = save a setting, read = one reading, tare = tare the empty scale, cal <kg> = calibrate with a known weight, ds = list temperature probes, dsfind = identify the load cell probe, wifi = test Wi-Fi, scan = list networks, upload = measure and send now, mac = MAC address, factory = erase all settings, run = leave the console and start measuring, reboot = restart"],
+    ["Prikazy:", "commands: show = settings, set <key> <value> = save a setting, read = one reading, tare = tare the empty scale, cal <kg> = calibrate with a known weight, ds = list temperature probes, dsfind = identify the load cell probe, wifi = test Wi-Fi, scan = list networks, upload = measure and send now, update = download and install newer firmware, mac = MAC address, factory = erase all settings, run = leave the console and start measuring, reboot = restart"],
     ["Konzole: napiste", "type 'help' within 20 s, or the scale starts measuring"],
     ["Konzole: vaha neni", "the scale is not set up yet, type 'help'"],
   ];
@@ -252,6 +255,8 @@
     }
     $("tls").value = c.tls || "verify";
     if (c.interval) $("interval").value = c.interval;
+    $("autoupdate").hidden = c.auto_update === undefined;  // firmware older than 1.1.0
+    $("auto_update").checked = c.auto_update !== 0;
     $("pass").placeholder = c.pass ? tr("uloženo – vyplňte jen pro změnu", "saved – fill in only to change it") : "";
     $("eap_pass").placeholder = c.eap_pass ? tr("uloženo – vyplňte jen pro změnu", "saved – fill in only to change it") : "";
     $("eap_ca").placeholder = c.eap_ca ? tr("(uloženo – vyplňte jen pro změnu)", "(saved – fill in only to change it)") : "-----BEGIN CERTIFICATE-----";
@@ -315,6 +320,7 @@
     add("ssid", $("ssid").value.trim());
     add("tls", $("tls").value);
     add("interval", String(Math.max(60, parseInt($("interval").value, 10) || 900)));
+    if (!$("autoupdate").hidden) add("auto_update", $("auto_update").checked ? "1" : "0");
     if ($("token").value.trim()) add("token", $("token").value.trim());
     if ($("wifitype").value === "psk") {
       add("eap_user", "-");

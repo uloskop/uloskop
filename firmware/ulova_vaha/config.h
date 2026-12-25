@@ -2,7 +2,7 @@
 #pragma once
 #include <Arduino.h>
 
-#define FW_VERSION "1.0.6"
+#define FW_VERSION "1.1.0"
 
 // LaskaKit Meteo Mini v4.1 (ESP32-C3)
 #define PIN_USUP_PWR 4   // HIGH = 3.3 V on the µŠup connectors (Click + DS18B20)
@@ -33,6 +33,7 @@ struct Config {
   uint32_t intervalCold; // s between measurements when the box is colder than coldBelow
   float coldBelow;       // degC
   uint16_t uploadEvery;  // upload after this many measurements
+  bool autoUpdate;       // install new firmware from the server by itself
   // Calibration: kg = (raw - calOffset) / calFactor - tempCoef * (tCell - calTemp)
   int32_t calOffset;
   float calFactor;       // counts per kg, 0 = not calibrated
