@@ -127,9 +127,11 @@ export const sharedTools: Part[] = [
 
 export const tools = [...cheapTools, ...proTools, ...sharedTools]
 
-/** Price of a set at the first listed shop, rounded to hundreds of Kč. */
 // shortcut: fixed rate of 24.5 Kč per euro, update it with the prices
-export const setPrice = (list: Part[]) => Math.round(list.reduce((sum, { links: [l] = [] }) => sum + (l?.price ?? 0) * (l?.currency === 'EUR' ? 24.5 : 1), 0) / 100) * 100
+export const inKc = (l?: ShopLink) => (l?.price ?? 0) * (l?.currency === 'EUR' ? 24.5 : 1)
+
+/** Price of a set at the first listed shop, rounded to hundreds of Kč. */
+export const setPrice = (list: Part[]) => Math.round(list.reduce((sum, p) => sum + inKc(p.links?.[0]), 0) / 100) * 100
 
 /** The list in the language of the page. */
 export const localParts = (list: Part[], en: boolean) => en ? list.map(p => ({ ...p, links: undefined, ...p.en })) : list
@@ -139,5 +141,5 @@ export const hasAffiliate = (en: boolean) => localParts([...parts, ...tools], en
 export const priceText = (l: ShopLink, en: boolean) => !l.price
   ? ''
   : l.currency === 'EUR'
-    ? `€${l.price.toFixed(2)}`
+    ? en ? `€${l.price.toFixed(2)}` : `${l.price.toLocaleString('cs-CZ')} €`
     : `${l.price.toLocaleString('cs-CZ')} ${en && !l.currency ? 'CZK' : l.currency ?? 'Kč'}`
