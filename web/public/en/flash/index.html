@@ -83,32 +83,24 @@
     </section>
 
       <section class="sec">
-      <h2><span class="hexn">1</span>Load the firmware</h2>
-      <p>Connect the Meteo Mini to the computer with the cable and click the button. The browser asks for a serial port; choose the one with ESP32-C3 (USB JTAG/serial). For a first installation, choose to erase the memory. For an update, leave that box unchecked, or the settings and calibration will be erased too.</p>
-      <div class="row">
-        <esp-web-install-button manifest="/flash/manifest.json">
-          <button slot="activate" class="btn primary" type="button">Load firmware to the scale</button>
-          <span slot="unsupported">This browser does not support installation over USB.</span>
-          <span slot="not-allowed">Installation works only over HTTPS.</span>
-        </esp-web-install-button>
-        <span class="note" id="fwver"></span>
-      </div>
-      <p class="note">When it is done, close the installer window. The board restarts and waits 10 minutes for setup.</p>
-    </section>
-
-    <section class="sec">
-      <h2><span class="hexn">2</span>Connect to the scale</h2>
-      <p>A scale that is already set up waits for a connection for only 20 seconds after it is switched on. Press RESET (or unplug and replug USB) and then click Connect right away.</p>
+      <h2><span class="hexn">1</span>Connect the scale</h2>
+      <p>Connect the Meteo Mini to the computer with a USB-C cable and click Connect. In the browser window choose <b>USB Single Serial</b> or <b>USB JTAG/serial</b>. If the system asks about Bluetooth, you can refuse; the scale does not use it.</p>
       <div class="row">
         <button class="btn primary" id="connect" type="button">Connect</button>
         <button class="btn" id="disconnect" type="button" disabled>Disconnect</button>
         <span class="status off" id="status">not connected</span>
         <span class="note" id="devinfo"></span>
       </div>
+      <p id="fwstate" role="status"></p>
+      <div class="form" id="fwbox" hidden>
+        <p class="note" id="fwfresh">For a first installation, tick Erase device in the installer window.</p>
+        <p class="note" id="fwupdate">Leave Erase device unticked in the installer window, or you will lose the settings and calibration.</p>
+        <div class="row"><button class="btn primary" id="install" type="button">Install the firmware</button></div>
+      </div>
     </section>
 
     <section class="sec">
-      <h2><span class="hexn">3</span>Wi-Fi and saving to your account</h2>
+      <h2><span class="hexn">2</span>Wi-Fi and saving to your account</h2>
       <p>Fill in the Wi-Fi details and click <b>Save to scale</b>. This also adds a new scale to your account; you can rename it in <a href="/en/app">My scales</a>.</p>
       <p class="err" id="handoffnote" hidden>The link you used to open this page belongs to a scale in another account, so we did not use it. The scale will be saved to your account.</p>
       <form class="form cols" id="cfg" autocomplete="off">
@@ -149,7 +141,7 @@
     </section>
 
     <section class="sec">
-      <h2><span class="hexn">4</span>Calibration</h2>
+      <h2><span class="hexn">3</span>Calibration</h2>
       <p>Steps: empty scale → Tare. Place a weight you know (weighed on a verified scale) in the middle of the platform, enter its weight and click Calibrate. Finally, identify the temperature probes: click the button and warm the one glued to the load cell in your hand.</p>
       <div class="live" id="live">
         <div><span>weight</span><b id="lv-kg">–</b></div>
@@ -168,7 +160,7 @@
     </section>
 
     <section class="sec">
-      <h2><span class="hexn">5</span>Start</h2>
+      <h2><span class="hexn">4</span>Start</h2>
       <p>When everything is set, start measuring. The scale measures, sends the data and goes to sleep. Unplug USB and connect the battery and panel as described in the <a href="/en/manual/">manual</a>.</p>
       <div class="row">
         <button class="btn primary" id="run" type="button" disabled>Start measuring</button>
@@ -204,7 +196,6 @@
   </div>
 </footer>
 <script src="/site-chrome.js"></script>
-<script type="module" src="/flash/vendor/esp-web-tools/install-button.js"></script>
-<script src="/flash/flash.js?v=18"></script>
+<script src="/flash/flash.js?v=19"></script>
 </body>
 </html>

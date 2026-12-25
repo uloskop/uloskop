@@ -21,8 +21,8 @@
   }
   // Fresh URL every load: browsers kept an old manifest and flashed the old firmware
   const manifestUrl = `/flash/manifest.json?t=${Date.now()}`;
-  document.querySelector("esp-web-install-button").setAttribute("manifest", manifestUrl);
-  fetch(manifestUrl).then((r) => r.json()).then((m) => { $("fwver").textContent = `${tr("verze firmwaru", "firmware version")} ${m.version}`; }).catch(() => {});
+  let latest = "";
+  fetch(manifestUrl).then((r) => r.json()).then((m) => { latest = m.version; }).catch(() => {});
   if (!$("url").value) $("url").value = `${location.origin}/api/v1/ingest`;
   // Setup needs an account: a new scale is saved into it. This is guidance, the API enforces ownership.
   const myScales = new Set();
@@ -207,28 +207,84 @@
     setConnected(false);
   }
 
+  // USB chips found on ESP32-C3 boards: Espressif, WCH, Silicon Labs, FTDI
+  const USB_CHIPS = [0x303a, 0x1a86, 0x10c4, 0x0403].map((usbVendorId) => ({ usbVendorId }));
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
   $("connect").addEventListener("click", async () => {
     try {
-      port = await navigator.serial.requestPort();
-      await port.open({ baudRate: 115200 });
+      const picked = await navigator.serial.requestPort({ filters: USB_CHIPS });
+      await open(picked);
     } catch (e) {
       if (e.name !== "NotFoundError") log(tr(`[nelze otevřít port: ${e.message}]`, `[cannot open the port: ${e.message}]`));
-      return;
-    }
-    writer = port.writable.getWriter();
-    setConnected(true);
-    readLoop();
-    try {
-      await cmd("show", /^@config /, 3000);
-      await cmd("mac", /^@mac /, 3000);
-    } catch {
-      log(tr("[Váha neodpovídá, asi spí. Stiskněte RESET. Když se stránka odpojí, klikněte do 20 sekund znovu na Připojit.]", "[The scale is not answering, it is probably asleep. Press RESET. If the page disconnects, click Connect again within 20 seconds.]"));
     }
   });
 
-  $("disconnect").addEventListener("click", disconnect);
-  // The installer opens the same port; free it first (done long before the user picks the port)
-  document.querySelector("esp-web-install-button").addEventListener("click", disconnect, true);
+  async function open(p) {
+    await p.open({ baudRate: 115200 });
+    port = p;
+    writer = port.writable.getWriter();
+    setConnected(true);
+    readLoop();
+    $("fwbox").hidden = true;
+    $("fwstate").textContent = tr("Zjišťuji, co je ve váze…", "Checking what is on the scale…");
+    const config = await wake();
+    if (port !== p || !writer) { $("fwstate").textContent = ""; return; }  // disconnected meanwhile
+    const fw = config && config.fw;
+    const old = fw && latest && fw.localeCompare(latest, undefined, { numeric: true }) < 0;
+    $("fwstate").textContent = !config
+      ? tr("Deska neodpovídá. Nová deska v sobě ještě nemá firmware, tak ho nainstalujte. Pokud už ho má, stiskněte na ní RESET a připojte ji znovu.", "The board is not answering. A new board has no firmware yet, so install it. If it already has it, press RESET on the board and connect again.")
+      : old ? tr(`Ve váze je firmware ${fw}, novější je ${latest}.`, `The scale has firmware ${fw}; ${latest} is newer.`)
+        : tr(`Firmware ${fw} je aktuální. Pokračujte nastavením Wi-Fi.`, `Firmware ${fw} is up to date. Continue with the Wi-Fi settings.`);
+    $("fwbox").hidden = !!config && !old;
+    $("fwfresh").hidden = !!config;
+    $("fwupdate").hidden = !config;
+    $("install").textContent = config ? tr("Aktualizovat firmware", "Update the firmware") : tr("Nainstalovat firmware", "Install the firmware");
+    if (config) cmd("mac", /^@mac /, 3000).catch(() => {});
+  }
+
+  // A scale that is set up sleeps most of the time, so restart it over the cable (RTS is wired to reset)
+  async function wake() {
+    for (let i = 0; i < 4 && writer; i++) {
+      if (i === 1) {
+        try {
+          await port.setSignals({ dataTerminalReady: false, requestToSend: true });
+          await sleep(150);
+          await port.setSignals({ dataTerminalReady: false, requestToSend: false });
+        } catch {}
+        await sleep(2500);
+      }
+      try { return parseAt(await cmd("show", /^@config /, 2500), "config"); } catch {}
+    }
+    return null;
+  }
+
+  // The installer dialog gets the port that is already chosen; afterwards the page connects again by itself
+  $("install").addEventListener("click", async () => {
+    const p = port;
+    $("install").disabled = true;
+    try {
+      await import("/flash/vendor/esp-web-tools/install-dialog-C5LjR_e6.js");
+      await disconnect();
+      await p.open({ baudRate: 115200, bufferSize: 8192 });
+      const dialog = document.createElement("ewt-install-dialog");
+      dialog.port = p;
+      dialog.manifestPath = manifestUrl;
+      dialog.addEventListener("closed", async () => {
+        try { await p.close(); } catch {}
+        open(p).catch((e) => log(tr(`[nelze otevřít port: ${e.message}]`, `[cannot open the port: ${e.message}]`)));
+      }, { once: true });
+      document.body.appendChild(dialog);
+    } catch (e) {
+      log(tr(`[chyba: ${e.message}]`, `[error: ${e.message}]`));
+    } finally { $("install").disabled = false; }
+  });
+
+  $("disconnect").addEventListener("click", async () => {
+    await disconnect();
+    $("fwbox").hidden = true;
+    $("fwstate").textContent = "";
+  });
   async function disconnect() {
     stopLive();
     try { if (reader) await reader.cancel(); } catch {}

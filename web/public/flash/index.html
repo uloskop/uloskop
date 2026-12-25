@@ -83,32 +83,24 @@
     </section>
 
       <section class="sec">
-      <h2><span class="hexn">1</span>Nahrát firmware</h2>
-      <p>Připojte Meteo Mini kabelem k počítači a klikněte na tlačítko. Prohlížeč se zeptá na sériový port, vyberte ten s ESP32-C3 (USB JTAG/serial). Při první instalaci zvolte smazání paměti, při aktualizaci ho nezaškrtávejte, jinak se smaže i nastavení a kalibrace.</p>
-      <div class="row">
-        <esp-web-install-button manifest="manifest.json">
-          <button slot="activate" class="btn primary" type="button">Nahrát firmware do váhy</button>
-          <span slot="unsupported">Prohlížeč nepodporuje instalaci přes USB.</span>
-          <span slot="not-allowed">Instalace funguje jen přes HTTPS.</span>
-        </esp-web-install-button>
-        <span class="note" id="fwver"></span>
-      </div>
-      <p class="note">Po nahrání zavřete okno instalátoru. Deska se restartuje a 10 minut čeká na nastavení.</p>
-    </section>
-
-    <section class="sec">
-      <h2><span class="hexn">2</span>Připojit se k váze</h2>
-      <p>Pokud je váha už nastavená, čeká na připojení jen 20 sekund po zapnutí. Stiskněte RESET (nebo odpojte a připojte USB) a pak hned klikněte na Připojit.</p>
+      <h2><span class="hexn">1</span>Připojte váhu</h2>
+      <p>Připojte Meteo Mini k počítači kabelem USB-C a klikněte na Připojit. V okně prohlížeče vyberte <b>USB Single Serial</b> nebo <b>USB JTAG/serial</b>. Když se systém zeptá na Bluetooth, můžete ho odmítnout, váha ho nepoužívá.</p>
       <div class="row">
         <button class="btn primary" id="connect" type="button">Připojit</button>
         <button class="btn" id="disconnect" type="button" disabled>Odpojit</button>
         <span class="status off" id="status">nepřipojeno</span>
         <span class="note" id="devinfo"></span>
       </div>
+      <p id="fwstate" role="status"></p>
+      <div class="form" id="fwbox" hidden>
+        <p class="note" id="fwfresh">Při první instalaci zaškrtněte v okně instalátoru smazání paměti (Erase device).</p>
+        <p class="note" id="fwupdate">V okně instalátoru nezaškrtávejte smazání paměti (Erase device), jinak přijdete o nastavení i kalibraci.</p>
+        <div class="row"><button class="btn primary" id="install" type="button">Nainstalovat firmware</button></div>
+      </div>
     </section>
 
     <section class="sec">
-      <h2><span class="hexn">3</span>Wi-Fi a uložení do účtu</h2>
+      <h2><span class="hexn">2</span>Wi-Fi a uložení do účtu</h2>
       <p>Vyplňte Wi-Fi a klikněte na <b>Uložit do váhy</b>. Nová váha se tím sama přidá do vašeho účtu, název jí změníte v <a href="/app">Moje váhy</a>.</p>
       <p class="err" id="handoffnote" hidden>Odkaz, kterým jste stránku otevřeli, patří k váze z jiného účtu, proto jsme ho nepoužili. Váha se uloží do vašeho účtu.</p>
       <form class="form cols" id="cfg" autocomplete="off">
@@ -149,7 +141,7 @@
     </section>
 
     <section class="sec">
-      <h2><span class="hexn">4</span>Kalibrace</h2>
+      <h2><span class="hexn">3</span>Kalibrace</h2>
       <p>Postup: prázdná váha → Tára. Doprostřed plošiny položte závaží se známou hmotností (převážené na ověřené váze), zadejte ji a klikněte na Kalibrovat. Nakonec určete teploměry: klikněte na tlačítko a zahřejte v dlani ten, který je přilepený na tenzometru.</p>
       <div class="live" id="live">
         <div><span>hmotnost</span><b id="lv-kg">–</b></div>
@@ -168,7 +160,7 @@
     </section>
 
     <section class="sec">
-      <h2><span class="hexn">5</span>Spustit</h2>
+      <h2><span class="hexn">4</span>Spustit</h2>
       <p>Když je vše nastavené, spusťte měření. Váha změří, odešle data a usne. Odpojte USB a připojte baterii a panel podle návodu.</p>
       <div class="row">
         <button class="btn primary" id="run" type="button" disabled>Spustit měření</button>
@@ -203,7 +195,6 @@
   </div>
 </footer>
 <script src="/site-chrome.js"></script>
-<script type="module" src="vendor/esp-web-tools/install-button.js"></script>
-<script src="flash.js?v=18"></script>
+<script src="flash.js?v=19"></script>
 </body>
 </html>
