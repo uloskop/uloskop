@@ -15,7 +15,7 @@ useHead({
 
 // The prompt is pasted elsewhere, so our Amazon tracking code stays out of it.
 const plainUrl = (url: string) => url.replace(/\?tag=.*/, '')
-const line = (p: typeof parts[number]) => `- ${p.qty}${t(' ks', '×')}: ${p.name} (${p.use})${(p.links ?? []).map(l => `\n  ${l.shop}${l.label ? `, ${l.label}` : ''}${l.price ? `, ${priceText(l, en)}` : ''}: ${plainUrl(l.url)}${l.affiliate && plainUrl(l.url) === l.url ? ' (affiliate odkaz)' : ''}`).join('')}`
+const line = (p: typeof parts[number]) => `- ${p.qty}${t(' ks', '×')}: ${p.name} (${p.use})${(p.links ?? []).map(l => `\n  ${l.shop}${l.label ? `, ${l.label}` : ''}${l.price ? `, ${priceText(l, en)}` : ''}: ${plainUrl(l.url)}`).join('')}`
 const partLines = localParts(parts, en).map(line).join('\n')
 const toolLines = [[t('Co nářadí musí umět, s příkladem', 'What the tools must do, with an example'), cheapTools], [t('Výběr autora, zatím nevyzkoušený', 'The author’s pick, not tested yet'), proTools], [t('K tomu vždy', 'Always needed'), sharedTools]]
   .map(([name, list]) => `${name}:\n${localParts(list as typeof parts, en).map(line).join('\n')}`).join('\n')
@@ -65,7 +65,7 @@ async function copyPrompt() {
         <template v-if="en">LaskaKit <a href="https://www.laskakit.cz/en/shipping-and-payment/" class="font-bold underline underline-offset-4">ships to most EU countries</a>, but not to the UK or the US.</template>
       </p>
       <p id="affiliate" class="max-w-prose text-base text-muted-foreground">
-        {{ t('Některé odkazy jsou affiliate: když přes ně nakoupíte, dostaneme provizi a vás to nestojí nic navíc. Jako partner Amazonu získávám provizi z kvalifikovaných nákupů.', 'Some links are affiliate links: if you buy through them, we earn a commission at no extra cost to you. As an Amazon Associate I earn from qualifying purchases.') }}
+        {{ t('Některé odkazy mohou být affiliate: když přes ně nakoupíte, dostaneme provizi a vás to nestojí nic navíc. Jako partner Amazonu získávám provizi z kvalifikovaných nákupů.', 'Some links may be affiliate links: if you buy through them, we earn a commission at no extra cost to you. As an Amazon Associate I earn from qualifying purchases.') }}
       </p>
       <p class="notice">
         <strong>{{ t('Váha je v rané fázi vývoje.', 'The scale is in early development.') }}</strong> {{ t('Dlouhodobě venku ještě vyzkoušená není. Stavíte ji na vlastní odpovědnost a za škody neodpovídáme v rozsahu, v jakém to zákon dovoluje.', 'It has not been tested outdoors long-term. You build it at your own risk and, to the extent the law allows, we are not liable for any damage.') }}

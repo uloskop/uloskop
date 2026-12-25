@@ -1,5 +1,5 @@
 // The only place with shop links. When a shop gives us an affiliate link, replace `url`
-// and add `affiliate: true`: the label, the notice and rel="sponsored" then appear by themselves.
+// and add `affiliate: true`: rel="sponsored" then appears by itself. The one notice is at the top of the parts page.
 // One shop per part, the cheapest we found; commission never decides it.
 // Amazon forbids typed-in prices next to its affiliate links, so those links have no `price`.
 // `en` is for the English page: shops that sell abroad in Europe, no US shops yet.

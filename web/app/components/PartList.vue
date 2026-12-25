@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ExternalLink } from 'lucide-vue-next'
-import { Badge } from '~/components/ui/badge'
 import { Button } from '~/components/ui/button'
 import { localParts, type Part, priceText } from '~/data/parts'
 
@@ -25,7 +24,6 @@ const list = localParts(props.items, en)
             <a :href="link.url" target="_blank" :rel="link.affiliate ? 'sponsored noopener' : 'noopener'">
               <span class="sr-only">{{ part.name }}: </span>
               <span>{{ link.shop }}{{ link.label ? `: ${link.label}` : '' }}<template v-if="link.price"> · {{ priceText(link, en) }}</template></span>
-              <Badge v-if="link.affiliate" variant="secondary">Affiliate</Badge>
               <ExternalLink class="size-4" aria-hidden="true" />
             </a>
           </Button>

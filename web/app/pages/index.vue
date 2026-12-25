@@ -94,7 +94,7 @@ const faqs = [
     value: 'faq-6',
     q: t('Proč je to zdarma?', 'Why is it free?'),
     a: t('Protože provoz stojí skoro nic. Jedna váha pošle za den jen pár desítek kilobajtů, takže se nám nevyplatí za ukládání dat účtovat.', 'Because it costs almost nothing to run. One scale sends only a few dozen kilobytes a day, so charging for storage is not worth it.')
-      + (hasAffiliate(en) ? t(' Projekt podpoříte i nákupem dílů přes odkazy označené Affiliate, ze kterých dostáváme provizi.', ' You can also support the project by buying parts through the links marked Affiliate, which pay us a commission.') : ''),
+      + (hasAffiliate(en) ? t(' Projekt podpoříte i nákupem dílů přes naše odkazy, z některých dostáváme provizi.', ' You can also support the project by buying parts through our links; some of them pay us a commission.') : ''),
   },
 ]
 

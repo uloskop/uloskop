@@ -59,7 +59,7 @@ useHead(() => ({
         Všechny údaje slouží výhradně k provozu této služby — tedy k ukládání a zobrazování měření vašich úlových vah a správě vašeho účtu. Na webu nejsou reklamní bannery ani analytické nebo sledovací nástroje třetích stran.
       </p>
       <p>
-        Na stránce <NuxtLink to="/dily" class="font-bold underline underline-offset-4">Díly</NuxtLink> odkazujeme do obchodů. Partnerské (affiliate) odkazy jsou tam vždy označené. Po kliknutí na ně může obchod nebo jeho partnerská síť uložit do prohlížeče cookie, podle které pozná, že jste přišli od nás. Údaje z vašeho účtu jim nepředáváme.
+        Na stránce <NuxtLink to="/dily" class="font-bold underline underline-offset-4">Díly</NuxtLink> odkazujeme do obchodů. Některé mohou být partnerské (affiliate), upozorňujeme na to na začátku té stránky. Po kliknutí na ně může obchod nebo jeho partnerská síť uložit do prohlížeče cookie, podle které pozná, že jste přišli od nás. Údaje z vašeho účtu jim nepředáváme.
       </p>
       <p>
         Transakční e-maily (ověření registrace a obnova zapomenutého hesla) odesíláme prostřednictvím služby Resend.
@@ -113,7 +113,7 @@ useHead(() => ({
       <h2 class="text-2xl">What we use the data for</h2>
       <p>All data is used only to run this service: to store and show the measurements of your beehive scales and to manage your account. The website has no advertising banners and no third-party analytics or tracking tools.</p>
       <p>
-        The <NuxtLink to="/en/parts" class="font-bold underline underline-offset-4">Parts</NuxtLink> page links to shops. Affiliate links there are always labeled. When you click one, the shop or its affiliate network may store a cookie in your browser to recognize that you came from us. We do not give them any data from your account.
+        The <NuxtLink to="/en/parts" class="font-bold underline underline-offset-4">Parts</NuxtLink> page links to shops. Some may be affiliate links, as noted at the top of that page. When you click one, the shop or its affiliate network may store a cookie in your browser to recognize that you came from us. We do not give them any data from your account.
       </p>
       <p>We send service e-mails (confirming a sign-up and resetting a forgotten password) through Resend.</p>
       <p>Weather comes from the open data of the Czech Hydrometeorological Institute. Our server downloads the station measurements and picks the nearest station itself, so the location of your apiary is not sent anywhere.</p>
