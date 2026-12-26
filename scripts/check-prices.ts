@@ -15,13 +15,15 @@ if (import.meta.main) {
   const lastVisit = new Map<string, Promise<unknown>>()
   const rows = await Promise.all(links.filter(l => l.price).map(async (l) => {
     // One page per second from each shop: LaskaKit answers 429 to a burst.
-    const host = new URL(l.url).host
+    // AffiliatePort links carry the shop's address; go straight there so the check is not counted as a click.
+    const page = new URL(l.url).searchParams.get('sub_id5') ?? l.url
+    const host = new URL(page).host
     const turn = (lastVisit.get(host) ?? Promise.resolve()).then(() => Bun.sleep(1000))
     lastVisit.set(host, turn)
     await turn
     const where = `${l.id} / ${l.shop}${l.label ? ` ${l.label}` : ''}`
     try {
-      const res = await fetch(l.url, { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20_000) })
+      const res = await fetch(page, { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(20_000) })
       const { price, stock } = readOffer(await res.text())
       if (!res.ok || !price) return `RUČNĚ   ${where}: cenu nejde přečíst (${res.status}) ${l.url}`
       // Euro prices of Czech shops move with the exchange rate.

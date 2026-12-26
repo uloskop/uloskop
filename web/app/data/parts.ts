@@ -10,7 +10,7 @@ interface Text { name: string, use: string, links?: ShopLink[] }
 export interface Part extends Text { id: string, /** File name, otherwise the drawing `id`.svg */ img?: string, qty: string, en: Text }
 
 export const parts: Part[] = [
-  { id: 'vaha', img: 'vaha.webp', name: 'Plošinová váha Steinberg SBS-PF-150/10A, 150 kg, 50 × 40 cm', qty: '1', use: 'Rám, plošina a tenzometr', links: [{ shop: 'expondo', url: 'https://www.expondo.cz/steinberg-systems-plosinova-vaha-150-kg-10-g-50-x-40-cm-10030324', price: 1549 }], en: { name: 'Steinberg SBS-PF-150/10A platform scale, 150 kg, 50 × 40 cm', use: 'Frame, platform and load cell', links: [
+  { id: 'vaha', img: 'vaha.webp', name: 'Plošinová váha Steinberg SBS-PF-150/10A, 150 kg, 50 × 40 cm', qty: '1', use: 'Rám, plošina a tenzometr', links: [{ shop: 'expondo', url: 'https://affiliateport.scaletrk.com/click?o=1693&a=8660&sub_id5=https%3A%2F%2Fwww.expondo.cz%2Fsteinberg-systems-plosinova-vaha-150-kg-10-g-50-x-40-cm-10030324', price: 1549, affiliate: true }], en: { name: 'Steinberg SBS-PF-150/10A platform scale, 150 kg, 50 × 40 cm', use: 'Frame, platform and load cell', links: [
     { shop: 'expondo', label: 'Germany', url: 'https://www.expondo.de/steinberg-systems-plattformwaage-150-kg-10-g-50-x-40-cm-10030324', price: 59, currency: 'EUR' },
     { shop: 'expondo', label: 'Ireland', url: 'https://www.expondo.ie/steinberg-systems-platform-scale-150-kg-10-g-50-x-40-cm-10030324', price: 98, currency: 'EUR' },
   ] } },
