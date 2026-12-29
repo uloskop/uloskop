@@ -33,9 +33,9 @@ export const parts: Part[] = [
     { shop: 'LaskaKit', label: 'sold out for now', url: 'https://www.laskakit.cz/en/geb-li-ion-baterie-2x18650-1s2p-7-4v-3200mah/', price: 12.18, currency: 'EUR' },
     { shop: 'LaskaKit', label: 'larger substitute, 9600 mAh', url: 'https://www.laskakit.cz/en/geb-li-ion-baterie-3x18650-1s3p-11-1v-9600mah/', price: 17.49, currency: 'EUR' },
   ] } },
-  { id: 'panel', img: 'panel.webp', name: 'Solární panel SP66-50W, 6 V / 6 W, s kabelem 4,9 m a držákem', qty: '1', use: 'Dobíjení', links: [{ shop: 'SMD LED žárovky', url: 'https://www.smdledzarovky.cz/sp66-50w-solarni-panel-6v-6w', price: 182 }], en: { name: 'SP66-50W solar panel, 6 V / 6 W, with a 4.9 m cable and a bracket', use: 'Charging. The shop is in Czech. If you buy another panel, it must be a 6 V one.', links: [
+  { id: 'panel', img: 'panel.webp', name: 'Solární panel SP66-50W, 6 V / 6 W, s kabelem 4,9 m a držákem', qty: '1', use: 'Dobíjení. Na AliExpressu se nevyplatí: podobné panely tam stály víc nebo měly menší výkon a počítejte i s dovozními poplatky.', links: [{ shop: 'SMD LED žárovky', url: 'https://www.smdledzarovky.cz/sp66-50w-solarni-panel-6v-6w', price: 182 }], en: { name: 'SP66-50W solar panel, 6 V / 6 W, with a 4.9 m cable and a bracket', use: 'Charging. The Czech shop is the better buy if it delivers to you. On AliExpress choose the 6 V, 6 W version (the price shown is often for a smaller one) and count in import charges.', links: [
     { shop: 'SMD LED žárovky', url: 'https://www.smdledzarovky.cz/sp66-50w-solarni-panel-6v-6w', price: 182 },
-    { shop: 'AliExpress', label: 'search', url: 'https://www.aliexpress.com/w/wholesale-6V-6W-solar-panel.html' },
+    { shop: 'AliExpress', label: 'search', url: 'https://affiliateport.scaletrk.com/click?o=1346&a=8660&sub_id5=https%3A%2F%2Fwww.aliexpress.com%2Fw%2Fwholesale-6V-6W-solar-panel.html', affiliate: true },
   ] } },
   { id: 'teplomery', img: 'teplomery.webp', name: 'Teplotní sonda DS18B20, vodotěsná, 100 cm', qty: '2', use: 'Teplota tenzometru a krabice', links: [
     { shop: 'Drátek', url: 'https://dratek.cz/arduino-platforma/848-vodeodolny-teplomer-pro-jednodeskove-pocitace-ds18b20-1m.html', price: 47 },
@@ -118,6 +118,13 @@ export const tools = [...cheapTools, ...proTools, ...sharedTools]
 export const localParts = (list: Part[], en: boolean) => en ? list.map(p => ({ ...p, links: undefined, ...p.en })) : list
 
 export const hasAffiliate = (en: boolean) => localParts([...parts, ...tools], en).some(p => p.links?.some(l => l.affiliate))
+
+/** The shop's own address, without our tracking. */
+export const plainUrl = (url: string) => new URL(url).searchParams.get('sub_id5') ?? url.replace(/\?tag=.*/, '')
+
+/** Shop address for the shopping prompt; our affiliate link follows it, labelled. Amazon's links stay out: the prompt is pasted elsewhere. */
+export const promptUrl = (l: ShopLink, en: boolean) => plainUrl(l.url)
+  + (l.affiliate && !l.shop.startsWith('Amazon') ? ` (${en ? 'affiliate link' : 'affiliate odkaz'}: ${l.url})` : '')
 
 export const priceText = (l: ShopLink, en: boolean) => !l.price
   ? ''

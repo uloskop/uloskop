@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 import { readOffer } from '../../scripts/check-prices'
-import { localParts, parts, tools } from '../app/data/parts'
+import { localParts, parts, promptUrl, tools } from '../app/data/parts'
 
 test('reads price and stock from product pages', () => {
   expect(readOffer('{"price":47,"availability":"http://schema.org/InStock"}')).toEqual({ price: 47, stock: 'InStock' })
@@ -23,4 +23,12 @@ test('one shop per part, on the English page at most two', () => {
 test('Amazon affiliate links carry the tag and no typed-in price', () => {
   for (const l of [...parts, ...tools, ...localParts([...parts, ...tools], true)].flatMap(p => p.links ?? []).filter(l => l.shop.startsWith('Amazon')))
     expect([l.url.endsWith('?tag=uloskop-21'), l.affiliate, l.price]).toEqual([true, true, undefined])
+})
+
+test('the prompt shows the plain address first, our links labelled and no Amazon tag', () => {
+  const url = (id: string, en: boolean, shop: string) => promptUrl(localParts([...parts, ...tools], en).find(p => p.id === id)!.links!.find(l => l.shop === shop)!, en)
+  expect(url('vaha', false, 'expondo')).toMatch(/^https:\/\/www\.expondo\.cz\/\S+ \(affiliate odkaz: https:\/\/affiliateport\.\S+a=8660\S+\)$/)
+  expect(url('panel', true, 'AliExpress')).toMatch(/^https:\/\/www\.aliexpress\.com\/\S+ \(affiliate link: https:\/\/affiliateport\.\S+a=8660\S+\)$/)
+  for (const en of [true, false])
+    for (const l of localParts([...parts, ...tools], en).flatMap(p => p.links ?? [])) expect(promptUrl(l, en)).not.toContain('tag=')
 })

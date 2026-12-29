@@ -2,7 +2,7 @@
 import { Copy } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import { Button } from '~/components/ui/button'
-import { cheapTools, localParts, parts, pricesChecked, priceText, proTools, sharedTools } from '~/data/parts'
+import { cheapTools, localParts, parts, pricesChecked, priceText, promptUrl, proTools, sharedTools } from '~/data/parts'
 
 const { en, t, lp } = useLang()
 const config = useRuntimeConfig()
@@ -13,9 +13,7 @@ useHead({
   meta: [{ name: 'description', content: description }],
 })
 
-// The prompt is pasted elsewhere, so our Amazon tracking code stays out of it.
-const plainUrl = (url: string) => url.replace(/\?tag=.*/, '')
-const line = (p: typeof parts[number]) => `- ${p.qty}${t(' ks', '×')}: ${p.name} (${p.use})${(p.links ?? []).map(l => `\n  ${l.shop}${l.label ? `, ${l.label}` : ''}${l.price ? `, ${priceText(l, en)}` : ''}: ${plainUrl(l.url)}`).join('')}`
+const line = (p: typeof parts[number]) => `- ${p.qty}${t(' ks', '×')}: ${p.name} (${p.use})${(p.links ?? []).map(l => `\n  ${l.shop}${l.label ? `, ${l.label}` : ''}${l.price ? `, ${priceText(l, en)}` : ''}: ${promptUrl(l, en)}`).join('')}`
 const partLines = localParts(parts, en).map(line).join('\n')
 const toolLines = [[t('Co nářadí musí umět, s příkladem', 'What the tools must do, with an example'), cheapTools], [t('Výběr autora, zatím nevyzkoušený', 'The author’s pick, not tested yet'), proTools], [t('K tomu vždy', 'Always needed'), sharedTools]]
   .map(([name, list]) => `${name}:\n${localParts(list as typeof parts, en).map(line).join('\n')}`).join('\n')
@@ -31,6 +29,7 @@ Udělej pro mě prosím toto:
 1. Otevři odkazy a ověř cenu a dostupnost.
 2. Co chybí nebo nemá odkaz, najdi jinde a dej mi přímý odkaz a obrázek nebo stránku s obrázkem. Náhrada musí mít stejné napětí, rozměry, typ konektoru a počet pinů. Pokud si nejsi jistý, napiš to.
 3. Sestav nákupní seznam podle obchodů s cenami, poštovným a součtem.
+4. Kde je uvedený affiliate odkaz, ověřuj cenu na běžné adrese. Pokud ten obchod vyjde pro mě nejlépe, dej do seznamu affiliate odkaz a označ ho: autor návodu z něj má provizi a mě to nestojí nic navíc. Výběr obchodu podle provize neměň.
 Nic neobjednávej, nákup dokončím sám.`, `I am building a solar beehive scale from the manual at https://uloskop.cz/en/manual/ and need to buy the parts. Ask me first which country they should be delivered to.
 
 Parts for one scale:
@@ -43,6 +42,7 @@ Please do this for me:
 1. Open the links and check the price, availability and delivery to my country.
 2. If something is unavailable or has no link, find it elsewhere and give me a direct link and a picture or a page with a picture. A substitute must have the same voltage, dimensions, connector type and number of pins. If you are not sure, say so.
 3. Make a shopping list by shop with prices, postage and a total.
+4. Where an affiliate link is given, check the price at the plain address. If that shop is the best choice for me, put the affiliate link in the list and label it: the author of the manual earns a commission and it costs me nothing extra. Do not let the commission change which shop you choose.
 Do not order anything. I will complete the purchase myself.`)
 
 const checked = t(pricesChecked.split('-').reverse().map(Number).join('. '), new Date(pricesChecked).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' }))
