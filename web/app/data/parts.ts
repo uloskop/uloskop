@@ -4,7 +4,7 @@
 // Amazon forbids typed-in prices next to its affiliate links, so those links have no `price`.
 // `en` is for the English page: shops that sell abroad in Europe, no US shops yet.
 // Prices are with VAT, without postage. `bun scripts/check-prices.ts` compares them with the shops.
-export const pricesChecked = '2026-12-25'
+export const pricesChecked = '2026-12-29'
 export interface ShopLink { shop: string, url: string, label?: string, price?: number, currency?: 'Kč' | 'USD' | 'EUR', affiliate?: boolean }
 interface Text { name: string, use: string, links?: ShopLink[] }
 export interface Part extends Text { id: string, /** File name, otherwise the drawing `id`.svg */ img?: string, qty: string, en: Text }
@@ -86,8 +86,8 @@ export const cheapTools: Part[] = [
 ]
 
 export const proTools: Part[] = [
-  { id: 'pajka-pro', img: 'pajka-pro.webp', name: 'Pájecí stanice Extol Industrial 8794520', qty: '1', use: '70 W, 200–450 °C, se stojánkem a tenkým hrotem', links: [{ shop: 'Datart', url: 'https://www.datart.cz/pajeci-stanice-extol-industrial-8794520.html', price: 919 }], en: { name: 'Extol Industrial 8794520 soldering station', use: '70 W, 200–450 °C, with a stand and a fine tip. Outside Czechia, look at the Pinecil V2, which needs a stand and a USB-C power supply.', links: [
-    { shop: 'Datart', label: 'Czech shop', url: 'https://www.datart.cz/pajeci-stanice-extol-industrial-8794520.html', price: 919 },
+  { id: 'pajka-pro', img: 'pajka-pro.webp', name: 'Pájecí stanice Extol Industrial 8794520', qty: '1', use: '70 W, 200–450 °C, se stojánkem a tenkým hrotem', links: [{ shop: 'Datart', url: 'https://www.datart.cz/pajeci-stanice-extol-industrial-8794520.html', price: 1089 }], en: { name: 'Extol Industrial 8794520 soldering station', use: '70 W, 200–450 °C, with a stand and a fine tip. Outside Czechia, look at the Pinecil V2, which needs a stand and a USB-C power supply.', links: [
+    { shop: 'Datart', label: 'Czech shop', url: 'https://www.datart.cz/pajeci-stanice-extol-industrial-8794520.html', price: 1089 },
     { shop: 'Pine64 EU', label: 'Pinecil V2', url: 'https://pine64eu.com/product/pinecil-smart-mini-portable-soldering-iron/', price: 67.5, currency: 'EUR' },
   ] } },
   { id: 'cin-pro', img: 'cin-pro.webp', name: 'Bezolovnatý trubičkový cín se stříbrem', qty: '1', use: '1 mm, 12 g, stačí na jednu váhu', links: [
